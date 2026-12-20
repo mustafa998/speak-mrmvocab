@@ -8,49 +8,181 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:#4fb3e8;--acc:#ff7a1a;--card:light-dark(#f3f8fc,#12233a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:#4fb3e8;--deep:#0b1f33;--acc:#ff7a1a;--card:light-dark(#f3f8fc,#12233a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--sky);color:#0b1f33;padding:56px 20px 64px}
-.w{max-width:1100px;margin:0 auto}
-h1{font:600 clamp(32px,6vw,52px)/1.05 Outfit,sans-serif;margin:0 0 14px}
-h2{font:600 26px/1.15 Outfit,sans-serif;margin:0 0 16px}
-.lead{font-size:18px;max-width:60ch;margin:0}
-.ar{font-family:"Noto Sans Arabic",sans-serif;direction:rtl;display:block;margin-top:8px;opacity:.85}
-.cta{display:inline-block;margin-top:24px;background:#0b1f33;color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;text-decoration:none}
-.cta:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-main{padding:48px 20px 120px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:48px}
-.steps div{background:var(--card);border-radius:14px;padding:20px}
-.steps b{display:block;color:var(--acc);font:600 28px Outfit,sans-serif}
-ul.roles{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;margin:0 0 48px}
+.w{max-width:1000px;margin:0 auto}
+.ar{font-family:"Noto Sans Arabic",sans-serif;direction:rtl}
+header{background:var(--sky);color:var(--deep);padding:40px 20px 56px;text-align:center}
+h1{font:600 clamp(30px,5.5vw,48px)/1.08 Outfit,sans-serif;margin:0 0 10px}
+.lead{font-size:18px;max-width:52ch;margin:0 auto}
+.lead .ar{display:block;margin-top:6px;opacity:.85}
+
+/* the big call area */
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:32px}
+#orb{--s:1;position:relative;width:min(62vw,260px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#fff 0 6%,#9ce6e6 22%,#2792dc 62%,#0b4f8a 100%);
+  box-shadow:0 0 0 calc(10px + 26px*(var(--s) - 1)) rgba(255,255,255,.35),0 18px 50px rgba(11,31,51,.35);
+  transform:scale(var(--s));transition:transform .12s,box-shadow .12s;color:#fff;font:600 22px/1.2 Outfit,sans-serif}
+#orb:focus-visible{outline:4px solid var(--acc);outline-offset:8px}
+#orb .lbl{position:relative;display:block;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+#orb .lbl small{display:block;font:400 16px "Noto Sans Arabic",sans-serif;margin-top:4px}
+#orb[data-state=connecting]{animation:pulse 1.2s infinite ease-in-out}
+@keyframes pulse{50%{transform:scale(.94)}}
+#status{font:600 20px Outfit,sans-serif;min-height:1.4em}
+#status small{display:block;font:400 15px "Noto Sans Arabic",sans-serif;opacity:.85}
+.ctrls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ctrls button{min-height:48px;padding:0 22px;border-radius:999px;border:0;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--deep);color:#fff}
+.ctrls button.end{background:#c62828}
+.ctrls button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+#err{background:#fff3e8;color:#7a3300;border-radius:12px;padding:10px 16px;max-width:520px}
+
+main{padding:40px 20px 80px}
+#chat{background:var(--card);border-radius:18px;padding:18px;max-width:720px;margin:0 auto 40px;min-height:120px;max-height:380px;overflow-y:auto}
+#chat:empty::before{content:"Your conversation will appear here.";opacity:.6}
+.m{margin:8px 0;max-width:85%;padding:10px 14px;border-radius:14px;line-height:1.45}
+.m.agent{background:var(--sky);color:var(--deep);border-bottom-left-radius:4px}
+.m.user{background:var(--deep);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+form{display:flex;gap:10px;max-width:720px;margin:-28px auto 40px}
+form input{flex:1;min-height:48px;border-radius:999px;border:2px solid var(--sky);padding:0 18px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+form button{min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--sky);color:var(--deep);font:600 16px Inter,sans-serif}
+h2{font:600 24px/1.15 Outfit,sans-serif;margin:0 0 14px;text-align:center}
+ul.roles{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;justify-content:center;margin:0 0 32px}
 ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
-.note{font-size:14px;opacity:.75;max-width:70ch}
+.note{font-size:14px;opacity:.75;max-width:70ch;margin:0 auto;text-align:center}
+@media (prefers-reduced-motion:reduce){#orb{transition:none;animation:none!important}}
 </style>
 </head>
 <body>
 <header><div class="w">
-  <h1>Practise hospital English by speaking with Nella</h1>
-  <p class="lead">Short, simple roleplays for nurses, receptionists, assistants and porters. Beginner level (A1–A2). Speak slowly. Nella is patient.
-    <span class="ar">تدرّب على الإنجليزية في المستشفى بالتحدث مع نيلا. جمل قصيرة وسهلة.</span></p>
-  <a class="cta" href="#start">Start speaking ↓</a>
-</div></header>
-<main><div class="w">
-  <h2 id="start">How it works</h2>
-  <div class="steps">
-    <div><b>1</b>Click the call button at the bottom right. Allow the microphone.</div>
-    <div><b>2</b>Choose: you are the nurse and Nella is the patient, or the other way.</div>
-    <div><b>3</b>Talk. Nella helps you with simple words and gentle corrections.</div>
+  <h1>Talk with Nella</h1>
+  <p class="lead">Practise hospital English by speaking. Short, simple roleplays for beginners (A1–A2).
+    <span class="ar">اضغط على الدائرة وتكلّم مع نيلا بالإنجليزية.</span></p>
+
+  <div class="stage">
+    <button id="orb" type="button" data-state="idle" aria-label="Start talking with Nella">
+      <span class="lbl" id="orbLbl">Tap to talk<small>اضغط للتحدث</small></span>
+    </button>
+    <div id="status" aria-live="polite">Ready<small>جاهز</small></div>
+    <div class="ctrls">
+      <button id="mute" type="button" hidden>Mute mic</button>
+      <button id="end" class="end" type="button" hidden>End call</button>
+    </div>
+    <div id="err" role="alert" hidden></div>
   </div>
+</div></header>
+
+<main><div class="w">
+  <div id="chat" aria-live="polite"></div>
+  <form id="send" hidden>
+    <input id="txt" type="text" autocomplete="off" placeholder="Or type a message…" aria-label="Type a message to Nella">
+    <button type="submit">Send</button>
+  </form>
+
   <h2>Practice ideas</h2>
   <ul class="roles">
     <li>Checking in a patient</li><li>Asking about pain</li><li>Giving directions</li>
     <li>Booking an appointment</li><li>Taking blood pressure</li><li>Explaining medicine times</li>
   </ul>
-  <p class="note">Use Chrome, Edge or Safari with headphones for the best sound. You can also type messages in the chat box. Conversations are processed by ElevenLabs; see the terms shown in the widget.</p>
+  <p class="note">Use Chrome, Edge or Safari, and headphones if you can. By starting a call you agree that the conversation is recorded and processed by ElevenLabs to run this service.</p>
 </div></main>
 
-<elevenlabs-convai agent-id="agent_0201ma9njcy5e3brjq48pyxavj8c"></elevenlabs-convai>
-<script src="https://elevenlabs.io/convai-widget/index.js" async type="text/javascript"></script>
+<script src="elevenlabs-client-1.39.1.js"></script>
+<script>
+{
+  const AGENT = "agent_0201ma9njcy5e3brjq48pyxavj8c";
+  const $ = id => document.getElementById(id);
+  const orb = $("orb"), lbl = $("orbLbl"), status = $("status"), chat = $("chat");
+  let convo = null, muted = false, raf = 0;
+
+  const say = (en, ar) => { status.innerHTML = ""; status.append(en); const s = document.createElement("small"); s.textContent = ar; status.append(s); };
+  const setLbl = (en, ar) => { lbl.innerHTML = ""; lbl.append(en); const s = document.createElement("small"); s.textContent = ar; lbl.append(s); };
+  const showErr = t => { $("err").textContent = t; $("err").hidden = !t; };
+
+  function add(role, text) {
+    const d = document.createElement("div");
+    d.className = "m " + role;
+    d.textContent = text;
+    chat.append(d);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function animate() {
+    if (!convo) return;
+    const v = Math.max(convo.getOutputVolume?.() || 0, (convo.getInputVolume?.() || 0) * 0.6);
+    orb.style.setProperty("--s", (1 + Math.min(v, 1) * 0.18).toFixed(3));
+    raf = requestAnimationFrame(animate);
+  }
+
+  function idle() {
+    convo = null; cancelAnimationFrame(raf);
+    orb.dataset.state = "idle"; orb.style.setProperty("--s", 1);
+    orb.setAttribute("aria-label", "Start talking with Nella");
+    setLbl("Tap to talk", "اضغط للتحدث");
+    $("end").hidden = $("mute").hidden = $("send").hidden = true;
+  }
+
+  async function start() {
+    showErr("");
+    orb.dataset.state = "connecting";
+    setLbl("Connecting…", "جارٍ الاتصال…");
+    say("Connecting…", "جارٍ الاتصال…");
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      idle(); say("Microphone blocked", "الميكروفون غير مسموح");
+      showErr("Please allow the microphone in your browser settings, then tap again. / من فضلك اسمح باستخدام الميكروفون ثم اضغط مرة أخرى.");
+      return;
+    }
+    try {
+      convo = await ElevenLabsClient.Conversation.startSession({
+        agentId: AGENT,
+        connectionType: "webrtc",
+        onConnect: () => {
+          orb.dataset.state = "live";
+          orb.setAttribute("aria-label", "End the call");
+          setLbl("Listening…", "أستمع إليك…");
+          say("Connected — speak now", "متصل — تكلّم الآن");
+          $("end").hidden = $("mute").hidden = $("send").hidden = false;
+          animate();
+        },
+        onDisconnect: () => { idle(); say("Call ended", "انتهت المكالمة"); },
+        onError: m => { showErr("Something went wrong: " + m); },
+        onModeChange: ({ mode }) => {
+          if (!convo) return;
+          mode === "speaking" ? setLbl("Nella is talking", "نيلا تتكلّم") : setLbl("Listening…", "أستمع إليك…");
+        },
+        onMessage: ({ role, source, message }) => {
+          if (message) add((role || (source === "ai" ? "agent" : "user")) === "agent" ? "agent" : "user", message);
+        }
+      });
+    } catch (e) {
+      idle(); say("Could not connect", "تعذّر الاتصال");
+      showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
+    }
+  }
+
+  orb.addEventListener("click", () => {
+    if (orb.dataset.state === "connecting") return;
+    convo ? convo.endSession() : start();
+  });
+  $("end").addEventListener("click", () => convo?.endSession());
+  $("mute").addEventListener("click", () => {
+    if (!convo) return;
+    muted = !muted;
+    convo.setMicMuted(muted);
+    $("mute").textContent = muted ? "Unmute mic" : "Mute mic";
+  });
+  $("send").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = $("txt").value.trim();
+    if (!t || !convo) return;
+    convo.sendUserMessage(t);
+    add("user", t);
+    $("txt").value = "";
+  });
+}
+</script>
 </body>
 </html>
