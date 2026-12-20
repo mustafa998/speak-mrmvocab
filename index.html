@@ -39,7 +39,7 @@ h1{font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.04;margin:0 0 8p
 #buddy .shadow{position:absolute;left:28%;right:28%;bottom:3%;height:5%;border-radius:50%;background:rgba(60,50,20,.18);filter:blur(3px);animation:shadow 3.2s ease-in-out infinite}
 #buddy .pose{position:absolute;inset:0;opacity:0;transition:opacity .25s;transform-origin:50% 92%;animation:bob 3.2s ease-in-out infinite}
 #buddy .pose img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-#buddy .open{clip-path:ellipse(9.5% calc(5.2% * var(--m)) at 50% 58%)}
+#buddy .open{clip-path:ellipse(10% calc(5.6% * var(--m)) at 50% 58%);transform-origin:50% 58%;transform:scale(calc(1 + .3 * var(--m)), calc(1 + .85 * var(--m)))}
 #buddy .lid{position:absolute;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;transition:transform .07s;
   background:radial-gradient(ellipse at 50% 38%,#b8c043 0 52%,#a1aa33 74%,rgba(150,160,48,.7) 88%,rgba(150,160,48,0) 100%);filter:blur(.6px)}
 #buddy .lid::after{content:"";position:absolute;left:16%;right:16%;top:36%;height:26%;border-bottom:3px solid #3d2a0e;border-radius:0 0 50% 50%}
@@ -210,7 +210,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     }
     let target = 0;
     if (orb.dataset.state === "speaking") {
-      if (now - lastReal < 600) target = Math.min(out * 1.8, 1);
+      if (now - lastReal < 600) target = out > 0.02 ? Math.min(0.3 + Math.pow(out * 3, 0.7), 1) : 0.08;
       else { // synthetic syllables: 4–6 per second with small pauses
         const t = now / 1000;
         const syl = Math.abs(Math.sin(t * 15.5)) * (0.55 + 0.45 * Math.sin(t * 3.7 + 1.3) ** 2);
