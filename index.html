@@ -13,22 +13,47 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1000px;margin:0 auto}
 .ar{font-family:"Noto Sans Arabic",sans-serif;direction:rtl}
-header{background:var(--sky);color:var(--deep);padding:40px 20px 56px;text-align:center}
+header{background:light-dark(#f6efdf,#1d2a1a);color:var(--ink);padding:40px 20px 56px;text-align:center}
 h1{font:600 clamp(30px,5.5vw,48px)/1.08 Outfit,sans-serif;margin:0 0 10px}
 .lead{font-size:18px;max-width:52ch;margin:0 auto}
 .lead .ar{display:block;margin-top:6px;opacity:.85}
 
 /* the big call area */
 .stage{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:32px}
-#orb{--s:1;position:relative;width:min(62vw,260px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
-  background:radial-gradient(circle at 35% 30%,#fff 0 6%,#9ce6e6 22%,#2792dc 62%,#0b4f8a 100%);
-  box-shadow:0 0 0 calc(10px + 26px*(var(--s) - 1)) rgba(255,255,255,.35),0 18px 50px rgba(11,31,51,.35);
-  transform:scale(var(--s));transition:transform .12s,box-shadow .12s;color:#fff;font:600 22px/1.2 Outfit,sans-serif}
-#orb:focus-visible{outline:4px solid var(--acc);outline-offset:8px}
-#orb .lbl{position:relative;display:block;text-shadow:0 2px 8px rgba(0,0,0,.35)}
-#orb .lbl small{display:block;font:400 16px "Noto Sans Arabic",sans-serif;margin-top:4px}
-#orb[data-state=connecting]{animation:pulse 1.2s infinite ease-in-out}
-@keyframes pulse{50%{transform:scale(.94)}}
+/* Fuzzy learning buddy */
+#orb{--in:0;background:none;border:0;padding:0;cursor:pointer;color:var(--deep);font:600 22px/1.2 Outfit,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:24px}
+#orb:focus-visible{outline:4px solid var(--acc);outline-offset:6px}
+#orb .lbl{display:inline-block;background:var(--deep);color:#fff;padding:10px 26px;border-radius:999px;box-shadow:0 6px 18px rgba(11,31,51,.25)}
+#orb .lbl small{display:block;font:400 15px "Noto Sans Arabic",sans-serif;margin-top:2px;opacity:.9}
+#buddy{width:min(78vw,320px);height:auto;overflow:visible;display:block}
+#buddy .body{transform-box:view-box;transform-origin:150px 300px;animation:bob 3.2s ease-in-out infinite}
+#buddy .eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+#buddy.blink .eye{transform:scaleY(.08)}
+#buddy .brows{transition:transform .2s}
+#buddy .cup{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 + var(--in)*.12))}
+#buddy .waves{opacity:0;transition:opacity .3s}
+#buddy .waves path{animation:wave 1.1s ease-out infinite}
+#buddy .waves path:nth-child(2){animation-delay:.35s}
+#buddy .smile{transition:opacity .1s}
+#buddy .talk{opacity:0}
+#buddy .shadow{transform-box:fill-box;transform-origin:center;animation:shadow 3.2s ease-in-out infinite}
+/* talking */
+#orb[data-state=speaking] .body{animation:bounce .55s ease-in-out infinite}
+#orb[data-state=speaking] .brows{transform:translateY(-6px)}
+#orb[data-state=speaking] .smile{opacity:0}
+#orb[data-state=speaking] .talk{opacity:1}
+#orb[data-state=speaking] .waves.out{opacity:1}
+/* listening */
+#orb[data-state=listening] .body{animation:lean 2.4s ease-in-out infinite}
+#orb[data-state=listening] .waves.in{opacity:1}
+#orb[data-state=listening] .brows{transform:translateY(-2px)}
+/* connecting */
+#orb[data-state=connecting] .body{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.015,.985)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(.98,1.03)}70%{transform:translateY(0) scale(1.03,.97)}}
+@keyframes lean{0%,100%{transform:rotate(-3deg) scale(1.03)}50%{transform:rotate(-5deg) scale(1.05) translateY(3px)}}
+@keyframes shadow{50%{transform:scaleX(.9);opacity:.7}}
+@keyframes wave{0%{opacity:0;transform:translateX(0)}30%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,10px))}}
 #status{font:600 20px Outfit,sans-serif;min-height:1.4em}
 #status small{display:block;font:400 15px "Noto Sans Arabic",sans-serif;opacity:.85}
 .ctrls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -51,17 +76,76 @@ h2{font:600 24px/1.15 Outfit,sans-serif;margin:0 0 14px;text-align:center}
 ul.roles{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;justify-content:center;margin:0 0 32px}
 ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
 .note{font-size:14px;opacity:.75;max-width:70ch;margin:0 auto;text-align:center}
-@media (prefers-reduced-motion:reduce){#orb{transition:none;animation:none!important}}
+@media (prefers-reduced-motion:reduce){#buddy *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="w">
   <h1>Talk with Nella</h1>
   <p class="lead">Practise hospital English by speaking. Short, simple roleplays for beginners (A1–A2).
-    <span class="ar">اضغط على الدائرة وتكلّم مع نيلا بالإنجليزية.</span></p>
+    <span class="ar">اضغط على الشخصية وتكلّم مع نيلا بالإنجليزية.</span></p>
 
   <div class="stage">
     <button id="orb" type="button" data-state="idle" aria-label="Start talking with Nella">
+      <svg id="buddy" viewBox="0 0 300 330" aria-hidden="true">
+        <defs>
+          <filter id="fur" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+            <feGaussianBlur in="d" stdDeviation="0.7"/>
+          </filter>
+          <filter id="furFine" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="8" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+            <feGaussianBlur in="d" stdDeviation="0.5"/>
+          </filter>
+          <radialGradient id="furG" cx="42%" cy="35%" r="70%">
+            <stop offset="0" stop-color="#d9e25a"/><stop offset=".55" stop-color="#b7c437"/><stop offset="1" stop-color="#8e9c22"/>
+          </radialGradient>
+          <radialGradient id="iris" cx="45%" cy="40%" r="60%">
+            <stop offset="0" stop-color="#9a7a2c"/><stop offset=".6" stop-color="#5a4214"/><stop offset="1" stop-color="#2e2108"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="shadow" cx="150" cy="316" rx="78" ry="9" fill="#000" opacity=".12"/>
+        <g class="waves out" stroke="#d9a441" stroke-width="5" fill="none" stroke-linecap="round">
+          <path d="M268 150q14 30 0 60" style="--dx:12px"/><path d="M282 138q20 42 0 84" style="--dx:12px"/>
+          <path d="M32 150q-14 30 0 60" style="--dx:-12px"/><path d="M18 138q-20 42 0 84" style="--dx:-12px"/>
+        </g>
+        <g class="waves in" stroke="#4fb3e8" stroke-width="5" fill="none" stroke-linecap="round">
+          <path d="M18 138q-20 42 0 84" style="--dx:10px"/><path d="M4 128q-24 52 0 104" style="--dx:10px"/>
+        </g>
+        <g class="body">
+          <!-- feet & arms -->
+          <g filter="url(#fur)" fill="#a3b12c">
+            <ellipse cx="118" cy="292" rx="20" ry="16"/><ellipse cx="182" cy="292" rx="20" ry="16"/>
+            <ellipse cx="54" cy="212" rx="16" ry="20"/><ellipse cx="246" cy="212" rx="16" ry="20"/>
+          </g>
+          <!-- fuzzy body -->
+          <circle cx="150" cy="180" r="108" fill="url(#furG)" filter="url(#fur)"/>
+          <circle cx="146" cy="168" r="84" fill="#d3dc55" opacity=".45" filter="url(#furFine)"/>
+          <!-- headphones band -->
+          <path d="M52 178 C52 52 248 52 248 178" fill="none" stroke="#ef8a5a" stroke-width="18" stroke-linecap="round"/>
+          <path d="M62 170 C66 72 234 72 238 170" fill="none" stroke="#4fae9f" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+          <!-- ear cups -->
+          <g class="cup"><rect x="26" y="146" width="44" height="74" rx="20" fill="#ef8a5a"/><rect x="36" y="156" width="26" height="54" rx="13" fill="#4fae9f"/></g>
+          <g class="cup"><rect x="230" y="146" width="44" height="74" rx="20" fill="#ef8a5a"/><rect x="238" y="156" width="26" height="54" rx="13" fill="#4fae9f"/></g>
+          <!-- brows -->
+          <g class="brows" stroke="#6f7d18" stroke-width="10" stroke-linecap="round" fill="none" filter="url(#furFine)">
+            <path d="M92 128q22 -14 44 -2"/><path d="M164 126q22 -12 44 2"/>
+          </g>
+          <!-- eyes -->
+          <g class="eye"><circle cx="116" cy="168" r="25" fill="#fff"/><circle cx="118" cy="170" r="17" fill="url(#iris)"/><circle cx="118" cy="170" r="8" fill="#140d04"/><circle cx="124" cy="163" r="5" fill="#fff"/><circle cx="113" cy="176" r="2.2" fill="#fff" opacity=".8"/></g>
+          <g class="eye"><circle cx="184" cy="168" r="25" fill="#fff"/><circle cx="182" cy="170" r="17" fill="url(#iris)"/><circle cx="182" cy="170" r="8" fill="#140d04"/><circle cx="188" cy="163" r="5" fill="#fff"/><circle cx="177" cy="176" r="2.2" fill="#fff" opacity=".8"/></g>
+          <!-- cheeks -->
+          <ellipse cx="94" cy="204" rx="15" ry="9" fill="#f08a7a" opacity=".4"/><ellipse cx="206" cy="204" rx="15" ry="9" fill="#f08a7a" opacity=".4"/>
+          <!-- mouth -->
+          <path class="smile" d="M136 210q14 12 28 0" fill="none" stroke="#3d2a0e" stroke-width="4.5" stroke-linecap="round"/>
+          <g class="talk">
+            <ellipse id="mouth" cx="150" cy="214" rx="15" ry="4" fill="#5a1d1a"/>
+            <ellipse id="tongue" cx="150" cy="220" rx="9" ry="3" fill="#e46a6a"/>
+          </g>
+        </g>
+      </svg>
       <span class="lbl" id="orbLbl">Tap to talk<small>اضغط للتحدث</small></span>
     </button>
     <div id="status" aria-live="polite">Ready<small>جاهز</small></div>
@@ -108,16 +192,32 @@ ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
     chat.scrollTop = chat.scrollHeight;
   }
 
+  const buddy = $("buddy"), mouth = $("mouth"), tongue = $("tongue");
+  let mouthV = 0;
   function animate() {
     if (!convo) return;
-    const v = Math.max(convo.getOutputVolume?.() || 0, (convo.getInputVolume?.() || 0) * 0.6);
-    orb.style.setProperty("--s", (1 + Math.min(v, 1) * 0.18).toFixed(3));
+    const out = Math.min(convo.getOutputVolume?.() || 0, 1);
+    const inp = Math.min(convo.getInputVolume?.() || 0, 1);
+    mouthV += ((orb.dataset.state === "speaking" ? out : 0) - mouthV) * 0.45;
+    const ry = 4 + mouthV * 22;
+    mouth.setAttribute("ry", ry.toFixed(1));
+    mouth.setAttribute("rx", (15 + mouthV * 4).toFixed(1));
+    tongue.setAttribute("cy", (214 + ry * 0.55).toFixed(1));
+    tongue.setAttribute("ry", Math.max(1, ry * 0.35).toFixed(1));
+    orb.style.setProperty("--in", orb.dataset.state === "listening" ? (inp * 1.5).toFixed(3) : 0);
     raf = requestAnimationFrame(animate);
   }
 
+  // natural blink every 3–4 seconds
+  (function blink() {
+    buddy.classList.add("blink");
+    setTimeout(() => buddy.classList.remove("blink"), 140);
+    setTimeout(blink, 3000 + Math.random() * 1200);
+  })();
+
   function idle() {
     convo = null; cancelAnimationFrame(raf);
-    orb.dataset.state = "idle"; orb.style.setProperty("--s", 1);
+    orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = true;
@@ -140,7 +240,7 @@ ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
         agentId: AGENT,
         connectionType: "webrtc",
         onConnect: () => {
-          orb.dataset.state = "live";
+          orb.dataset.state = "listening";
           orb.setAttribute("aria-label", "End the call");
           setLbl("Listening…", "أستمع إليك…");
           say("Connected — speak now", "متصل — تكلّم الآن");
@@ -150,7 +250,8 @@ ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
         onDisconnect: () => { idle(); say("Call ended", "انتهت المكالمة"); },
         onError: m => { showErr("Something went wrong: " + m); },
         onModeChange: ({ mode }) => {
-          if (!convo) return;
+          if (orb.dataset.state === "idle" || orb.dataset.state === "connecting") return;
+          orb.dataset.state = mode === "speaking" ? "speaking" : "listening";
           mode === "speaking" ? setLbl("Nella is talking", "نيلا تتكلّم") : setLbl("Listening…", "أستمع إليك…");
         },
         onMessage: ({ role, source, message }) => {
