@@ -185,12 +185,31 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   }
 
   const buddy = $("buddy");
-  let mouthV = 0;
+  let mouthV = 0, lastReal = -1e9;
   function animate() {
     if (!convo) return;
-    const out = Math.min(convo.getOutputVolume?.() || 0, 1);
-    const inp = Math.min(convo.getInputVolume?.() || 0, 1);
-    const target = orb.dataset.state === "speaking" ? Math.min(out * 1.8, 1) : 0;
+    let out = 0, inp = 0;
+    try { out = Math.min(convo.getOutputVolume?.() || 0, 1); } catch {}
+    try { inp = Math.min(convo.getInputVolume?.() || 0, 1); } catch {}
+    // On some browsers the WebRTC output can't be measured and reads 0.
+    // Then use the frequency data, and if that is silent too, a natural talking rhythm.
+    if (out < 0.01) {
+      try {
+        const f = convo.getOutputByteFrequencyData?.();
+        if (f && f.length) { let sum = 0; for (let i = 0; i < f.length; i++) sum += f[i]; out = Math.min(sum / f.length / 90, 1); }
+      } catch {}
+    }
+    const now = performance.now();
+    if (out > 0.02) lastReal = now;
+    let target = 0;
+    if (orb.dataset.state === "speaking") {
+      if (now - lastReal < 600) target = Math.min(out * 1.8, 1);
+      else { // synthetic syllables: 4–6 per second with small pauses
+        const t = now / 1000;
+        const syl = Math.abs(Math.sin(t * 15.5)) * (0.55 + 0.45 * Math.sin(t * 3.7 + 1.3) ** 2);
+        target = Math.sin(t * 1.9) > -0.85 ? 0.25 + syl * 0.75 : 0.05;
+      }
+    }
     mouthV += (target - mouthV) * 0.5;
     orb.style.setProperty("--m", mouthV.toFixed(3));
     orb.style.setProperty("--in", orb.dataset.state === "listening" ? Math.min(inp * 1.5, 1).toFixed(3) : 0);
