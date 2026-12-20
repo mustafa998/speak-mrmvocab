@@ -210,7 +210,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     }
     let target = 0;
     if (orb.dataset.state === "speaking") {
-      if (now - lastReal < 600) target = out > 0.02 ? Math.min(0.3 + Math.pow(out * 3, 0.7), 1) : 0.08;
+      if (now - lastReal < 600) target = out > 0.02 ? Math.min(0.2 + 0.8 * Math.pow(Math.min(out * 2.4, 1), 0.8), 1) : 0.08;
       else { // synthetic syllables: 4–6 per second with small pauses
         const t = now / 1000;
         const syl = Math.abs(Math.sin(t * 15.5)) * (0.55 + 0.45 * Math.sin(t * 3.7 + 1.3) ** 2);
