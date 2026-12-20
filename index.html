@@ -253,7 +253,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     try {
       convo = await ElevenLabsClient.Conversation.startSession({
         agentId: AGENT,
-        connectionType: "webrtc",
+        connectionType: "websocket",
         onConnect: () => {
           live = true;
           if (orb.dataset.state !== "speaking") orb.dataset.state = "listening";
