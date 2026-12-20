@@ -20,38 +20,33 @@ h1{font:600 clamp(30px,5.5vw,48px)/1.08 Outfit,sans-serif;margin:0 0 10px}
 
 /* the big call area */
 .stage{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:32px}
-/* Fuzzy learning buddy */
-#orb{--in:0;background:none;border:0;padding:0;cursor:pointer;color:var(--deep);font:600 22px/1.2 Outfit,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:24px}
+/* Fuzzy learning buddy (frames from the character sheet) */
+#orb{--in:0;--m:0;background:none;border:0;padding:0;cursor:pointer;color:var(--deep);font:600 22px/1.2 Outfit,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:24px}
 #orb:focus-visible{outline:4px solid var(--acc);outline-offset:6px}
 #orb .lbl{display:inline-block;background:var(--deep);color:#fff;padding:10px 26px;border-radius:999px;box-shadow:0 6px 18px rgba(11,31,51,.25)}
 #orb .lbl small{display:block;font:400 15px "Noto Sans Arabic",sans-serif;margin-top:2px;opacity:.9}
-#buddy{width:min(78vw,320px);height:auto;overflow:visible;display:block}
-#buddy .body{transform-box:view-box;transform-origin:150px 300px;animation:bob 3.2s ease-in-out infinite}
-#buddy .eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
-#buddy.blink .eye{transform:scaleY(.08)}
-#buddy .brows{transition:transform .2s}
-#buddy .cup{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 + var(--in)*.12))}
-#buddy .waves{opacity:0;transition:opacity .3s}
+#buddy{position:relative;width:min(84vw,340px);aspect-ratio:380/385}
+#buddy .shadow{position:absolute;left:28%;right:28%;bottom:3%;height:5%;border-radius:50%;background:rgba(60,50,20,.18);filter:blur(3px);animation:shadow 3.2s ease-in-out infinite}
+#buddy .pose{position:absolute;inset:0;opacity:0;transition:opacity .25s;transform-origin:50% 92%;animation:bob 3.2s ease-in-out infinite}
+#buddy .pose img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#buddy .open{clip-path:ellipse(9.5% calc(5.2% * var(--m)) at 50% 58%)}
+#buddy .lid{position:absolute;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;transition:transform .07s;
+  background:radial-gradient(ellipse at 50% 38%,#b8c043 0 52%,#a1aa33 74%,rgba(150,160,48,.7) 88%,rgba(150,160,48,0) 100%);filter:blur(.6px)}
+#buddy .lid::after{content:"";position:absolute;left:16%;right:16%;top:36%;height:26%;border-bottom:3px solid #3d2a0e;border-radius:0 0 50% 50%}
+#buddy.blink .lid{transform:scaleY(1.05)}
+#buddy .waves{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .3s;pointer-events:none}
 #buddy .waves path{animation:wave 1.1s ease-out infinite}
-#buddy .waves path:nth-child(2){animation-delay:.35s}
-#buddy .smile{transition:opacity .1s}
-#buddy .talk{opacity:0}
-#buddy .shadow{transform-box:fill-box;transform-origin:center;animation:shadow 3.2s ease-in-out infinite}
-/* talking */
-#orb[data-state=speaking] .body{animation:bounce .55s ease-in-out infinite}
-#orb[data-state=speaking] .brows{transform:translateY(-6px)}
-#orb[data-state=speaking] .smile{opacity:0}
-#orb[data-state=speaking] .talk{opacity:1}
-#orb[data-state=speaking] .waves.out{opacity:1}
-/* listening */
-#orb[data-state=listening] .body{animation:lean 2.4s ease-in-out infinite}
-#orb[data-state=listening] .waves.in{opacity:1}
-#orb[data-state=listening] .brows{transform:translateY(-2px)}
-/* connecting */
-#orb[data-state=connecting] .body{animation:bob 1s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px) scale(1.015,.985)}}
-@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(.98,1.03)}70%{transform:translateY(0) scale(1.03,.97)}}
-@keyframes lean{0%,100%{transform:rotate(-3deg) scale(1.03)}50%{transform:rotate(-5deg) scale(1.05) translateY(3px)}}
+#buddy .waves path:nth-child(2n){animation-delay:.35s}
+#buddy .cuppulse{transform:scale(calc(1 + var(--in)*.05))}
+/* which pose shows */
+#orb[data-state=idle] .p-idle,#orb[data-state=connecting] .p-idle,#orb[data-state=speaking] .p-talk,#orb[data-state=listening] .p-listen{opacity:1}
+#orb[data-state=speaking] .p-talk{animation:bounce .55s ease-in-out infinite}
+#orb[data-state=listening] .p-listen{animation:lean 2.4s ease-in-out infinite}
+#orb[data-state=connecting] .p-idle{animation:bob 1s ease-in-out infinite}
+#orb[data-state=speaking] .waves.out,#orb[data-state=listening] .waves.in{opacity:1}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.012,.988)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(.985,1.025)}70%{transform:translateY(0) scale(1.02,.98)}}
+@keyframes lean{0%,100%{transform:rotate(-2deg) scale(calc(1.02 + var(--in)*.03))}50%{transform:rotate(-3.5deg) scale(calc(1.035 + var(--in)*.03)) translateY(3px)}}
 @keyframes shadow{50%{transform:scaleX(.9);opacity:.7}}
 @keyframes wave{0%{opacity:0;transform:translateX(0)}30%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,10px))}}
 #status{font:600 20px Outfit,sans-serif;min-height:1.4em}
@@ -87,65 +82,20 @@ ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
 
   <div class="stage">
     <button id="orb" type="button" data-state="idle" aria-label="Start talking with Nella">
-      <svg id="buddy" viewBox="0 0 300 330" aria-hidden="true">
-        <defs>
-          <filter id="fur" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/>
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
-            <feGaussianBlur in="d" stdDeviation="0.7"/>
-          </filter>
-          <filter id="furFine" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="8" result="n"/>
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
-            <feGaussianBlur in="d" stdDeviation="0.5"/>
-          </filter>
-          <radialGradient id="furG" cx="42%" cy="35%" r="70%">
-            <stop offset="0" stop-color="#d9e25a"/><stop offset=".55" stop-color="#b7c437"/><stop offset="1" stop-color="#8e9c22"/>
-          </radialGradient>
-          <radialGradient id="iris" cx="45%" cy="40%" r="60%">
-            <stop offset="0" stop-color="#9a7a2c"/><stop offset=".6" stop-color="#5a4214"/><stop offset="1" stop-color="#2e2108"/>
-          </radialGradient>
-        </defs>
-        <ellipse class="shadow" cx="150" cy="316" rx="78" ry="9" fill="#000" opacity=".12"/>
-        <g class="waves out" stroke="#d9a441" stroke-width="5" fill="none" stroke-linecap="round">
-          <path d="M268 150q14 30 0 60" style="--dx:12px"/><path d="M282 138q20 42 0 84" style="--dx:12px"/>
-          <path d="M32 150q-14 30 0 60" style="--dx:-12px"/><path d="M18 138q-20 42 0 84" style="--dx:-12px"/>
-        </g>
-        <g class="waves in" stroke="#4fb3e8" stroke-width="5" fill="none" stroke-linecap="round">
-          <path d="M18 138q-20 42 0 84" style="--dx:10px"/><path d="M4 128q-24 52 0 104" style="--dx:10px"/>
-        </g>
-        <g class="body">
-          <!-- feet & arms -->
-          <g filter="url(#fur)" fill="#a3b12c">
-            <ellipse cx="118" cy="292" rx="20" ry="16"/><ellipse cx="182" cy="292" rx="20" ry="16"/>
-            <ellipse cx="54" cy="212" rx="16" ry="20"/><ellipse cx="246" cy="212" rx="16" ry="20"/>
-          </g>
-          <!-- fuzzy body -->
-          <circle cx="150" cy="180" r="108" fill="url(#furG)" filter="url(#fur)"/>
-          <circle cx="146" cy="168" r="84" fill="#d3dc55" opacity=".45" filter="url(#furFine)"/>
-          <!-- headphones band -->
-          <path d="M52 178 C52 52 248 52 248 178" fill="none" stroke="#ef8a5a" stroke-width="18" stroke-linecap="round"/>
-          <path d="M62 170 C66 72 234 72 238 170" fill="none" stroke="#4fae9f" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-          <!-- ear cups -->
-          <g class="cup"><rect x="26" y="146" width="44" height="74" rx="20" fill="#ef8a5a"/><rect x="36" y="156" width="26" height="54" rx="13" fill="#4fae9f"/></g>
-          <g class="cup"><rect x="230" y="146" width="44" height="74" rx="20" fill="#ef8a5a"/><rect x="238" y="156" width="26" height="54" rx="13" fill="#4fae9f"/></g>
-          <!-- brows -->
-          <g class="brows" stroke="#6f7d18" stroke-width="10" stroke-linecap="round" fill="none" filter="url(#furFine)">
-            <path d="M92 128q22 -14 44 -2"/><path d="M164 126q22 -12 44 2"/>
-          </g>
-          <!-- eyes -->
-          <g class="eye"><circle cx="116" cy="168" r="25" fill="#fff"/><circle cx="118" cy="170" r="17" fill="url(#iris)"/><circle cx="118" cy="170" r="8" fill="#140d04"/><circle cx="124" cy="163" r="5" fill="#fff"/><circle cx="113" cy="176" r="2.2" fill="#fff" opacity=".8"/></g>
-          <g class="eye"><circle cx="184" cy="168" r="25" fill="#fff"/><circle cx="182" cy="170" r="17" fill="url(#iris)"/><circle cx="182" cy="170" r="8" fill="#140d04"/><circle cx="188" cy="163" r="5" fill="#fff"/><circle cx="177" cy="176" r="2.2" fill="#fff" opacity=".8"/></g>
-          <!-- cheeks -->
-          <ellipse cx="94" cy="204" rx="15" ry="9" fill="#f08a7a" opacity=".4"/><ellipse cx="206" cy="204" rx="15" ry="9" fill="#f08a7a" opacity=".4"/>
-          <!-- mouth -->
-          <path class="smile" d="M136 210q14 12 28 0" fill="none" stroke="#3d2a0e" stroke-width="4.5" stroke-linecap="round"/>
-          <g class="talk">
-            <ellipse id="mouth" cx="150" cy="214" rx="15" ry="4" fill="#5a1d1a"/>
-            <ellipse id="tongue" cx="150" cy="220" rx="9" ry="3" fill="#e46a6a"/>
-          </g>
-        </g>
-      </svg>
+      <div id="buddy" aria-hidden="true">
+        <div class="shadow"></div>
+        <svg class="waves out" viewBox="0 0 380 385" stroke="#d9a441" stroke-width="6" fill="none" stroke-linecap="round">
+          <path d="M352 160q16 34 0 68" style="--dx:12px"/><path d="M368 146q22 48 0 96" style="--dx:12px"/>
+          <path d="M28 160q-16 34 0 68" style="--dx:-12px"/><path d="M12 146q-22 48 0 96" style="--dx:-12px"/>
+        </svg>
+        <svg class="waves in" viewBox="0 0 380 385" stroke="#4fb3e8" stroke-width="6" fill="none" stroke-linecap="round">
+          <path d="M30 170q-16 34 0 68" style="--dx:10px"/><path d="M14 156q-22 48 0 96" style="--dx:10px"/>
+          <path d="M350 160q16 34 0 68" style="--dx:-10px"/><path d="M366 146q22 48 0 96" style="--dx:-10px"/>
+        </svg>
+        <div class="pose p-idle"><img src="buddy/idle.webp" alt=""><i class="lid" style="left:30.65%;top:42.78%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:42.78%;width:15.55%;height:14.71%"></i></div>
+        <div class="pose p-talk"><img src="buddy/talk.webp" alt=""><img class="open" src="buddy/talk-open.webp" alt=""><i class="lid" style="left:29.33%;top:39.40%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:39.14%;width:15.55%;height:14.71%"></i></div>
+        <div class="pose p-listen"><img src="buddy/listen.webp" alt=""><i class="lid" style="left:33.60%;top:45.11%;width:14.91%;height:14.71%"></i><i class="lid" style="left:59.71%;top:42.52%;width:14.26%;height:14.71%"></i></div>
+      </div>
       <span class="lbl" id="orbLbl">Tap to talk<small>اضغط للتحدث</small></span>
     </button>
     <div id="status" aria-live="polite">Ready<small>جاهز</small></div>
@@ -192,19 +142,16 @@ ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
     chat.scrollTop = chat.scrollHeight;
   }
 
-  const buddy = $("buddy"), mouth = $("mouth"), tongue = $("tongue");
+  const buddy = $("buddy");
   let mouthV = 0;
   function animate() {
     if (!convo) return;
     const out = Math.min(convo.getOutputVolume?.() || 0, 1);
     const inp = Math.min(convo.getInputVolume?.() || 0, 1);
-    mouthV += ((orb.dataset.state === "speaking" ? out : 0) - mouthV) * 0.45;
-    const ry = 4 + mouthV * 22;
-    mouth.setAttribute("ry", ry.toFixed(1));
-    mouth.setAttribute("rx", (15 + mouthV * 4).toFixed(1));
-    tongue.setAttribute("cy", (214 + ry * 0.55).toFixed(1));
-    tongue.setAttribute("ry", Math.max(1, ry * 0.35).toFixed(1));
-    orb.style.setProperty("--in", orb.dataset.state === "listening" ? (inp * 1.5).toFixed(3) : 0);
+    const target = orb.dataset.state === "speaking" ? Math.min(out * 1.8, 1) : 0;
+    mouthV += (target - mouthV) * 0.5;
+    orb.style.setProperty("--m", mouthV.toFixed(3));
+    orb.style.setProperty("--in", orb.dataset.state === "listening" ? Math.min(inp * 1.5, 1).toFixed(3) : 0);
     raf = requestAnimationFrame(animate);
   }
 
@@ -217,7 +164,7 @@ ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
 
   function idle() {
     convo = null; cancelAnimationFrame(raf);
-    orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
+    orb.dataset.state = "idle"; orb.style.setProperty("--in", 0); orb.style.setProperty("--m", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = true;
