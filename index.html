@@ -185,22 +185,29 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   }
 
   const buddy = $("buddy");
-  let mouthV = 0, lastReal = -1e9;
+  let mouthV = 0, lastReal = -1e9, live = false, modeSeen = false, textTalkUntil = 0;
   function animate() {
-    if (!convo) return;
+    cancelAnimationFrame(raf);
+    if (!live) return;
     let out = 0, inp = 0;
-    try { out = Math.min(convo.getOutputVolume?.() || 0, 1); } catch {}
-    try { inp = Math.min(convo.getInputVolume?.() || 0, 1); } catch {}
+    try { out = Math.min(convo?.getOutputVolume?.() || 0, 1); } catch {}
+    try { inp = Math.min(convo?.getInputVolume?.() || 0, 1); } catch {}
     // On some browsers the WebRTC output can't be measured and reads 0.
     // Then use the frequency data, and if that is silent too, a natural talking rhythm.
     if (out < 0.01) {
       try {
-        const f = convo.getOutputByteFrequencyData?.();
+        const f = convo?.getOutputByteFrequencyData?.();
         if (f && f.length) { let sum = 0; for (let i = 0; i < f.length; i++) sum += f[i]; out = Math.min(sum / f.length / 90, 1); }
       } catch {}
     }
     const now = performance.now();
     if (out > 0.02) lastReal = now;
+    // backup: no speaking signal from the call, but Nella's reply text arrived
+    if (!modeSeen) {
+      const talking = now < textTalkUntil;
+      if (talking && orb.dataset.state !== "speaking") { orb.dataset.state = "speaking"; setLbl("Nella is talking", "نيلا تتكلّم"); }
+      if (!talking && orb.dataset.state === "speaking") { orb.dataset.state = "listening"; setLbl("Listening…", "أستمع إليك…"); }
+    }
     let target = 0;
     if (orb.dataset.state === "speaking") {
       if (now - lastReal < 600) target = Math.min(out * 1.8, 1);
@@ -224,7 +231,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   })();
 
   function idle() {
-    convo = null; cancelAnimationFrame(raf);
+    convo = null; live = false; modeSeen = false; textTalkUntil = 0; cancelAnimationFrame(raf);
     orb.dataset.state = "idle"; orb.style.setProperty("--in", 0); orb.style.setProperty("--m", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
@@ -248,7 +255,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
         agentId: AGENT,
         connectionType: "webrtc",
         onConnect: () => {
-          orb.dataset.state = "listening";
+          live = true;
+          if (orb.dataset.state !== "speaking") orb.dataset.state = "listening";
           orb.setAttribute("aria-label", "End the call");
           setLbl("Listening…", "أستمع إليك…");
           say("Connected — speak now", "متصل — تكلّم الآن");
@@ -258,14 +266,20 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
         onDisconnect: () => { idle(); say("Call ended", "انتهت المكالمة"); },
         onError: m => { showErr("Something went wrong: " + m); },
         onModeChange: ({ mode }) => {
-          if (orb.dataset.state === "idle" || orb.dataset.state === "connecting") return;
+          if (orb.dataset.state === "idle") return;
+          modeSeen = true;
           orb.dataset.state = mode === "speaking" ? "speaking" : "listening";
           mode === "speaking" ? setLbl("Nella is talking", "نيلا تتكلّم") : setLbl("Listening…", "أستمع إليك…");
         },
         onMessage: ({ role, source, message }) => {
-          if (message) add((role || (source === "ai" ? "agent" : "user")) === "agent" ? "agent" : "user", message);
+          if (!message) return;
+          const who = (role || (source === "ai" ? "agent" : "user")) === "agent" ? "agent" : "user";
+          add(who, message);
+          // about 2.6 words per second for slow, simple English
+          if (who === "agent") textTalkUntil = performance.now() + 800 + message.split(/\s+/).length * 380;
         }
       });
+      if (live) animate();
     } catch (e) {
       idle(); say("Could not connect", "تعذّر الاتصال");
       showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
