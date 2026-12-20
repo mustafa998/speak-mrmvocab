@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital English practice with Nella</title>
+<meta name="description" content="Practise simple hospital English by voice with Nella, a friendly AI speaking partner for nurses, receptionists and clinic staff (A1–A2).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:#4fb3e8;--acc:#ff7a1a;--card:light-dark(#f3f8fc,#12233a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sky);color:#0b1f33;padding:56px 20px 64px}
+.w{max-width:1100px;margin:0 auto}
+h1{font:600 clamp(32px,6vw,52px)/1.05 Outfit,sans-serif;margin:0 0 14px}
+h2{font:600 26px/1.15 Outfit,sans-serif;margin:0 0 16px}
+.lead{font-size:18px;max-width:60ch;margin:0}
+.ar{font-family:"Noto Sans Arabic",sans-serif;direction:rtl;display:block;margin-top:8px;opacity:.85}
+.cta{display:inline-block;margin-top:24px;background:#0b1f33;color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;text-decoration:none}
+.cta:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{padding:48px 20px 120px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:48px}
+.steps div{background:var(--card);border-radius:14px;padding:20px}
+.steps b{display:block;color:var(--acc);font:600 28px Outfit,sans-serif}
+ul.roles{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;margin:0 0 48px}
+ul.roles li{background:var(--card);padding:10px 16px;border-radius:999px}
+.note{font-size:14px;opacity:.75;max-width:70ch}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>Practise hospital English by speaking with Nella</h1>
+  <p class="lead">Short, simple roleplays for nurses, receptionists, assistants and porters. Beginner level (A1–A2). Speak slowly. Nella is patient.
+    <span class="ar">تدرّب على الإنجليزية في المستشفى بالتحدث مع نيلا. جمل قصيرة وسهلة.</span></p>
+  <a class="cta" href="#start">Start speaking ↓</a>
+</div></header>
+<main><div class="w">
+  <h2 id="start">How it works</h2>
+  <div class="steps">
+    <div><b>1</b>Click the call button at the bottom right. Allow the microphone.</div>
+    <div><b>2</b>Choose: you are the nurse and Nella is the patient, or the other way.</div>
+    <div><b>3</b>Talk. Nella helps you with simple words and gentle corrections.</div>
+  </div>
+  <h2>Practice ideas</h2>
+  <ul class="roles">
+    <li>Checking in a patient</li><li>Asking about pain</li><li>Giving directions</li>
+    <li>Booking an appointment</li><li>Taking blood pressure</li><li>Explaining medicine times</li>
+  </ul>
+  <p class="note">Use Chrome, Edge or Safari with headphones for the best sound. You can also type messages in the chat box. Conversations are processed by ElevenLabs; see the terms shown in the widget.</p>
+</div></main>
+
+<elevenlabs-convai agent-id="agent_0201ma9njcy5e3brjq48pyxavj8c"></elevenlabs-convai>
+<script src="https://elevenlabs.io/convai-widget/index.js" async type="text/javascript"></script>
+</body>
+</html>
