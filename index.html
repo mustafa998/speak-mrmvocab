@@ -186,6 +186,33 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
 
   const buddy = $("buddy");
   let mouthV = 0, lastReal = -1e9, live = false, modeSeen = false, textTalkUntil = 0;
+  // Lip sync: read Nella's audio directly, with no smoothing, so the mouth
+  // opens on each syllable and closes in the gaps between words.
+  let lipAn = null, lipBuf = null, lipEnv = 0, lipPeak = 0.05, lipHist = [];
+  const LIP_DELAY = 60; // ms: the sound reaches the speaker a little after we read it
+  function lipLevel(now) {
+    try {
+      if (!lipAn) {
+        lipAn = convo?.output?.getAnalyser?.() || null;
+        if (!lipAn) return null;
+        lipAn.smoothingTimeConstant = 0;
+        lipBuf = new Float32Array(lipAn.fftSize);
+      }
+      lipAn.getFloatTimeDomainData(lipBuf);
+      const n = Math.min(lipBuf.length, Math.round(lipAn.context.sampleRate * 0.03));
+      let sum = 0;
+      for (let i = lipBuf.length - n; i < lipBuf.length; i++) sum += lipBuf[i] * lipBuf[i];
+      const rms = Math.sqrt(sum / n);
+      lipEnv = Math.max(rms, lipEnv * 0.7);
+      lipPeak = Math.max(lipEnv, lipPeak * 0.997, 0.02);
+      const lvl = lipEnv / lipPeak;
+      const v = lvl < 0.12 ? 0 : Math.pow((lvl - 0.12) / 0.88, 0.6);
+      lipHist.push([now, v]);
+      while (lipHist.length > 1 && now - lipHist[1][0] >= LIP_DELAY) lipHist.shift();
+      return lipHist[0][1];
+    } catch { return null; }
+  }
+
   function animate() {
     cancelAnimationFrame(raf);
     if (!live) return;
@@ -209,15 +236,17 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       if (!talking && orb.dataset.state === "speaking") { orb.dataset.state = "listening"; setLbl("Listening…", "أستمع إليك…"); }
     }
     let target = 0;
+    const lip = lipLevel(now);
     if (orb.dataset.state === "speaking") {
-      if (now - lastReal < 600) target = out > 0.02 ? Math.min(0.2 + 0.8 * Math.pow(Math.min(out * 2.4, 1), 0.8), 1) : 0.08;
+      if (lip !== null) target = lip;
+      else if (now - lastReal < 600) target = out > 0.02 ? Math.min(0.2 + 0.8 * Math.pow(Math.min(out * 2.4, 1), 0.8), 1) : 0.08;
       else { // synthetic syllables: 4–6 per second with small pauses
         const t = now / 1000;
         const syl = Math.abs(Math.sin(t * 15.5)) * (0.55 + 0.45 * Math.sin(t * 3.7 + 1.3) ** 2);
         target = Math.sin(t * 1.9) > -0.85 ? 0.25 + syl * 0.75 : 0.05;
       }
     }
-    mouthV += (target - mouthV) * 0.5;
+    mouthV += (target - mouthV) * (target > mouthV ? 0.65 : 0.45);
     orb.style.setProperty("--m", mouthV.toFixed(3));
     orb.style.setProperty("--in", orb.dataset.state === "listening" ? Math.min(inp * 1.5, 1).toFixed(3) : 0);
     raf = requestAnimationFrame(animate);
@@ -231,6 +260,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   })();
 
   function idle() {
+    lipAn = null; lipEnv = 0; lipPeak = 0.05; lipHist = [];
     convo = null; live = false; modeSeen = false; textTalkUntil = 0; cancelAnimationFrame(raf);
     orb.dataset.state = "idle"; orb.style.setProperty("--in", 0); orb.style.setProperty("--m", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
