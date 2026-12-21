@@ -152,6 +152,7 @@ ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;colo
 #signin input{flex:1 1 220px;min-height:46px;border-radius:999px;border:2px solid var(--line);padding:0 16px;font:16px Inter,sans-serif;background:#fff}
 #signin button{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--teal);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
 #signinMsg{width:100%;font-size:14px;margin:0}
+#signin .linkbtn{background:none;color:var(--tealdk);min-height:36px;padding:6px 4px;text-decoration:underline}
 .summary,.mydata{max-width:760px;margin:0 auto 34px}
 .mydata .rgrid{padding-top:16px}
 .mydata ol,.mydata ul{margin:0;padding-left:20px}
@@ -272,8 +273,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   const AGENT = "agent_0201ma9njcy5e3brjq48pyxavj8c";
   // Learner memory (Supabase). Leave empty to switch accounts off.
   // The anon key is public by design: Row Level Security in supabase/schema.sql protects each learner's data.
-  const SUPABASE_URL = "";
-  const SUPABASE_ANON_KEY = "";
+  const SUPABASE_URL = "https://yqzcvngbpsqzplowzvvk.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY";
   const $ = id => document.getElementById(id);
   const orb = $("orb"), lbl = $("orbLbl"), status = $("status"), chat = $("chat");
   let convo = null, muted = false, raf = 0;
