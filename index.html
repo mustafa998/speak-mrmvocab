@@ -118,6 +118,32 @@ ul.roles li:nth-child(3n+2){border-color:#f6c8b1;background:#fdf0e8}
 ul.roles li:nth-child(3n){border-color:#bfe0d8;background:#eaf6f3}
 ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;color:var(--muted);text-align:center}
 
+/* level check + report */
+#assess{min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--teal);color:#fff;border:0;box-shadow:0 6px 18px rgba(47,125,113,.3)}
+#assess small{font:400 14px "Noto Sans Arabic",sans-serif;margin-inline-start:6px;opacity:.95}
+#lvlBadge{font:600 15px Inter,sans-serif;color:var(--muted);text-align:center}
+#lvlBadge b{display:inline-block;background:var(--fur);color:#1d2205;border-radius:999px;padding:2px 12px;margin:0 4px;font-family:Poppins,sans-serif}
+.report{max-width:760px;margin:0 auto 34px}
+.rhead{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 20px 6px}
+.rlevel{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--fur);color:#1d2205;font:800 34px Poppins,sans-serif;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.rhead p{margin:0;flex:1 1 260px}
+.rhead .t{font:600 18px Poppins,sans-serif;color:var(--ink)}
+.scale{display:flex;gap:6px;padding:10px 20px 4px;list-style:none;margin:0}
+.scale li{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:#f1ead6;color:var(--muted);font:600 14px Poppins,sans-serif}
+.scale li.on{background:var(--orangedk);color:#fff}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;padding:14px 20px}
+.skills div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+.skills b{display:block;font:600 14px Poppins,sans-serif;color:var(--tealdk)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;padding:4px 20px 6px}
+.rbox{border-radius:16px;padding:12px 16px}
+.rbox h3{margin:0 0 6px;font-size:16px;text-transform:uppercase}
+.rbox h3 .ar{display:block;font:600 14px "Noto Sans Arabic",sans-serif;color:var(--muted);text-transform:none;text-align:left}
+.rbox ul{margin:0;padding-left:20px}
+.rbox.good{background:#f3f8e1;border:2px solid #cfe6a8}
+.rbox.work{background:#fdf0e8;border:2px solid #f6c8b1}
+.rbox.goal{background:#eaf6f3;border:2px solid #bfe0d8}
+.rbox.next{background:#fff7e2;border:2px solid #efd79a}
+.rnote{padding:8px 20px 20px;margin:0;font-size:14px;color:var(--muted)}
 footer.w{border-top:1px solid var(--line);padding:18px 18px 32px;font-size:14px;color:var(--muted);text-align:center}
 footer b{color:var(--ink);font-family:Poppins,sans-serif}
 @media (prefers-reduced-motion:reduce){#buddy *,.pic *{animation:none!important;transition:none!important}}
@@ -154,12 +180,28 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
         <button id="mute" type="button" hidden>Mute mic</button>
         <button id="end" type="button" hidden>End call</button>
       </div>
+      <button id="assess" type="button">Check my level<small>اعرف مستواك</small></button>
+      <div id="lvlBadge" hidden></div>
       <div id="err" role="alert" hidden></div>
     </div>
   </section>
 </header>
 
 <main class="w">
+  <section class="card report" id="report" aria-label="Your level report" hidden>
+    <div class="band">Your level report<span class="ar">تقرير مستواك</span></div>
+    <div class="rhead"><div class="rlevel" id="rLevel">B1</div><p><span class="t" id="rTitle"></span><br><span id="rSummary"></span></p></div>
+    <ul class="scale" id="rScale"><li>A1</li><li>A2</li><li>B1</li><li>B2</li><li>C1</li></ul>
+    <div class="skills" id="rSkills"></div>
+    <div class="rgrid">
+      <div class="rbox good"><h3>Strengths<span class="ar">نقاط القوة</span></h3><ul id="rStrengths"></ul></div>
+      <div class="rbox work"><h3>To work on<span class="ar">نقاط تحتاج تحسين</span></h3><ul id="rWeak"></ul></div>
+      <div class="rbox goal"><h3>Learning goals<span class="ar">أهداف التعلّم</span></h3><ul id="rGoals"></ul></div>
+      <div class="rbox next"><h3>Next practice<span class="ar">التدريب القادم</span></h3><p id="rNext" style="margin:0"></p></div>
+    </div>
+    <p class="rnote" id="rNote"></p>
+  </section>
+
   <section class="card convo" aria-label="Conversation">
     <div class="band">Conversation<span class="ar">المحادثة</span></div>
     <div id="chat" aria-live="polite"></div>
@@ -289,6 +331,49 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     setTimeout(blink, 3000 + Math.random() * 1200);
   })();
 
+  // ---- placement assessment report ----
+  const LKEY = "nella.level.v1";
+  const LEVELS = ["A1","A2","B1","B2","C1"];
+  const LNAMES = { A1:"Beginner", A2:"Elementary", B1:"Intermediate", B2:"Upper-intermediate", C1:"Advanced" };
+  let mode = "chat";
+  const list = v => Array.isArray(v) ? v : (typeof v === "string" && v.trim() ? v.split(/\n|;|•/).map(x => x.trim()).filter(Boolean) : []);
+  function fillList(id, items) { const ul = $(id); ul.innerHTML = ""; list(items).forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.append(li); }); }
+  function renderReport(r, scroll) {
+    const lvl = LEVELS.includes(String(r.level).toUpperCase()) ? String(r.level).toUpperCase() : "A1";
+    $("rLevel").textContent = lvl;
+    $("rTitle").textContent = "Estimated level: " + lvl + " · " + LNAMES[lvl] + " (provisional)";
+    $("rSummary").textContent = r.summary || "";
+    [...$("rScale").children].forEach(li => li.classList.toggle("on", li.textContent === lvl));
+    const sk = $("rSkills"); sk.innerHTML = "";
+    [["Grammar","grammar"],["Vocabulary","vocabulary"],["Sentence structure","sentence_structure"],["Comprehension","comprehension"],["Expressing ideas","expression"]].forEach(([n,k]) => {
+      if (!r[k]) return; const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = n; d.append(b, r[k]); sk.append(d);
+    });
+    fillList("rStrengths", r.strengths); fillList("rWeak", r.weaknesses); fillList("rGoals", r.goals);
+    $("rNext").textContent = r.next_session || "";
+    const when = r.date ? new Date(r.date).toLocaleDateString() : "";
+    $("rNote").textContent = "Based on a short conversation" + (when ? " on " + when : "") + ", using CEFR levels A1–C1. This is a provisional estimate, not an official certificate. Pronunciation was not measured: Nella only sees the words you say.";
+    const ar = document.createElement("span"); ar.className = "ar"; ar.style.display = "block"; ar.textContent = "تقدير مبدئي من محادثة قصيرة، وليس شهادة رسمية. النطق غير مُقاس."; $("rNote").append(ar);
+    $("report").hidden = false;
+    showBadge(lvl);
+    if (scroll) $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function showBadge(lvl) {
+    const b = $("lvlBadge"); b.innerHTML = ""; b.append("Your level:"); const x = document.createElement("b"); x.textContent = lvl; b.append(x, "· Nella will talk at this level");
+    b.hidden = false; $("assess").firstChild.textContent = "Check my level again";
+  }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch {}
+  if (saved && saved.level) renderReport(saved, false);
+
+  const clientTools = {
+    show_level_report: params => {
+      const r = Object.assign({}, params, { date: Date.now() });
+      try { localStorage.setItem(LKEY, JSON.stringify(r)); saved = r; } catch {}
+      renderReport(r, true);
+      return "The report is now on the learner's screen. Their level is saved, so speak at level " + r.level + " from now on.";
+    }
+  };
+
   function idle() {
     enAn = null; enPeak = 0.05; energy = 0; buddy.style.setProperty("--e", 0); buddy.style.setProperty("--tilt", 0);
     convo = null; live = false; modeSeen = false; textTalkUntil = 0; cancelAnimationFrame(raf);
@@ -296,9 +381,26 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = true;
+    $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false;
+  }
+  let asked = false, greeted = false, ctxSent = false;
+  // runs once the session object exists (the library can fire callbacks before startSession resolves)
+  function ready() {
+    if (!convo) return;
+    if (mode === "chat" && saved && saved.level && !ctxSent) {
+      ctxSent = true;
+      convo.sendContextualUpdate("Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual.");
+    }
+    if (mode === "assess" && greeted && !asked) {
+      asked = true;
+      convo.sendUserMessage("I pressed \"Check my level\". I want to check my English level.");
+      add("user", "I want to check my English level.");
+    }
   }
 
-  async function start() {
+  async function start(m) {
+    mode = m === "assess" ? "assess" : "chat";
+    $("assess").hidden = true;
     showErr("");
     orb.dataset.state = "connecting";
     setLbl("Connecting…", "جارٍ الاتصال…");
@@ -314,6 +416,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       convo = await ElevenLabsClient.Conversation.startSession({
         agentId: AGENT,
         connectionType: "websocket",
+        clientTools,
         onConnect: () => {
           live = true;
           if (orb.dataset.state !== "speaking") orb.dataset.state = "listening";
@@ -321,6 +424,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
           setLbl("Listening…", "أستمع إليك…");
           say("Connected — speak now", "متصل — تكلّم الآن");
           $("end").hidden = $("mute").hidden = $("send").hidden = false;
+          if (mode === "assess") say("Level check — just chat naturally", "تحديد المستوى — تكلّم بشكل طبيعي");
           animate();
         },
         onDisconnect: () => { idle(); say("Call ended", "انتهت المكالمة"); },
@@ -335,11 +439,14 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
           if (!message) return;
           const who = (role || (source === "ai" ? "agent" : "user")) === "agent" ? "agent" : "user";
           add(who, message);
+          // level check: once Nella has greeted, ask for the assessment
+          if (who === "agent") { greeted = true; ready(); }
           // about 2.6 words per second for slow, simple English
           if (who === "agent") textTalkUntil = performance.now() + 800 + message.split(/\s+/).length * 380;
         }
       });
       if (live) animate();
+      ready();
     } catch (e) {
       idle(); say("Could not connect", "تعذّر الاتصال");
       showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
@@ -348,8 +455,9 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
 
   orb.addEventListener("click", () => {
     if (orb.dataset.state === "connecting") return;
-    convo ? convo.endSession() : start();
+    convo ? convo.endSession() : start("chat");
   });
+  $("assess").addEventListener("click", () => { if (!convo && orb.dataset.state === "idle") start("assess"); });
   $("end").addEventListener("click", () => convo?.endSession());
   $("mute").addEventListener("click", () => {
     if (!convo) return;
