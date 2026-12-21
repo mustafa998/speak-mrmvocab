@@ -144,6 +144,23 @@ ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;colo
 .rbox.goal{background:#eaf6f3;border:2px solid #bfe0d8}
 .rbox.next{background:#fff7e2;border:2px solid #efd79a}
 .rnote{padding:8px 20px 20px;margin:0;font-size:14px;color:var(--muted)}
+/* account, summary, my data */
+#acct{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center;font-size:15px;color:var(--muted);text-align:center}
+#acct button,.linkbtn{background:none;border:0;color:var(--tealdk);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 4px;min-height:36px}
+#acct small{font-family:"Noto Sans Arabic",sans-serif}
+#signin{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:440px}
+#signin input{flex:1 1 220px;min-height:46px;border-radius:999px;border:2px solid var(--line);padding:0 16px;font:16px Inter,sans-serif;background:#fff}
+#signin button{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--teal);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+#signinMsg{width:100%;font-size:14px;margin:0}
+.summary,.mydata{max-width:760px;margin:0 auto 34px}
+.mydata .rgrid{padding-top:16px}
+.mydata ol,.mydata ul{margin:0;padding-left:20px}
+.mydata .muted{color:var(--muted);font-size:14px}
+.tag{display:inline-block;font:600 12px Inter,sans-serif;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.tag.active{background:#fde0d2;color:#8a3410}.tag.improving{background:#fff1c7;color:#6b5000}.tag.mastered{background:#dcefd0;color:#2f5d12}
+.danger{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 20px 22px}
+.danger button{min-height:46px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;cursor:pointer;background:#fff;border:2px solid #d9534f;color:#a12622}
+.danger button.solid{background:#a12622;color:#fff;border-color:#a12622}
 footer.w{border-top:1px solid var(--line);padding:18px 18px 32px;font-size:14px;color:var(--muted);text-align:center}
 footer b{color:var(--ink);font-family:Poppins,sans-serif}
 @media (prefers-reduced-motion:reduce){#buddy *,.pic *{animation:none!important;transition:none!important}}
@@ -182,6 +199,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       </div>
       <button id="assess" type="button">Check my level<small>اعرف مستواك</small></button>
       <div id="lvlBadge" hidden></div>
+      <div id="acct" hidden></div>
       <div id="err" role="alert" hidden></div>
     </div>
   </section>
@@ -211,6 +229,28 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     </form>
   </section>
 
+  <section class="card summary" id="summary" aria-label="Session summary" hidden>
+    <div class="band">Today's summary<span class="ar">ملخّص اليوم</span></div>
+    <div class="rgrid" style="padding-top:16px">
+      <div class="rbox good"><h3>You did well<span class="ar">أحسنت في</span></h3><ul id="sWell"></ul></div>
+      <div class="rbox work"><h3>Corrections<span class="ar">تصحيحات مهمّة</span></h3><ul id="sCorr"></ul></div>
+      <div class="rbox goal"><h3>New words<span class="ar">كلمات جديدة</span></h3><ul id="sVocab"></ul></div>
+      <div class="rbox next"><h3>Practice goal<span class="ar">هدف التدريب</span></h3><p id="sGoal" style="margin:0"></p></div>
+    </div>
+    <p class="rnote" id="sNote"></p>
+  </section>
+
+  <section class="card mydata" id="mydata" aria-label="My learning data" hidden>
+    <div class="band">My learning data<span class="ar">بيانات تعلّمي</span></div>
+    <div id="mdBody" class="rgrid"></div>
+    <p class="rnote">Only learning data is saved: your level, mistakes, words, corrected sentences, topics, goals and short session summaries. Conversations and audio are not saved here. Only you can see this. / تُحفظ بيانات التعلّم فقط، ولا يراها غيرك.</p>
+    <div class="danger">
+      <button type="button" id="delData">Delete all my learning data</button>
+      <button type="button" id="delAcct" class="solid">Delete my account</button>
+      <button type="button" class="linkbtn" id="mdClose">Close</button>
+    </div>
+  </section>
+
   <section class="card ideas" aria-label="Practice ideas">
     <div class="band">Practice ideas<span class="ar">أفكار للتدريب</span></div>
     <ul class="roles">
@@ -226,9 +266,14 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
 </footer>
 
 <script src="elevenlabs-client-1.39.1.js"></script>
+<script src="supabase-2.120.0.js"></script>
 <script>
 {
   const AGENT = "agent_0201ma9njcy5e3brjq48pyxavj8c";
+  // Learner memory (Supabase). Leave empty to switch accounts off.
+  // The anon key is public by design: Row Level Security in supabase/schema.sql protects each learner's data.
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
   const $ = id => document.getElementById(id);
   const orb = $("orb"), lbl = $("orbLbl"), status = $("status"), chat = $("chat");
   let convo = null, muted = false, raf = 0;
@@ -238,6 +283,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   const showErr = t => { $("err").textContent = t; $("err").hidden = !t; };
 
   function add(role, text) {
+    if (role === "user") userTurns++;
     const d = document.createElement("div");
     d.className = "m " + role;
     d.textContent = text;
@@ -370,9 +416,167 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       const r = Object.assign({}, params, { date: Date.now() });
       try { localStorage.setItem(LKEY, JSON.stringify(r)); saved = r; } catch {}
       renderReport(r, true);
+      if (user) sb.rpc("save_level_report", { report: r }).then(({ error }) => { if (error) console.warn("level not saved", error.message); });
       return "The report is now on the learner's screen. Their level is saved, so speak at level " + r.level + " from now on.";
+    },
+    save_session_summary: async p => {
+      gotSummary = true;
+      renderSummary(p);
+      if (!user) { noteSummary(false); return "Summary shown on the learner's screen. Not saved: the learner is not signed in."; }
+      const { error } = await sb.rpc("record_session", { s: p });
+      noteSummary(!error);
+      return error ? "Summary shown on screen, but saving failed." : "Summary shown on screen and saved to the learner's progress.";
     }
   };
+
+  // ---------- learner memory (Supabase) ----------
+  const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  let user = null, history = null, gotSummary = false, userTurns = 0, ending = false;
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+
+  function renderSummary(p) {
+    fillList("sWell", p.did_well);
+    const c = $("sCorr"); c.innerHTML = "";
+    (Array.isArray(p.corrections) ? p.corrections : []).forEach(x => {
+      const li = el("li"); if (x && x.wrong) { li.append(el("s", x.wrong), " → "); }
+      li.append(el("b", (x && x.right) || String(x))); if (x && x.note) li.append(" (" + x.note + ")"); c.append(li);
+    });
+    const v = $("sVocab"); v.innerHTML = "";
+    (Array.isArray(p.new_vocabulary) ? p.new_vocabulary : []).forEach(x => {
+      const li = el("li"); li.append(el("b", (x && x.word) || String(x))); if (x && x.meaning) li.append(" – " + x.meaning); v.append(li);
+    });
+    $("sGoal").textContent = p.practice_goal || "";
+    $("sNote").textContent = "";
+    $("summary").hidden = false;
+    $("summary").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function noteSummary(savedOk) {
+    $("sNote").textContent = savedOk ? "Saved to your learning data. Nella will use it next time. / تم الحفظ، وستتذكّره نيلا في المرة القادمة."
+      : user ? "Could not save this summary. Please check your internet. / تعذّر الحفظ."
+      : sb ? "Sign in to save your progress, so Nella remembers it next time. / سجّل الدخول لحفظ تقدّمك." : "";
+  }
+
+  // private background text for Nella, built only from this learner's own data
+  function historyText(h) {
+    if (!h || (!h.level && !h.sessions_count)) return "";
+    const L = [];
+    if (h.level) L.push("Level: " + h.level + ".");
+    if (h.sessions_count) L.push("Sessions so far: " + h.sessions_count + ".");
+    const ls = h.last_session;
+    if (ls) L.push("Last session (" + ls.date + "): topics " + ((ls.topics || []).join(", ") || "-") + "; goal: " + (ls.practice_goal || "-") + ".");
+    if (h.focus_mistakes && h.focus_mistakes.length) L.push("Focus mistakes (most important first): " + h.focus_mistakes.map((m, i) =>
+      (i + 1) + ") " + m.pattern + " – made " + m.times_made + " times" + (m.status === "improving" ? " (improving)" : "") +
+      (m.example_wrong ? ", e.g. '" + m.example_wrong + "' → '" + (m.example_right || "") + "'" : "")).join("; ") + ".");
+    if (h.mastered_recently && h.mastered_recently.length) L.push("Mastered recently (do not drill): " + h.mastered_recently.join(", ") + ".");
+    if (h.difficult_words && h.difficult_words.length) L.push("Difficult words: " + h.difficult_words.join(", ") + ".");
+    if (h.recent_vocabulary && h.recent_vocabulary.length) L.push("Recently learned words: " + h.recent_vocabulary.join(", ") + ".");
+    if (h.recent_topics && h.recent_topics.length) L.push("Recent topics: " + h.recent_topics.join(", ") + ".");
+    if (h.goals && h.goals.length) L.push("Goals: " + h.goals.slice(0, 3).join("; ") + ".");
+    return "[App message – Learner history, private] " + L.join(" ");
+  }
+
+  async function loadHistory() {
+    if (!user) return null;
+    const { data, error } = await sb.rpc("get_learner_context");
+    if (error) { console.warn("history", error.message); return null; }
+    return data;
+  }
+
+  function renderAcct() {
+    const a = $("acct"); a.innerHTML = "";
+    if (!sb) { a.hidden = true; return; }
+    a.hidden = false;
+    const btn = (t, f) => { const b = el("button", t); b.type = "button"; b.addEventListener("click", f); return b; };
+    if (user) {
+      a.append(el("span", "Signed in as " + (user.email || "learner")), btn("My learning data", openMyData), btn("Sign out", () => sb.auth.signOut()));
+    } else {
+      a.append(btn("Sign in to save your progress", showSignin), el("small", "سجّل الدخول لحفظ تقدّمك"));
+    }
+  }
+  function showSignin() {
+    const a = $("acct"); a.innerHTML = "";
+    const f = el("form"); f.id = "signin";
+    const i = el("input"); i.type = "email"; i.required = true; i.autocomplete = "email"; i.placeholder = "Your email"; i.setAttribute("aria-label", "Your email");
+    const b = el("button", "Send me a sign-in link"); b.type = "submit";
+    const m = el("p", "We will email you a link. No password needed. / سنرسل لك رابط الدخول.", ""); m.id = "signinMsg";
+    const c = el("button", "Cancel", "linkbtn"); c.type = "button"; c.addEventListener("click", renderAcct);
+    f.append(i, b, m, c); a.append(f); i.focus();
+    f.addEventListener("submit", async e => {
+      e.preventDefault(); b.disabled = true;
+      const { error } = await sb.auth.signInWithOtp({ email: i.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+      m.textContent = error ? "Could not send the link: " + error.message
+        : "Check your email and open the link on this device. / افتح الرابط من بريدك على نفس الجهاز.";
+      b.disabled = false;
+    });
+  }
+
+  async function openMyData() {
+    if (!user) return;
+    const body = $("mdBody"); body.innerHTML = ""; body.append(el("p", "Loading… / جارٍ التحميل…", "muted"));
+    $("mydata").hidden = false; $("mydata").scrollIntoView({ behavior: "smooth", block: "start" });
+    const q = (t, cols, order, n) => sb.from(t).select(cols).order(order, { ascending: false }).limit(n);
+    const [pr, mi, vo, co, to, se] = await Promise.all([
+      sb.from("learner_profiles").select("cefr_level,goals,updated_at").maybeSingle(),
+      q("learner_mistakes", "pattern,times_made,status,example_wrong,example_right", "times_made", 30),
+      q("learner_vocab", "word,meaning,kind,times_seen", "last_seen", 80),
+      q("learner_corrections", "wrong,correct,note,created_at", "created_at", 20),
+      q("learner_topics", "topic,times", "last_practised", 30),
+      q("learner_sessions", "created_at,did_well,practice_goal,topics", "created_at", 10)]);
+    body.innerHTML = "";
+    const err = [pr, mi, vo, co, to, se].find(r => r.error);
+    if (err) { body.append(el("p", "Could not load your data: " + err.error.message, "muted")); return; }
+    const box = (title, ar, cls, items, empty) => {
+      const d = el("div", null, "rbox " + cls); const h = el("h3", title); h.append(el("span", ar, "ar")); d.append(h);
+      if (!items.length) d.append(el("p", empty || "Nothing yet.", "muted")); else { const ul = el("ul"); items.forEach(x => ul.append(x)); d.append(ul); }
+      body.append(d);
+    };
+    const li = (...parts) => { const l = el("li"); parts.forEach(p => l.append(p)); return l; };
+    const P = pr.data || {};
+    box("Level & goals", "المستوى والأهداف", "next", [
+      ...(P.cefr_level ? [li("CEFR level: ", el("b", P.cefr_level))] : []),
+      ...(P.goals || []).map(g => li(g))], "No level yet. Try “Check my level”.");
+    box("Repeated mistakes", "أخطاء متكرّرة", "work", (mi.data || []).map(m => li(el("b", m.pattern), el("span", m.status, "tag " + m.status),
+      " ×" + m.times_made + (m.example_wrong ? " — “" + m.example_wrong + "” → “" + (m.example_right || "") + "”" : ""))));
+    box("Vocabulary learned", "كلمات تعلّمتها", "good", (vo.data || []).filter(v => v.kind === "learned").map(v => li(el("b", v.word), v.meaning ? " – " + v.meaning : "")));
+    box("Difficult words", "كلمات صعبة", "work", (vo.data || []).filter(v => v.kind === "difficult").map(v => li(el("b", v.word), " ×" + v.times_seen)));
+    box("Corrected sentences", "جمل مصحّحة", "goal", (co.data || []).map(c => li(el("s", c.wrong), " → ", el("b", c.correct))));
+    box("Topics practised", "مواضيع تدرّبت عليها", "goal", (to.data || []).map(t => li(t.topic + " ×" + t.times)));
+    box("Previous sessions", "الجلسات السابقة", "next", (se.data || []).map(x => li(el("b", new Date(x.created_at).toLocaleDateString()),
+      " — " + (x.did_well || []).join("; ") + (x.practice_goal ? " · Goal: " + x.practice_goal : ""))));
+  }
+  $("mdClose").addEventListener("click", () => { $("mydata").hidden = true; });
+  $("delData").addEventListener("click", async () => {
+    if (!user || !confirm("Delete ALL your learning data? This cannot be undone.\nهل تريد حذف كل بيانات تعلّمك؟")) return;
+    const { error } = await sb.rpc("delete_my_learning_data");
+    if (error) return alert("Could not delete: " + error.message);
+    try { localStorage.removeItem(LKEY); } catch {}
+    saved = null; history = null; $("report").hidden = true; $("lvlBadge").hidden = true; $("summary").hidden = true;
+    openMyData();
+  });
+  $("delAcct").addEventListener("click", async () => {
+    if (!user || !confirm("Delete your account and ALL your learning data? This cannot be undone.\nهل تريد حذف حسابك وكل بياناتك؟")) return;
+    const { error } = await sb.rpc("delete_my_account");
+    if (error) return alert("Could not delete: " + error.message);
+    try { localStorage.removeItem(LKEY); } catch {}
+    saved = null; history = null; $("report").hidden = true; $("lvlBadge").hidden = true; $("summary").hidden = true; $("mydata").hidden = true;
+    await sb.auth.signOut();
+  });
+
+  if (sb) {
+    renderAcct();
+    sb.auth.onAuthStateChange((_ev, session) => {
+      const was = user && user.id; user = session ? session.user : null;
+      renderAcct();
+      if (!user) { history = null; $("mydata").hidden = true; return; }
+      if (was === user.id) return;
+      // after sign-in: show the saved level; move a level found on this device into the account
+      setTimeout(async () => {
+        history = await loadHistory();
+        if (history && history.level) showBadge(history.level);
+        else if (saved && saved.level) sb.rpc("save_level_report", { report: saved });
+      }, 0);
+    });
+  }
 
   function idle() {
     enAn = null; enPeak = 0.05; energy = 0; buddy.style.setProperty("--e", 0); buddy.style.setProperty("--tilt", 0);
@@ -382,14 +586,16 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = true;
     $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false;
+    gotSummary = false; userTurns = 0; ending = false;
   }
   let asked = false, greeted = false, ctxSent = false;
   // runs once the session object exists (the library can fire callbacks before startSession resolves)
   function ready() {
     if (!convo) return;
-    if (mode === "chat" && saved && saved.level && !ctxSent) {
-      ctxSent = true;
-      convo.sendContextualUpdate("Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual.");
+    if (mode === "chat" && !ctxSent) {
+      const h = historyText(history);
+      if (h) { ctxSent = true; convo.sendContextualUpdate(h); }
+      else if (saved && saved.level) { ctxSent = true; convo.sendContextualUpdate("Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual."); }
     }
     if (mode === "assess" && greeted && !asked) {
       asked = true;
@@ -412,9 +618,12 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       showErr("Please allow the microphone in your browser settings, then tap again. / من فضلك اسمح باستخدام الميكروفون ثم اضغط مرة أخرى.");
       return;
     }
+    history = user ? await loadHistory() : null;
+    const opener = mode === "chat" && history && history.next_opener;
     try {
       convo = await ElevenLabsClient.Conversation.startSession({
         agentId: AGENT,
+        ...(opener ? { overrides: { agent: { firstMessage: opener } } } : {}),
         connectionType: "websocket",
         clientTools,
         onConnect: () => {
@@ -453,12 +662,26 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     }
   }
 
+  // Before hanging up a practice chat, let Nella give (and save) the session summary.
+  function endCall() {
+    if (!convo) return;
+    if (ending || mode !== "chat" || gotSummary || userTurns < 2) { convo.endSession(); return; }
+    ending = true;
+    setLbl("Ending…", "جارٍ الإنهاء…"); say("Nella is preparing your summary…", "نيلا تجهّز ملخّصك…");
+    convo.sendUserMessage("I need to go now. Bye!"); add("user", "I need to go now. Bye!");
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (!convo) return clearInterval(iv);
+      const done = gotSummary && performance.now() > textTalkUntil && orb.dataset.state !== "speaking" && Date.now() - t0 > 3000;
+      if (done || Date.now() - t0 > 30000) { clearInterval(iv); convo && convo.endSession(); }
+    }, 500);
+  }
   orb.addEventListener("click", () => {
     if (orb.dataset.state === "connecting") return;
-    convo ? convo.endSession() : start("chat");
+    convo ? endCall() : start("chat");
   });
   $("assess").addEventListener("click", () => { if (!convo && orb.dataset.state === "idle") start("assess"); });
-  $("end").addEventListener("click", () => convo?.endSession());
+  $("end").addEventListener("click", endCall);
   $("mute").addEventListener("click", () => {
     if (!convo) return;
     muted = !muted;

@@ -1,0 +1,261 @@
+-- Nella learner memory: run this once in Supabase → SQL Editor → New query → Run.
+-- Safe to run again: it only creates what is missing and replaces the functions.
+--
+-- Privacy model
+--  * Every row belongs to one signed-in learner (user_id = auth.uid()).
+--  * Row Level Security: a learner can only READ and DELETE their own rows.
+--  * Learners cannot write rows directly. All writes go through the functions
+--    below, which always use auth.uid(), so nobody can write into another
+--    learner's memory.
+--  * Only learning data is stored: no transcripts, no audio.
+
+-- ---------- tables ----------
+create table if not exists public.learner_profiles (
+  user_id     uuid primary key references auth.users(id) on delete cascade,
+  cefr_level  text check (cefr_level in ('A1','A2','B1','B2','C1')),
+  level_report jsonb,                 -- last placement report
+  goals       text[] not null default '{}',
+  next_opener text,                   -- what Nella says first next time
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.learner_mistakes (
+  id            bigint generated always as identity primary key,
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  pattern       text not null,        -- short stable name, e.g. "past simple of irregular verbs"
+  category      text not null default 'grammar',
+  example_wrong text,
+  example_right text,
+  times_made    int  not null default 0,
+  correct_streak int not null default 0,
+  status        text not null default 'active' check (status in ('active','improving','mastered')),
+  first_seen    timestamptz not null default now(),
+  last_seen     timestamptz not null default now(),
+  unique (user_id, pattern)
+);
+
+create table if not exists public.learner_vocab (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  word       text not null,
+  meaning    text,
+  kind       text not null check (kind in ('learned','difficult')),
+  times_seen int  not null default 1,
+  last_seen  timestamptz not null default now(),
+  unique (user_id, word, kind)
+);
+
+create table if not exists public.learner_corrections (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  wrong      text not null,
+  correct    text not null,
+  note       text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.learner_topics (
+  user_id        uuid not null references auth.users(id) on delete cascade,
+  topic          text not null,
+  times          int  not null default 1,
+  last_practised timestamptz not null default now(),
+  primary key (user_id, topic)
+);
+
+create table if not exists public.learner_sessions (
+  id            bigint generated always as identity primary key,
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  created_at    timestamptz not null default now(),
+  did_well      text[] not null default '{}',
+  corrections   jsonb  not null default '[]',
+  new_vocabulary jsonb not null default '[]',
+  topics        text[] not null default '{}',
+  practice_goal text,
+  level_estimate text
+);
+
+create index if not exists learner_mistakes_user on public.learner_mistakes(user_id);
+create index if not exists learner_vocab_user on public.learner_vocab(user_id);
+create index if not exists learner_corrections_user on public.learner_corrections(user_id, created_at desc);
+create index if not exists learner_sessions_user on public.learner_sessions(user_id, created_at desc);
+
+-- ---------- row level security: read and delete your own rows only ----------
+do $$
+declare t text;
+begin
+  foreach t in array array['learner_profiles','learner_mistakes','learner_vocab','learner_corrections','learner_topics','learner_sessions'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "own rows: read" on public.%I', t);
+    execute format('drop policy if exists "own rows: delete" on public.%I', t);
+    execute format('create policy "own rows: read" on public.%I for select to authenticated using (user_id = (select auth.uid()))', t);
+    execute format('create policy "own rows: delete" on public.%I for delete to authenticated using (user_id = (select auth.uid()))', t);
+    execute format('revoke insert, update on public.%I from anon, authenticated', t);
+    execute format('revoke all on public.%I from anon', t);
+  end loop;
+end $$;
+
+-- ---------- helpers ----------
+create or replace function public._clip(t text, n int) returns text
+language sql immutable as $$ select nullif(left(btrim(coalesce(t,'')), n), '') $$;
+
+-- ---------- save a placement (level check) result ----------
+create or replace function public.save_level_report(report jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); lvl text := upper(report->>'level');
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  if lvl not in ('A1','A2','B1','B2','C1') then raise exception 'bad level'; end if;
+  insert into learner_profiles(user_id, cefr_level, level_report, goals, updated_at)
+  values (uid, lvl, report,
+          coalesce(array(select _clip(x, 200) from jsonb_array_elements_text(coalesce(report->'goals','[]')) x limit 6), '{}'),
+          now())
+  on conflict (user_id) do update
+    set cefr_level = excluded.cefr_level, level_report = excluded.level_report,
+        goals = case when cardinality(excluded.goals) > 0 then excluded.goals else learner_profiles.goals end,
+        updated_at = now();
+end $$;
+
+-- ---------- save the end-of-session summary + update the error memory ----------
+-- s = the arguments of Nella's save_session_summary tool
+create or replace function public.record_session(s jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  m jsonb; v jsonb; c jsonb; w text; t text; lvl text := upper(s->>'level_estimate');
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+
+  insert into learner_profiles(user_id) values (uid) on conflict do nothing;
+
+  -- error memory: count each mistake pattern; 3 correct uses in a row = mastered
+  for m in select * from jsonb_array_elements(coalesce(s->'mistake_patterns','[]')) limit 12 loop
+    continue when _clip(m->>'pattern', 120) is null;
+    if m->>'status' = 'used_correctly' then
+      update learner_mistakes set
+        correct_streak = correct_streak + 1,
+        status = case when correct_streak + 1 >= 3 then 'mastered' else 'improving' end,
+        last_seen = now()
+      where user_id = uid and pattern = lower(_clip(m->>'pattern', 120));
+    else
+      insert into learner_mistakes(user_id, pattern, category, example_wrong, example_right, times_made)
+      values (uid, lower(_clip(m->>'pattern', 120)), coalesce(_clip(m->>'category', 40), 'grammar'),
+              _clip(m->>'wrong', 300), _clip(m->>'right', 300), 1)
+      on conflict (user_id, pattern) do update set
+        times_made = learner_mistakes.times_made + 1,
+        correct_streak = 0, status = 'active', last_seen = now(),
+        example_wrong = coalesce(excluded.example_wrong, learner_mistakes.example_wrong),
+        example_right = coalesce(excluded.example_right, learner_mistakes.example_right);
+    end if;
+  end loop;
+
+  for c in select * from jsonb_array_elements(coalesce(s->'corrections','[]')) limit 10 loop
+    continue when _clip(c->>'wrong', 300) is null or _clip(c->>'right', 300) is null;
+    insert into learner_corrections(user_id, wrong, correct, note)
+    values (uid, _clip(c->>'wrong', 300), _clip(c->>'right', 300), _clip(c->>'note', 200));
+  end loop;
+  -- keep only the latest 100 corrected sentences
+  delete from learner_corrections where user_id = uid and id not in
+    (select id from learner_corrections where user_id = uid order by created_at desc limit 100);
+
+  for v in select * from jsonb_array_elements(coalesce(s->'new_vocabulary','[]')) limit 15 loop
+    continue when _clip(v->>'word', 60) is null;
+    insert into learner_vocab(user_id, word, meaning, kind)
+    values (uid, lower(_clip(v->>'word', 60)), _clip(v->>'meaning', 160), 'learned')
+    on conflict (user_id, word, kind) do update set times_seen = learner_vocab.times_seen + 1, last_seen = now(),
+      meaning = coalesce(excluded.meaning, learner_vocab.meaning);
+  end loop;
+
+  for w in select jsonb_array_elements_text(coalesce(s->'difficult_words','[]')) limit 15 loop
+    continue when _clip(w, 60) is null;
+    insert into learner_vocab(user_id, word, kind) values (uid, lower(_clip(w, 60)), 'difficult')
+    on conflict (user_id, word, kind) do update set times_seen = learner_vocab.times_seen + 1, last_seen = now();
+  end loop;
+
+  for t in select jsonb_array_elements_text(coalesce(s->'topics','[]')) limit 6 loop
+    continue when _clip(t, 80) is null;
+    insert into learner_topics(user_id, topic) values (uid, lower(_clip(t, 80)))
+    on conflict (user_id, topic) do update set times = learner_topics.times + 1, last_practised = now();
+  end loop;
+
+  insert into learner_sessions(user_id, did_well, corrections, new_vocabulary, topics, practice_goal, level_estimate)
+  values (uid,
+    coalesce(array(select _clip(x, 200) from jsonb_array_elements_text(coalesce(s->'did_well','[]')) x limit 4), '{}'),
+    coalesce(s->'corrections','[]'), coalesce(s->'new_vocabulary','[]'),
+    coalesce(array(select _clip(x, 80) from jsonb_array_elements_text(coalesce(s->'topics','[]')) x limit 6), '{}'),
+    _clip(s->>'practice_goal', 300),
+    case when lvl in ('A1','A2','B1','B2','C1') then lvl end);
+  -- keep only the latest 50 session summaries
+  delete from learner_sessions where user_id = uid and id not in
+    (select id from learner_sessions where user_id = uid order by created_at desc limit 50);
+
+  update learner_profiles set
+    next_opener = coalesce(_clip(s->>'next_opener', 300), next_opener),
+    goals = case when _clip(s->>'practice_goal', 300) is not null
+                 then (array[_clip(s->>'practice_goal', 300)] || goals)[1:6] else goals end,
+    cefr_level = case when lvl in ('A1','A2','B1','B2','C1') and cefr_level is null then lvl else cefr_level end,
+    updated_at = now()
+  where user_id = uid;
+end $$;
+
+-- ---------- what Nella needs at the start of a call (small and prioritised) ----------
+create or replace function public.get_learner_context()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'level', p.cefr_level,
+    'goals', coalesce(p.goals, '{}'),
+    'next_opener', p.next_opener,
+    -- most important weaknesses: how often x how recent
+    'focus_mistakes', coalesce((select jsonb_agg(x) from (
+        select pattern, example_wrong, example_right, times_made, status
+        from learner_mistakes where user_id = auth.uid() and status <> 'mastered'
+        order by times_made * exp(-extract(epoch from now() - last_seen) / 1209600.0) desc limit 4) x), '[]'),
+    'mastered_recently', coalesce((select jsonb_agg(pattern) from (
+        select pattern from learner_mistakes where user_id = auth.uid() and status = 'mastered'
+        order by last_seen desc limit 3) x), '[]'),
+    'difficult_words', coalesce((select jsonb_agg(word) from (
+        select word from learner_vocab where user_id = auth.uid() and kind = 'difficult'
+        order by times_seen desc, last_seen desc limit 6) x), '[]'),
+    'recent_vocabulary', coalesce((select jsonb_agg(word) from (
+        select word from learner_vocab where user_id = auth.uid() and kind = 'learned'
+        order by last_seen desc limit 8) x), '[]'),
+    'recent_topics', coalesce((select jsonb_agg(topic) from (
+        select topic from learner_topics where user_id = auth.uid() order by last_practised desc limit 6) x), '[]'),
+    'last_session', (select jsonb_build_object('date', created_at::date, 'did_well', did_well,
+        'practice_goal', practice_goal, 'topics', topics)
+        from learner_sessions where user_id = auth.uid() order by created_at desc limit 1),
+    'sessions_count', (select count(*) from learner_sessions where user_id = auth.uid())
+  )
+  from (select auth.uid() as uid) u
+  left join learner_profiles p on p.user_id = u.uid
+  where u.uid is not null
+$$;
+
+-- ---------- delete: all learning data, or the whole account ----------
+create or replace function public.delete_my_learning_data()
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  delete from learner_sessions    where user_id = uid;
+  delete from learner_corrections where user_id = uid;
+  delete from learner_vocab       where user_id = uid;
+  delete from learner_mistakes    where user_id = uid;
+  delete from learner_topics      where user_id = uid;
+  delete from learner_profiles    where user_id = uid;
+end $$;
+
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = public, auth as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  perform public.delete_my_learning_data();
+  delete from auth.users where id = uid;   -- removes the sign-in too
+end $$;
+
+-- only signed-in learners may call these; nobody else
+revoke all on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(),
+  public.delete_my_learning_data(), public.delete_my_account(), public._clip(text,int) from public, anon;
+grant execute on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(),
+  public.delete_my_learning_data(), public.delete_my_account() to authenticated;
