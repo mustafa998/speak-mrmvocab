@@ -31,7 +31,7 @@ h1{font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.04;margin:0 0 8p
 .callcard{max-width:560px;margin:26px auto 0}
 .stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 20px 24px}
 /* Fuzzy learning buddy (frames from the character sheet) */
-#orb{--in:0;--m:0;background:none;border:0;padding:0;cursor:pointer;color:var(--deep);font:600 22px/1.2 Outfit,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:24px}
+#orb{--in:0;background:none;border:0;padding:0;cursor:pointer;color:var(--deep);font:600 22px/1.2 Outfit,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:24px}
 #orb:focus-visible{outline:4px solid var(--acc);outline-offset:6px}
 #orb .lbl{display:inline-block;background:var(--deep);color:#fff;padding:10px 26px;border-radius:999px;box-shadow:0 6px 18px rgba(11,31,51,.25)}
 #orb .lbl small{display:block;font:400 15px "Noto Sans Arabic",sans-serif;margin-top:2px;opacity:.9}
@@ -39,7 +39,16 @@ h1{font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.04;margin:0 0 8p
 #buddy .shadow{position:absolute;left:28%;right:28%;bottom:3%;height:5%;border-radius:50%;background:rgba(60,50,20,.18);filter:blur(3px);animation:shadow 3.2s ease-in-out infinite}
 #buddy .pose{position:absolute;inset:0;opacity:0;transition:opacity .25s;transform-origin:50% 92%;animation:bob 3.2s ease-in-out infinite}
 #buddy .pose img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-#buddy .open{clip-path:ellipse(10% calc(5.6% * var(--m)) at 50% 58%);transform-origin:50% 58%;transform:scale(calc(1 + .3 * var(--m)), calc(1 + .85 * var(--m)))}
+#buddy .rig,#buddy .act{position:absolute;inset:0;transform-origin:50% 92%}
+#buddy .rig{transform:translateY(calc(var(--e,0) * -14px)) rotate(calc(var(--tilt,0) * 1deg)) scale(calc(1 + var(--e,0) * .05),calc(1 - var(--e,0) * .035))}
+#buddy .act.hop{animation:hop .7s cubic-bezier(.3,.7,.4,1)}
+#buddy .act.bighop{animation:bighop .9s cubic-bezier(.3,.7,.4,1)}
+#buddy .act.wiggle{animation:wiggle .8s ease-in-out}
+#buddy .act.look{animation:look 2.2s ease-in-out}
+#buddy .act.squish{animation:squish .9s ease-in-out}
+#buddy .act.nod{animation:nod 1s ease-in-out}
+#buddy .act.sway{animation:sway 1.6s ease-in-out}
+#buddy .act.shake{animation:shake .5s ease-in-out}
 #buddy .lid{position:absolute;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;transition:transform .07s;
   background:radial-gradient(ellipse at 50% 38%,#b8c043 0 52%,#a1aa33 74%,rgba(150,160,48,.7) 88%,rgba(150,160,48,0) 100%);filter:blur(.6px)}
 #buddy .lid::after{content:"";position:absolute;left:16%;right:16%;top:36%;height:26%;border-bottom:3px solid #3d2a0e;border-radius:0 0 50% 50%}
@@ -57,6 +66,14 @@ h1{font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.04;margin:0 0 8p
 @keyframes bob{50%{transform:translateY(-8px) scale(1.012,.988)}}
 @keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(.985,1.025)}70%{transform:translateY(0) scale(1.02,.98)}}
 @keyframes lean{0%,100%{transform:rotate(-2deg) scale(calc(1.02 + var(--in)*.03))}50%{transform:rotate(-3.5deg) scale(calc(1.035 + var(--in)*.03)) translateY(3px)}}
+@keyframes hop{0%{transform:none}15%{transform:scale(1.08,.9)}45%{transform:translateY(-34px) scale(.95,1.06)}75%{transform:translateY(0) scale(1.07,.93)}100%{transform:none}}
+@keyframes bighop{0%{transform:none}12%{transform:scale(1.1,.86)}40%{transform:translateY(-56px) rotate(-8deg) scale(.94,1.08)}60%{transform:translateY(-40px) rotate(6deg)}80%{transform:translateY(0) scale(1.09,.9)}100%{transform:none}}
+@keyframes wiggle{0%,100%{transform:none}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+@keyframes look{0%,100%{transform:none}20%,40%{transform:translateX(-10px) rotate(-7deg)}60%,80%{transform:translateX(10px) rotate(7deg)}}
+@keyframes squish{0%,100%{transform:none}30%{transform:scale(1.12,.86)}60%{transform:scale(.94,1.08)}80%{transform:scale(1.03,.97)}}
+@keyframes nod{0%,100%{transform:none}25%{transform:translateY(6px) rotate(3deg) scale(1.02,.97)}50%{transform:none}75%{transform:translateY(6px) rotate(3deg) scale(1.02,.97)}}
+@keyframes sway{0%,100%{transform:none}25%{transform:rotate(-6deg) translateX(-6px)}75%{transform:rotate(6deg) translateX(6px)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
 @keyframes shadow{50%{transform:scaleX(.9);opacity:.7}}
 @keyframes wave{0%{opacity:0;transform:translateX(0)}30%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,10px))}}
 #orb .lbl{background:#cf5f2a;color:#fff;box-shadow:0 6px 18px rgba(201,97,47,.35)}
@@ -124,9 +141,11 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
           <path d="M30 170q-16 34 0 68" style="--dx:10px"/><path d="M14 156q-22 48 0 96" style="--dx:10px"/>
           <path d="M350 160q16 34 0 68" style="--dx:-10px"/><path d="M366 146q22 48 0 96" style="--dx:-10px"/>
         </svg>
+        <div class="rig"><div class="act">
         <div class="pose p-idle"><img src="buddy/idle.webp" alt=""><i class="lid" style="left:30.65%;top:42.78%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:42.78%;width:15.55%;height:14.71%"></i></div>
-        <div class="pose p-talk"><img src="buddy/talk.webp" alt=""><img class="open" src="buddy/talk-open.webp" alt=""><i class="lid" style="left:29.33%;top:39.40%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:39.14%;width:15.55%;height:14.71%"></i></div>
+        <div class="pose p-talk"><img src="buddy/talk-open.webp" alt=""><i class="lid" style="left:29.33%;top:39.40%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:39.14%;width:15.55%;height:14.71%"></i></div>
         <div class="pose p-listen"><img src="buddy/listen.webp" alt=""><i class="lid" style="left:33.60%;top:45.11%;width:14.91%;height:14.71%"></i><i class="lid" style="left:59.71%;top:42.52%;width:14.26%;height:14.71%"></i></div>
+        </div></div>
       </div>
       <span class="lbl" id="orbLbl">Tap to talk<small>اضغط للتحدث</small></span>
     </button>
@@ -185,31 +204,22 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   }
 
   const buddy = $("buddy");
-  let mouthV = 0, lastReal = -1e9, live = false, modeSeen = false, textTalkUntil = 0;
-  // Lip sync: read Nella's audio directly, with no smoothing, so the mouth
-  // opens on each syllable and closes in the gaps between words.
-  let lipAn = null, lipBuf = null, lipEnv = 0, lipPeak = 0.05, lipHist = [];
-  const LIP_DELAY = 60; // ms: the sound reaches the speaker a little after we read it
-  function lipLevel(now) {
+  let energy = 0, lastReal = -1e9, live = false, modeSeen = false, textTalkUntil = 0;
+  // Body energy: how strongly Nella is speaking right now (0–1), read from her audio.
+  let enAn = null, enBuf = null, enPeak = 0.05;
+  function voiceLevel() {
     try {
-      if (!lipAn) {
-        lipAn = convo?.output?.getAnalyser?.() || null;
-        if (!lipAn) return null;
-        lipAn.smoothingTimeConstant = 0;
-        lipBuf = new Float32Array(lipAn.fftSize);
+      if (!enAn) {
+        enAn = convo?.output?.getAnalyser?.() || null;
+        if (!enAn) return null;
+        enBuf = new Float32Array(enAn.fftSize);
       }
-      lipAn.getFloatTimeDomainData(lipBuf);
-      const n = Math.min(lipBuf.length, Math.round(lipAn.context.sampleRate * 0.03));
+      enAn.getFloatTimeDomainData(enBuf);
       let sum = 0;
-      for (let i = lipBuf.length - n; i < lipBuf.length; i++) sum += lipBuf[i] * lipBuf[i];
-      const rms = Math.sqrt(sum / n);
-      lipEnv = Math.max(rms, lipEnv * 0.7);
-      lipPeak = Math.max(lipEnv, lipPeak * 0.997, 0.02);
-      const lvl = lipEnv / lipPeak;
-      const v = lvl < 0.12 ? 0 : Math.pow((lvl - 0.12) / 0.88, 0.6);
-      lipHist.push([now, v]);
-      while (lipHist.length > 1 && now - lipHist[1][0] >= LIP_DELAY) lipHist.shift();
-      return lipHist[0][1];
+      for (let i = 0; i < enBuf.length; i++) sum += enBuf[i] * enBuf[i];
+      const rms = Math.sqrt(sum / enBuf.length);
+      enPeak = Math.max(rms, enPeak * 0.998, 0.02);
+      return Math.min(rms / enPeak, 1);
     } catch { return null; }
   }
 
@@ -235,22 +245,42 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       if (talking && orb.dataset.state !== "speaking") { orb.dataset.state = "speaking"; setLbl("Nella is talking", "نيلا تتكلّم"); }
       if (!talking && orb.dataset.state === "speaking") { orb.dataset.state = "listening"; setLbl("Listening…", "أستمع إليك…"); }
     }
+    const st = orb.dataset.state, t = now / 1000;
     let target = 0;
-    const lip = lipLevel(now);
-    if (orb.dataset.state === "speaking") {
-      if (lip !== null) target = lip;
-      else if (now - lastReal < 600) target = out > 0.02 ? Math.min(0.2 + 0.8 * Math.pow(Math.min(out * 2.4, 1), 0.8), 1) : 0.08;
-      else { // synthetic syllables: 4–6 per second with small pauses
-        const t = now / 1000;
-        const syl = Math.abs(Math.sin(t * 15.5)) * (0.55 + 0.45 * Math.sin(t * 3.7 + 1.3) ** 2);
-        target = Math.sin(t * 1.9) > -0.85 ? 0.25 + syl * 0.75 : 0.05;
-      }
-    }
-    mouthV += (target - mouthV) * (target > mouthV ? 0.65 : 0.45);
-    orb.style.setProperty("--m", mouthV.toFixed(3));
+    if (st === "speaking") {
+      const v = voiceLevel();
+      if (v !== null) target = v;
+      else if (now - lastReal < 600) target = Math.min(out * 2.4, 1);
+      else target = 0.35 + 0.25 * Math.sin(t * 5.2) ** 2; // gentle rhythm if the voice can't be read
+    } else if (st === "listening") target = Math.min(inp * 1.2, 1) * 0.5;
+    energy += (target - energy) * 0.18;
+    const tilt = st === "speaking" ? Math.sin(t * 2.3) * (2 + energy * 5) : st === "listening" ? -2 + Math.sin(t * 1.3) * 1.5 : 0;
+    buddy.style.setProperty("--e", energy.toFixed(3));
+    buddy.style.setProperty("--tilt", tilt.toFixed(2));
     orb.style.setProperty("--in", orb.dataset.state === "listening" ? Math.min(inp * 1.5, 1).toFixed(3) : 0);
     raf = requestAnimationFrame(animate);
   }
+
+  // random body moves, chosen to fit what the buddy is doing
+  const act = buddy.querySelector(".act");
+  const MOVES = {
+    idle: ["hop", "wiggle", "look", "squish", "sway", "bighop"],
+    connecting: ["shake", "squish"],
+    speaking: ["sway", "hop", "wiggle", "squish"],
+    listening: ["nod", "look", "nod", "squish"],
+  };
+  function doMove(name) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    act.className = "act"; void act.offsetWidth; act.classList.add(name);
+  }
+  act.addEventListener("animationend", () => { act.className = "act"; });
+  orb.addEventListener("pointerdown", () => doMove("bighop")); // a happy jump when tapped
+  (function moves() {
+    const list = MOVES[orb.dataset.state] || MOVES.idle;
+    doMove(list[Math.floor(Math.random() * list.length)]);
+    const st = orb.dataset.state;
+    setTimeout(moves, (st === "idle" ? 2600 : 1800) + Math.random() * 2200);
+  })();
 
   // natural blink every 3–4 seconds
   (function blink() {
@@ -260,9 +290,9 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   })();
 
   function idle() {
-    lipAn = null; lipEnv = 0; lipPeak = 0.05; lipHist = [];
+    enAn = null; enPeak = 0.05; energy = 0; buddy.style.setProperty("--e", 0); buddy.style.setProperty("--tilt", 0);
     convo = null; live = false; modeSeen = false; textTalkUntil = 0; cancelAnimationFrame(raf);
-    orb.dataset.state = "idle"; orb.style.setProperty("--in", 0); orb.style.setProperty("--m", 0);
+    orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = true;
