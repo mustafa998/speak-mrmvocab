@@ -179,6 +179,8 @@ ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;colo
 .chip small{font:400 12px "Noto Sans Arabic",sans-serif;color:var(--muted)}
 .chip[aria-checked=true]{border-color:var(--tealdk);background:#eaf6f3;box-shadow:0 0 0 2px var(--teal) inset}
 #modePill{background:#fdf0e8;border:2px solid #f6c8b1;border-radius:999px;padding:6px 16px;font:600 14px Poppins,sans-serif;text-align:center}
+#hearTip{margin:0;font-size:13px;color:var(--muted);text-align:center;max-width:40ch}
+#hearTip .ar{display:block}
 #timer{font:600 16px Poppins,sans-serif;color:var(--tealdk);text-align:center}
 #timer small{display:block;font:400 13px Inter,sans-serif;color:var(--muted)}
 @media (max-width:560px){
@@ -242,6 +244,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     </button>
       <div id="status" aria-live="polite">Ready<small>جاهز</small></div>
       <div id="timer" hidden></div>
+      <p id="hearTip" hidden>Can't hear Nella? Turn up the volume and switch off silent mode.<span class="ar">لا تسمع نيلا؟ ارفع الصوت وأوقف الوضع الصامت.</span></p>
       <div class="ctrls">
         <button id="mute" type="button" hidden>Mute mic</button>
         <button id="end" type="button" hidden>End call</button>
@@ -776,7 +779,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
-    $("end").hidden = $("mute").hidden = $("send").hidden = true;
+    $("end").hidden = $("mute").hidden = $("send").hidden = $("hearTip").hidden = true;
     $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false;
     $("modes").hidden = $("modeDesc").hidden = false; renderModes(); $("modePill").hidden = true;
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
@@ -831,7 +834,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
           orb.setAttribute("aria-label", "End the call");
           setLbl("Listening…", "أستمع إليك…");
           say("Connected — speak now", "متصل — تكلّم الآن");
-          $("end").hidden = $("mute").hidden = $("send").hidden = false;
+          $("end").hidden = $("mute").hidden = $("send").hidden = $("hearTip").hidden = false;
           if (mode === "assess") say("Level check — just chat naturally", "تحديد المستوى — تكلّم بشكل طبيعي");
           if (mode === "chat" && pmode === "challenge" && !tIv) { tAcc = 0; tFrom = 0; tVoice = -1e9; $("timer").hidden = false; timerTick(); tIv = setInterval(timerTick, 250); }
           animate();
@@ -876,11 +879,22 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       if (done || Date.now() - t0 > 30000) { clearInterval(iv); convo && convo.endSession(); }
     }, 500);
   }
+  // iPhones keep web audio silent unless sound starts during the tap itself, so unlock it right away.
+  let unlocked = false;
+  function unlockAudio() {
+    if (unlocked) return; unlocked = true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; const c = new AC();
+      const src = c.createBufferSource(); src.buffer = c.createBuffer(1, 1, 22050); src.connect(c.destination); src.start(0);
+      c.resume && c.resume(); setTimeout(() => c.close && c.close(), 1500);
+    } catch {}
+  }
   orb.addEventListener("click", () => {
     if (orb.dataset.state === "connecting") return;
+    if (!convo) unlockAudio();
     convo ? endCall() : start("chat");
   });
-  $("assess").addEventListener("click", () => { if (!convo && orb.dataset.state === "idle") start("assess"); });
+  $("assess").addEventListener("click", () => { if (!convo && orb.dataset.state === "idle") { unlockAudio(); start("assess"); } });
   $("end").addEventListener("click", endCall);
   $("mute").addEventListener("click", () => {
     if (!convo) return;
