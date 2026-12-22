@@ -179,6 +179,9 @@ ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;colo
 .chip small{font:400 12px "Noto Sans Arabic",sans-serif;color:var(--muted)}
 .chip[aria-checked=true]{border-color:var(--tealdk);background:#eaf6f3;box-shadow:0 0 0 2px var(--teal) inset}
 #modePill{background:#fdf0e8;border:2px solid #f6c8b1;border-radius:999px;padding:6px 16px;font:600 14px Poppins,sans-serif;text-align:center}
+#soundBtn{min-height:52px;padding:6px 24px;border-radius:999px;border:0;background:var(--orangedk);color:#fff;font:600 17px Poppins,sans-serif;cursor:pointer;box-shadow:0 0 0 0 rgba(201,97,47,.6);animation:glow 1.4s ease-out infinite}
+@keyframes glow{70%{box-shadow:0 0 0 14px rgba(201,97,47,0)}100%{box-shadow:0 0 0 0 rgba(201,97,47,0)}}
+#soundBtn small{display:block;font:400 14px "Noto Sans Arabic",sans-serif}
 #hearTip{margin:0;font-size:13px;color:var(--muted);text-align:center;max-width:40ch}
 #hearTip .ar{display:block}
 #timer{font:600 16px Poppins,sans-serif;color:var(--tealdk);text-align:center}
@@ -244,7 +247,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     </button>
       <div id="status" aria-live="polite">Ready<small>جاهز</small></div>
       <div id="timer" hidden></div>
-      <p id="hearTip" hidden>Can't hear Nella? Turn up the volume and switch off silent mode.<span class="ar">لا تسمع نيلا؟ ارفع الصوت وأوقف الوضع الصامت.</span></p>
+      <button id="soundBtn" type="button" hidden>🔊 Tap to hear Nella<small>اضغط لتسمع صوت نيلا</small></button>
+      <p id="hearTip" hidden>Can't hear Nella? Press the volume-up button during the call, switch off silent mode, and check that sound is allowed for this site in your browser.<span class="ar">لا تسمع نيلا؟ ارفع الصوت أثناء المكالمة، وأوقف الوضع الصامت، وتأكد أن الصوت مسموح لهذا الموقع في المتصفح.</span></p>
       <div class="ctrls">
         <button id="mute" type="button" hidden>Mute mic</button>
         <button id="end" type="button" hidden>End call</button>
@@ -779,7 +783,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
-    $("end").hidden = $("mute").hidden = $("send").hidden = $("hearTip").hidden = true;
+    $("end").hidden = $("mute").hidden = $("send").hidden = $("hearTip").hidden = $("soundBtn").hidden = true;
     $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false;
     $("modes").hidden = $("modeDesc").hidden = false; renderModes(); $("modePill").hidden = true;
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
@@ -859,6 +863,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       });
       if (live) animate();
       ready();
+      checkSound(); setTimeout(checkSound, 1500); setTimeout(checkSound, 4000);
     } catch (e) {
       idle(); say("Could not connect", "تعذّر الاتصال");
       showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
@@ -879,6 +884,23 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       if (done || Date.now() - t0 > 30000) { clearInterval(iv); convo && convo.endSession(); }
     }, 500);
   }
+  // Some phones block Nella's audio player from starting on its own. Check, and offer a tap to start it.
+  function soundBlocked() {
+    const out = convo && convo.output; if (!out) return false;
+    const el = out.audioElement, ctx = out.context;
+    return !!((el && el.paused) || (ctx && ctx.state !== "running"));
+  }
+  async function startSound() {
+    const out = convo && convo.output; if (!out) return;
+    try { if (out.context && out.context.state !== "running") await out.context.resume(); } catch {}
+    try { if (out.audioElement && out.audioElement.paused) await out.audioElement.play(); } catch {}
+  }
+  function checkSound() {
+    if (!convo) return;
+    startSound().then(() => { $("soundBtn").hidden = !soundBlocked() || !convo; });
+  }
+  $("soundBtn").addEventListener("click", async () => { await startSound(); $("soundBtn").hidden = !soundBlocked(); });
+
   // iPhones keep web audio silent unless sound starts during the tap itself, so unlock it right away.
   let unlocked = false;
   function unlockAudio() {
