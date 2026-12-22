@@ -121,9 +121,18 @@ ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;colo
 /* level check + report */
 #assess{min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--teal);color:#fff;border:0;box-shadow:0 6px 18px rgba(47,125,113,.3)}
 #assess small{font:400 14px "Noto Sans Arabic",sans-serif;margin-inline-start:6px;opacity:.95}
-#lvlBadge{font:600 15px Inter,sans-serif;color:var(--muted);text-align:center}
-#lvlBadge b{display:inline-block;background:var(--fur);color:#1d2205;border-radius:999px;padding:2px 12px;margin:0 4px;font-family:Poppins,sans-serif}
 .report{max-width:760px;margin:0 auto 34px}
+.me{max-width:760px;margin:0 auto 34px}
+.merow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px 6px}
+.mebtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lvlBadge{display:flex;align-items:center;gap:12px;text-align:left}
+#lvlBadge .lv{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--fur);color:#1d2205;font:800 24px Poppins,sans-serif;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+#lvlBadge .lv.none{background:#f1ead6;color:var(--muted);font-size:20px}
+#lvlBadge p{margin:0;font-size:15px;color:var(--muted)}
+#lvlBadge p b{display:block;font:600 17px Poppins,sans-serif;color:var(--ink)}
+#lvlBadge .ar{display:block;font-size:14px}
+.me #acct{border-top:1px solid var(--line);margin:12px 20px 0;padding:12px 0 16px;justify-content:flex-start}
+@media (max-width:560px){.merow{flex-direction:column;align-items:stretch}.mebtns{justify-content:center}.me #acct{justify-content:center}}
 .rhead{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 20px 6px}
 .rlevel{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--fur);color:#1d2205;font:800 34px Poppins,sans-serif;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
 .rhead p{margin:0;flex:1 1 260px}
@@ -253,15 +262,23 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
         <button id="mute" type="button" hidden>Mute mic</button>
         <button id="end" type="button" hidden>End call</button>
       </div>
-      <button id="assess" type="button">Check my level<small>اعرف مستواك</small></button>
-      <div id="lvlBadge" hidden></div>
-      <div id="acct" hidden></div>
       <div id="err" role="alert" hidden></div>
     </div>
   </section>
 </header>
 
 <main class="w">
+  <section class="card me" id="me" aria-label="Your level and account">
+    <div class="band">Your level &amp; account<span class="ar">مستواك وحسابك</span></div>
+    <div class="merow">
+      <div id="lvlBadge"></div>
+      <div class="mebtns">
+        <button id="assess" type="button">Check my level<small>اعرف مستواك</small></button>
+        <button id="viewReport" type="button" class="linkbtn" hidden>View my report · عرض التقرير</button>
+      </div>
+    </div>
+    <div id="acct" hidden></div>
+  </section>
   <section class="card report" id="report" aria-label="Your level report" hidden>
     <div class="band">Your level report<span class="ar">تقرير مستواك</span></div>
     <div class="rhead"><div class="rlevel" id="rLevel">B1</div><p><span class="t" id="rTitle"></span><br><span id="rSummary"></span></p></div>
@@ -588,12 +605,20 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     if (scroll) $("report").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function showBadge(lvl) {
-    const b = $("lvlBadge"); b.innerHTML = ""; b.append("Your level:"); const x = document.createElement("b"); x.textContent = lvl; b.append(x, "· Nella will talk at this level");
-    b.hidden = false; $("assess").firstChild.textContent = "Check my level again";
+    const b = $("lvlBadge"); b.innerHTML = "";
+    const c = document.createElement("span"); c.className = "lv" + (lvl ? "" : " none"); c.textContent = lvl || "?";
+    const t = document.createElement("p"); const h = document.createElement("b"); const a = document.createElement("span"); a.className = "ar";
+    if (lvl) { h.textContent = "Your level: " + lvl + (LNAMES[lvl] ? " · " + LNAMES[lvl] : ""); t.append(h, "Nella talks at this level."); a.textContent = "نيلا تتكلّم معك بهذا المستوى."; }
+    else { h.textContent = "No level yet"; t.append(h, "Find your level in a 5–10 minute chat."); a.textContent = "اعرف مستواك في محادثة قصيرة."; }
+    t.append(a); b.append(c, t);
+    const btn = $("assess"); btn.firstChild.textContent = lvl ? "Retake level check" : "Check my level";
+    btn.querySelector("small").textContent = lvl ? "أعد تحديد مستواك" : "اعرف مستواك";
+    $("viewReport").hidden = !lvl || $("report").hidden && !(saved && saved.level);
   }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch {}
-  if (saved && saved.level) renderReport(saved, false);
+  if (saved && saved.level) renderReport(saved, false); else showBadge(null);
+  $("viewReport").addEventListener("click", () => { $("report").hidden = false; $("report").scrollIntoView({ behavior: "smooth", block: "start" }); });
 
   const clientTools = {
     show_level_report: params => {
@@ -745,7 +770,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     const { error } = await sb.rpc("delete_my_learning_data");
     if (error) return alert("Could not delete: " + error.message);
     try { localStorage.removeItem(LKEY); } catch {}
-    saved = null; history = null; $("report").hidden = true; $("lvlBadge").hidden = true; $("summary").hidden = true;
+    saved = null; history = null; $("report").hidden = true; showBadge(null); $("summary").hidden = true;
     openMyData();
   });
   $("delAcct").addEventListener("click", async () => {
@@ -753,7 +778,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     const { error } = await sb.rpc("delete_my_account");
     if (error) return alert("Could not delete: " + error.message);
     try { localStorage.removeItem(LKEY); } catch {}
-    saved = null; history = null; $("report").hidden = true; $("lvlBadge").hidden = true; $("summary").hidden = true; $("mydata").hidden = true;
+    saved = null; history = null; $("report").hidden = true; showBadge(null); $("summary").hidden = true; $("mydata").hidden = true;
     await sb.auth.signOut();
   });
 
@@ -916,7 +941,11 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     if (!convo) unlockAudio();
     convo ? endCall() : start("chat");
   });
-  $("assess").addEventListener("click", () => { if (!convo && orb.dataset.state === "idle") { unlockAudio(); start("assess"); } });
+  $("assess").addEventListener("click", () => {
+    if (convo || orb.dataset.state !== "idle") return;
+    unlockAudio(); start("assess");
+    document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   $("end").addEventListener("click", endCall);
   $("mute").addEventListener("click", () => {
     if (!convo) return;
