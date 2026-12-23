@@ -682,3 +682,18 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 @media (max-width:1100px){.nella-center #buddy{width:min(100%,380px)}}
 .nella-center #orb{width:100%}
 @media (max-width:700px){.nella-center #buddy{width:min(78vw,300px)}}
+
+/* level report and conversation side by side */
+.sessrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start;max-width:1080px;margin:0 auto}
+.sessrow>#report[hidden]{display:none}
+.sessrow:has(>#report[hidden]){grid-template-columns:minmax(0,1fr);max-width:760px}
+.sessrow>#report{max-width:none;margin:0}
+.sessrow>.duo{max-width:none!important;margin:0!important;width:auto}
+.sessrow>.duo .convo{height:100%}
+@media (max-width:820px){.sessrow{grid-template-columns:minmax(0,1fr)}}
+.sessrow{align-items:stretch}
+.sessrow>#report{align-self:start}
+.sessrow>.duo{display:flex;flex-direction:column}
+.sessrow>.duo .convo{flex:1;display:flex;flex-direction:column}
+.sessrow>.duo #chat{flex:1}
+@media (max-width:820px){.sessrow>.duo #chat{flex:none}}
