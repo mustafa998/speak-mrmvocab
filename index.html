@@ -19,16 +19,8 @@
 <header class="nav">
   <div class="w">
     <a class="brand" href="#top" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
-    <nav aria-label="Sections">
-      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a>
-    </nav>
-    <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
-  </div>
-</header>
-
-<section class="hero" id="top">
-  <div class="w acctbar">
-  <section class="card me" id="me" aria-label="Your level and account">
+    <button type="button" id="meBtn" aria-expanded="false" aria-controls="me"><span class="lv" id="meBtnLv">?</span><span class="mb-t">Level &amp; account</span><span aria-hidden="true">▾</span></button>
+    <section class="card me" id="me" aria-label="Your level and account">
     <div class="band">Your level &amp; account<span class="ar">مستواك وحسابك</span></div>
     <div class="merow">
       <div id="lvlBadge"></div>
@@ -39,7 +31,14 @@
     </div>
     <div id="acct" hidden></div>
   </section>
+    <nav aria-label="Sections">
+      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a>
+    </nav>
+    <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
   </div>
+</header>
+
+<section class="hero" id="top">
   <div class="w hero-grid">
     <div class="hero-copy">
       <span class="eyebrow"><span class="live" aria-hidden="true"></span>Live voice practice · A1 to C1</span>
@@ -548,6 +547,7 @@
     if (lvl) { h.textContent = "Your level: " + lvl + (LNAMES[lvl] ? " · " + LNAMES[lvl] : ""); t.append(h, "Nella talks at this level."); a.textContent = "نيلا تتكلّم معك بهذا المستوى."; }
     else { h.textContent = "No level yet"; t.append(h, "Find your level in a 5–10 minute chat."); a.textContent = "اعرف مستواك في محادثة قصيرة."; }
     t.append(a); b.append(c, t);
+    $("meBtnLv").textContent = lvl || "?"; $("meBtnLv").classList.toggle("none", !lvl);
     const btn = $("assess"); btn.firstChild.textContent = lvl ? "Retake level check" : "Check my level";
     btn.querySelector("small").textContent = lvl ? "أعد تحديد مستواك" : "اعرف مستواك";
     $("viewReport").hidden = !lvl || $("report").hidden && !(saved && saved.level);
@@ -981,6 +981,23 @@
     document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
     orb.click();
   }));
+  // Level & account in the top bar: inline on wide screens, a dropdown on narrow ones or while signing in
+  const meEl = $("me"), meBtn = $("meBtn"), narrowMQ = matchMedia("(max-width:1100px)");
+  function syncMe() {
+    const si = !!$("signin");
+    meEl.classList.toggle("mepanel", narrowMQ.matches || si);
+    if (si) meEl.classList.add("open");
+    if (!meEl.classList.contains("mepanel")) meEl.classList.remove("open");
+    meBtn.setAttribute("aria-expanded", meEl.classList.contains("open") ? "true" : "false");
+  }
+  meBtn.addEventListener("click", e => { e.stopPropagation(); meEl.classList.toggle("open"); syncMe(); });
+  document.addEventListener("click", e => { if (meEl.classList.contains("open") && !meEl.contains(e.target) && e.target.isConnected && !$("signin")) { meEl.classList.remove("open"); syncMe(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && meEl.classList.contains("open")) { meEl.classList.remove("open"); syncMe(); meBtn.focus(); } });
+  narrowMQ.addEventListener("change", syncMe);
+  new MutationObserver(syncMe).observe($("acct"), { childList: true });
+  syncMe();
+  ["assess", "viewReport"].forEach(id => $(id).addEventListener("click", () => { if (meEl.classList.contains("mepanel")) { meEl.classList.remove("open"); syncMe(); } }));
+
   // hero and top-bar buttons: start a call, or the level check, from anywhere on the page
   document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
     document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
