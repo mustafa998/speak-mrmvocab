@@ -473,10 +473,17 @@ footer.site .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);pa
 @keyframes shadow{50%{transform:scaleX(.9);opacity:.7}}
 @keyframes wave{0%{opacity:0;transform:translateX(0)}30%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,10px))}}
 
-/* end-of-call summary keeps its roomier padding */
-.summary .rgrid{padding:14px 18px 6px;gap:10px}
-.summary .rbox{font-size:14px;padding:12px 15px}
-.summary .rnote{padding:6px 18px 16px}
+/* compact end-of-call summary */
+.summary{max-width:760px}
+.summary .band{padding:11px 16px;font-size:14.5px}
+.summary .band .ar{font-size:13px}
+.summary .rgrid{padding:10px 14px 4px!important;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.summary .rbox{font-size:13px;padding:8px 11px;border-radius:12px}
+.summary .rbox h3{font-size:13px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.summary .rbox h3 .ar{display:inline;font-size:11.5px}
+.summary .rbox ul{padding-left:15px}
+.summary .rnote{padding:4px 14px 12px;font-size:12px}
+@media (max-width:640px){.summary .band{flex-direction:row;align-items:baseline;padding:9px 12px}.summary .rgrid{padding:8px 8px 2px!important;gap:6px}.summary .rbox{font-size:12.5px;padding:7px 9px}.summary .rbox h3{flex-direction:column;gap:0}.summary .rbox ul{padding-left:13px}.summary .rnote{padding:4px 10px 10px}}
 
 /* compact conversation card */
 .convo .band{padding:11px 16px;font-size:14.5px}
