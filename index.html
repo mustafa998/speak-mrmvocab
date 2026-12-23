@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223b">
+<link rel="stylesheet" href="styles.css?v=20261223c">
 </head>
 <body>
 <header class="nav">
@@ -60,29 +60,7 @@
       </div>
     </div>
 
-    <div class="studio-wrap" id="practise">
-      <div class="float f1" aria-hidden="true"><small>Nella</small>Great sentence! 🎉 What happened next?</div>
-      <div class="float f2" aria-hidden="true"><small>Kind correction</small>I <s>go</s> <span class="ok">went</span> to the market yesterday.</div>
-      <div class="float f3" aria-hidden="true"><small>Arabic hint</small>Delicious <span class="ar">يعني لذيذ</span></div>
-      <section class="callcard" aria-label="Call Nella">
-        <div class="studio-head">
-          <img src="icon-192.png" alt="" width="42" height="42">
-          <div><b>Nella</b><span>Your English speaking coach</span></div>
-          <span class="online"><span class="live" aria-hidden="true"></span>Ready to talk</span>
-        </div>
-    <div class="stage">
-    <div id="modes" role="radiogroup" aria-label="Choose how to practise">
-      <button type="button" class="mode" role="radio" data-mode="free"><span class="mi" aria-hidden="true">💬</span>Free talk<small>محادثة حرة</small></button>
-      <button type="button" class="mode" role="radio" data-mode="teacher"><span class="mi" aria-hidden="true">✏️</span>Teacher<small>وضع المعلّم</small></button>
-      <button type="button" class="mode" role="radio" data-mode="roleplay"><span class="mi" aria-hidden="true">🎭</span>Role play<small>تمثيل أدوار</small></button>
-      <button type="button" class="mode" role="radio" data-mode="challenge"><span class="mi" aria-hidden="true">🏆</span>Challenge<small>تحدّي</small></button>
-      <button type="button" class="mode" role="radio" data-mode="english"><span class="mi" aria-hidden="true">🇬🇧</span>English only<small>إنجليزي فقط</small></button>
-      <button type="button" class="mode" role="radio" data-mode="kids"><span class="mi" aria-hidden="true">🧸</span>Kids<small>للأطفال</small></button>
-    </div>
-    <p id="modeDesc" aria-live="polite"></p>
-    <p id="subH" hidden></p>
-    <div id="sub" role="radiogroup" hidden></div>
-    <div id="modePill" hidden></div>
+    <div class="nella-center" id="talk">
     <button id="orb" type="button" data-state="idle" aria-label="Start talking with Nella">
       <div id="buddy" aria-hidden="true">
         <div class="shadow"></div>
@@ -111,6 +89,31 @@
         <button id="end" type="button" hidden>End call</button>
       </div>
       <div id="err" role="alert" hidden></div>
+    </div>
+
+    <div class="studio-wrap" id="practise">
+      <div class="float f1" aria-hidden="true"><small>Nella</small>Great sentence! 🎉 What happened next?</div>
+      <div class="float f2" aria-hidden="true"><small>Kind correction</small>I <s>go</s> <span class="ok">went</span> to the market yesterday.</div>
+      <div class="float f3" aria-hidden="true"><small>Arabic hint</small>Delicious <span class="ar">يعني لذيذ</span></div>
+      <section class="callcard" aria-label="Call Nella">
+        <div class="studio-head">
+          <img src="icon-192.png" alt="" width="42" height="42">
+          <div><b>Nella</b><span>Your English speaking coach</span></div>
+          <span class="online"><span class="live" aria-hidden="true"></span>Ready to talk</span>
+        </div>
+    <div class="stage">
+    <div id="modes" role="radiogroup" aria-label="Choose how to practise">
+      <button type="button" class="mode" role="radio" data-mode="free"><span class="mi" aria-hidden="true">💬</span>Free talk<small>محادثة حرة</small></button>
+      <button type="button" class="mode" role="radio" data-mode="teacher"><span class="mi" aria-hidden="true">✏️</span>Teacher<small>وضع المعلّم</small></button>
+      <button type="button" class="mode" role="radio" data-mode="roleplay"><span class="mi" aria-hidden="true">🎭</span>Role play<small>تمثيل أدوار</small></button>
+      <button type="button" class="mode" role="radio" data-mode="challenge"><span class="mi" aria-hidden="true">🏆</span>Challenge<small>تحدّي</small></button>
+      <button type="button" class="mode" role="radio" data-mode="english"><span class="mi" aria-hidden="true">🇬🇧</span>English only<small>إنجليزي فقط</small></button>
+      <button type="button" class="mode" role="radio" data-mode="kids"><span class="mi" aria-hidden="true">🧸</span>Kids<small>للأطفال</small></button>
+    </div>
+    <p id="modeDesc" aria-live="polite"></p>
+    <p id="subH" hidden></p>
+    <div id="sub" role="radiogroup" hidden></div>
+    <div id="modePill" hidden></div>
     </div>
       </section>
     </div>
@@ -887,7 +890,7 @@
   $("assess").addEventListener("click", () => {
     if (convo || orb.dataset.state !== "idle") return;
     unlockAudio(); start("assess");
-    document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(".nella-center").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("end").addEventListener("click", endCall);
   $("mute").addEventListener("click", () => {
@@ -952,7 +955,7 @@
     b.addEventListener("click", () => {
       if (convo && orb.dataset.state !== "connecting") { convo.sendUserMessage(say); add("user", say); }
       else if (!convo && orb.dataset.state === "idle") { pendingIdea = say; unlockAudio(); start("chat"); }
-      document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector(".nella-center").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 
@@ -972,13 +975,13 @@
   // Kids card button: pick Kids mode and show the call card (the adult starts the call)
   document.querySelectorAll("[data-kids]").forEach(b => b.addEventListener("click", () => {
     if (!convo && orb.dataset.state === "idle") { sel.mode = "kids"; saveSel(); renderModes(); }
-    document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector(".nella-center").scrollIntoView({ behavior: "smooth", block: "center" });
   }));
   // showcase buttons: pick role play with that scene, then start
   document.querySelectorAll("[data-scene]").forEach(b => b.addEventListener("click", () => {
-    if (convo || orb.dataset.state !== "idle") { document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (convo || orb.dataset.state !== "idle") { document.querySelector(".nella-center").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     sel.mode = "roleplay"; if (SCENES[b.dataset.scene]) sel.scene = b.dataset.scene; saveSel(); renderModes();
-    document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector(".nella-center").scrollIntoView({ behavior: "smooth", block: "center" });
     orb.click();
   }));
   // Level & account in the top bar: inline on wide screens, a dropdown on narrow ones or while signing in
@@ -1000,7 +1003,7 @@
 
   // hero and top-bar buttons: start a call, or the level check, from anywhere on the page
   document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
-    document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector(".nella-center").scrollIntoView({ behavior: "smooth", block: "center" });
     if (convo || orb.dataset.state !== "idle") return;
     (b.dataset.act === "level" ? $("assess") : orb).click();
   }));
