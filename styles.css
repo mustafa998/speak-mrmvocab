@@ -286,6 +286,20 @@ form#send button{min-height:48px;padding:0 22px;border-radius:999px;border:0;bac
 .art.kids .em span{animation:floaty 3s ease-in-out infinite}
 .art.kids .em span:nth-child(2){animation-delay:-1s}.art.kids .em span:nth-child(3){animation-delay:-2s}
 
+/* ---------- role-play showcase (illustration) ---------- */
+.showcase{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;margin:0 0 18px;border-radius:var(--r-xl);overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-2)}
+.sc-img{position:relative;overflow:hidden;background:var(--limebg);aspect-ratio:16/9}
+.sc-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.showcase:hover .sc-img img{transform:scale(1.04)}
+.sc-bubble{position:absolute;left:4%;bottom:7%;max-width:60%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);box-shadow:0 12px 30px -10px rgba(0,0,0,.4);font:600 14.5px/1.35 var(--body);color:var(--ink);animation:floaty 6s ease-in-out infinite}
+.sc-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:34px 36px}
+.sc-text h3{margin:4px 0 0;font-size:clamp(24px,2.6vw,32px);line-height:1.15;font-weight:800}
+.sc-text p{margin:0;color:var(--muted)}
+.sc-text .ar{color:var(--faint);font-size:14.5px}
+.sc-text .btn{margin-top:8px}
+@media (max-width:980px){.showcase{grid-template-columns:1fr}.sc-text{padding:24px 22px 26px}}
+@media (max-width:640px){.sc-bubble{display:none}.sc-text .btn{width:100%}}
+
 /* ---------- practice ideas ---------- */
 .ideas{margin:0 auto}
 .ihint{margin:-14px 0 18px;text-align:center;font-size:14px;color:var(--muted)}

@@ -169,6 +169,19 @@
 
   <section class="sec" id="why" aria-labelledby="whyH">
     <div class="sec-head"><span class="kicker">Why Nella</span><h2 id="whyH">A teacher who listens, every single time</h2><p>Speaking is the hardest skill to practise alone. Nella makes it easy, kind and a little bit fun.<span class="ar">التحدّث أصعب مهارة تتدرّب عليها وحدك. نيلا تجعله سهلاً وممتعاً.</span></p></div>
+    <article class="showcase">
+      <div class="sc-img">
+        <img src="buddy/scene-cafe-1200.webp" srcset="buddy/scene-cafe-720.webp 720w, buddy/scene-cafe-1200.webp 1200w" sizes="(max-width:980px) 100vw, 640px" width="1200" height="675" loading="lazy" decoding="async" alt="Nella sits at a café table and orders from a smiling waiter who writes in his notepad.">
+        <span class="sc-bubble" aria-hidden="true">“Can I have an orange juice, please?”</span>
+      </div>
+      <div class="sc-text">
+        <span class="kicker">Role play</span>
+        <h3>Practise real life before it happens</h3>
+        <p>Order in a café, check in at the airport, go to a job interview. Nella plays the waiter, the agent or the manager, and you answer naturally. No pressure, and you can try again as many times as you like.</p>
+        <span class="ar">تدرّب على مواقف الحياة الحقيقية قبل أن تحدث: في المقهى، في المطار، في مقابلة العمل.</span>
+        <button type="button" class="btn btn-primary" data-scene="restaurant">Try the café role play <small>جرّب الآن</small></button>
+      </div>
+    </article>
     <div class="bento">
       <article class="feat big dark">
         <div class="art voice" aria-hidden="true"><img src="buddy/talk.webp" alt="" width="110" height="110" loading="lazy"><div class="bars"><i style="animation-delay:-.1s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.15s"></i><i style="animation-delay:-.9s"></i><i style="animation-delay:-.4s"></i><i style="animation-delay:-.7s"></i></div></div>
@@ -913,6 +926,13 @@
     });
   });
 
+  // showcase buttons: pick role play with that scene, then start
+  document.querySelectorAll("[data-scene]").forEach(b => b.addEventListener("click", () => {
+    if (convo || orb.dataset.state !== "idle") { document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    sel.mode = "roleplay"; if (SCENES[b.dataset.scene]) sel.scene = b.dataset.scene; saveSel(); renderModes();
+    document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
+    orb.click();
+  }));
   // hero and top-bar buttons: start a call, or the level check, from anywhere on the page
   document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
     document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "center" });
