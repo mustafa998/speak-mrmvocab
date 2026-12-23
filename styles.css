@@ -502,3 +502,47 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 }
 .m{width:fit-content}
 @media (min-width:821px){.duo{max-width:940px;grid-template-columns:minmax(0,1fr) 270px}}
+
+/* ---------- level & account: small horizontal bar under the logo ---------- */
+.acctbar{padding-top:14px}
+.acctbar+.hero-grid{padding-top:30px}
+#me.me{position:static;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;width:fit-content;max-width:100%;margin:0;padding:7px 12px 7px 7px;border-radius:18px;
+  background:rgba(255,255,255,.96);border:0;box-shadow:0 10px 30px -12px rgba(0,0,0,.5);animation:rise .6s var(--ease) both}
+#me .band{display:none}
+#me .merow{flex-direction:row;align-items:center;padding:0;gap:10px}
+#me #lvlBadge{flex-direction:row;text-align:left;gap:9px}
+#me #lvlBadge .lv{width:38px;height:38px;font-size:15px;border-radius:12px}
+#me #lvlBadge p{font-size:11.5px;line-height:1.3}
+#me #lvlBadge p b{font-size:13px}
+#me #lvlBadge .ar{display:none}
+#me .mebtns{flex-direction:row;align-items:center;gap:4px}
+#me #assess{min-height:38px;padding:0 14px;font-size:13px;line-height:1.1;white-space:nowrap}
+#me #assess small{display:inline;font-size:11.5px;margin:0 0 0 5px}
+#me .linkbtn{font-size:13px;min-height:38px;padding:4px 6px;white-space:nowrap}
+#me #acct{border:0;border-left:1px solid var(--line);margin:0;padding:0 0 0 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:0 10px;font-size:12.5px;text-align:left}
+#me #acct span{word-break:normal}
+#me #acct button{font-size:13px;min-height:36px;padding:4px 2px}
+#me #acct small{font-size:11.5px}
+#me:has(#signin){width:100%}
+#me:has(#signin) #acct{flex-basis:100%;border-left:0;padding-left:4px}
+.duo,.duo:has(#signin){grid-template-columns:minmax(0,1fr)!important;max-width:760px!important}
+@media (max-width:640px){
+  .acctbar{padding-top:10px}
+  .acctbar+.hero-grid{padding-top:20px}
+  #me.me{width:100%;padding:7px 10px 7px 7px;gap:6px 8px}
+  #me .merow,#me .mebtns{display:contents}
+  #me #lvlBadge{flex:1 1 calc(100% - 170px)}
+  #me #lvlBadge p{font-size:0}
+  #me #lvlBadge p b{font-size:12.5px;line-height:1.25}
+  #me #assess{min-height:44px;padding:0 12px;font-size:12.5px}
+  #me #assess small{display:none}
+  #me .linkbtn{min-height:44px;font-size:12.5px}
+  #me .linkbtn{padding:4px 2px}
+  #me #acct{flex:1 1 auto;border-left:0;border-top:0;padding:0 2px;font-size:12px;gap:0 10px}
+  #me:has(#signin) #acct{flex-basis:100%}
+  #me #acct>span{display:none}
+  #me .linkbtn,#me #acct button{font-size:12px;min-height:40px}
+  #me.me{row-gap:0}
+  #me #acct{flex:0 1 auto;gap:0 10px}
+  #me #acct button{min-height:40px;font-size:12.5px}
+}
