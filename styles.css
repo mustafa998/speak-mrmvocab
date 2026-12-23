@@ -665,3 +665,20 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 /* less empty space above the hero text */
 .hero .hero-grid{padding-top:20px}
 @media (max-width:700px){.hero .hero-grid{padding-top:16px}}
+/* smaller left text, bigger Nella in the middle */
+@media (min-width:1101px){
+  .hero-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,.85fr);gap:24px}
+  .hero h1{font-size:clamp(32px,3.2vw,44px);line-height:1.05}
+  .hero .tagar{font-size:17px;margin-top:10px}
+  .hero .lead{font-size:14.5px;line-height:1.6;margin-top:12px}
+  .hero .eyebrow{font-size:12px}
+  .hero .cta{margin-top:18px}
+  .hero .cta .btn{min-height:46px;font-size:14.5px;padding:0 18px}
+  .hero .trust{font-size:13px;margin-top:14px}
+  .hero .stats{margin-top:20px;padding-top:16px}
+  .hero .stats b{font-size:24px}
+  .nella-center #buddy{width:min(100%,460px)}
+}
+@media (max-width:1100px){.nella-center #buddy{width:min(100%,380px)}}
+.nella-center #orb{width:100%}
+@media (max-width:700px){.nella-center #buddy{width:min(78vw,300px)}}
