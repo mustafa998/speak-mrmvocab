@@ -614,3 +614,8 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 .nav #me #acct #signin button{color:#fff;font-size:14px;text-decoration:none;padding:0 18px;min-height:46px}
 .nav #me #acct #signin #gbtn{color:#1f1f1f}
 .nav #me #acct #signin .linkbtn{color:var(--tealdk);text-decoration:underline;padding:6px 4px;min-height:40px}
+/* no underline on the account links in the top bar; a soft hover instead */
+.nav #me .linkbtn,.nav #me #acct button{text-decoration:none;border-radius:8px}
+.nav #me .linkbtn:hover,.nav #me #acct button:hover{background:rgba(255,255,255,.1)}
+.nav #me.mepanel .linkbtn:hover,.nav #me.mepanel #acct button:hover{background:var(--tealbg)}
+.nav #me #acct #signin .linkbtn{text-decoration:underline}
