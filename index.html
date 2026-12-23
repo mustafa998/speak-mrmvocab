@@ -211,7 +211,7 @@ ul.roles small{display:block;font:400 11.5px "Noto Sans Arabic",sans-serif;color
 .danger button{min-height:46px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;cursor:pointer;background:#fff;border:2px solid #d9534f;color:#a12622}
 .danger button.solid{background:#a12622;color:#fff;border-color:#a12622}
 /* practice modes */
-#modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+#modes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%}
 .mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;padding:8px 4px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);font:600 14px/1.2 Poppins,sans-serif;cursor:pointer;text-align:center}
 .mode .mi{font-size:22px;line-height:1}
 .mode small{font:400 12px "Noto Sans Arabic",sans-serif;color:var(--muted)}
@@ -234,7 +234,6 @@ ul.roles small{display:block;font:400 11.5px "Noto Sans Arabic",sans-serif;color
 @media (max-width:560px){
   #modes{grid-template-columns:repeat(6,1fr)}
   .mode{grid-column:span 2}
-  .mode:nth-child(4){grid-column:2/span 2}
   .mode{min-height:62px;font-size:13px;padding:6px 2px}
   .mode .mi{font-size:18px}
   #modeDesc{font-size:14px}
@@ -266,6 +265,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       <button type="button" class="mode" role="radio" data-mode="roleplay"><span class="mi" aria-hidden="true">🎭</span>Role play<small>تمثيل أدوار</small></button>
       <button type="button" class="mode" role="radio" data-mode="challenge"><span class="mi" aria-hidden="true">🏆</span>Challenge<small>تحدّي</small></button>
       <button type="button" class="mode" role="radio" data-mode="english"><span class="mi" aria-hidden="true">🇬🇧</span>English only<small>إنجليزي فقط</small></button>
+      <button type="button" class="mode" role="radio" data-mode="kids"><span class="mi" aria-hidden="true">🧸</span>Kids<small>للأطفال</small></button>
     </div>
     <p id="modeDesc" aria-live="polite"></p>
     <p id="subH" hidden></p>
@@ -493,7 +493,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     teacher:  { en:"Teacher", ar:"وضع المعلّم", d:"Focus on grammar, words and correct sentences. One correction at a time.", da:"تركيز على القواعد والكلمات وتصحيح الأخطاء." },
     roleplay: { en:"Role play", ar:"تمثيل أدوار", d:"Practise a real situation. Nella plays the other person.", da:"تدرّب على موقف حقيقي، ونيلا تلعب الدور الآخر." },
     challenge:{ en:"Challenge", ar:"تحدّي", d:"Get a speaking challenge and talk as long as you can.", da:"تحدٍّ للكلام: تكلّم أطول وقت ممكن." },
-    english:  { en:"English only", ar:"إنجليزي فقط", d:"No Arabic help unless you ask for it.", da:"بدون عربي إلا إذا طلبت." }
+    english:  { en:"English only", ar:"إنجليزي فقط", d:"No Arabic help unless you ask for it.", da:"بدون عربي إلا إذا طلبت." },
+    kids:     { en:"Kids", ar:"للأطفال", d:"For children: easy words, fun safe topics and lots of praise. Nothing is saved.", da:"للأطفال: كلمات سهلة ومواضيع آمنة وتشجيع كثير. لا يُحفظ شيء." }
   };
   const SCENES = {
     restaurant:{ at:"at a restaurant", en:"Restaurant", ar:"مطعم", you:"the customer", me:"the waiter", line:"Good evening, and welcome! What would you like to drink?" },
@@ -503,6 +504,16 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     shopping:  { at:"in a clothes shop", en:"Shopping", ar:"تسوّق", you:"the customer in a clothes shop", me:"the shop assistant", line:"Hi there! Can I help you find something?" },
     meeting:   { at:"in a business meeting", en:"Business meeting", ar:"اجتماع عمل", you:"a team member", me:"the team manager leading the meeting", line:"Good morning, everyone. Let's start. Can you give us a quick update on your work this week?" },
     people:    { at:"at a party, meeting new people", en:"Meeting new people", ar:"تعارف", you:"a guest at a friend's party", me:"a friendly person you just met", line:"Hi! I don't think we've met. I'm Nella. What's your name?" }
+  };
+  const KIDTOPICS = {
+    animals: { en:"Animals", ar:"الحيوانات", line:"Let's talk about animals! What is your favourite animal?" },
+    colours: { en:"Colours", ar:"الألوان", line:"Let's talk about colours! What is your favourite colour?" },
+    food:    { en:"Food & fruit", ar:"الأكل والفواكه", line:"Let's talk about food! Do you like apples or bananas?" },
+    school:  { en:"School", ar:"المدرسة", line:"Let's talk about school! What is your favourite subject?" },
+    toys:    { en:"Toys & games", ar:"الألعاب", line:"Let's talk about toys and games! What do you like to play?" },
+    weather: { en:"Weather", ar:"الطقس", line:"Let's talk about the weather! Is it sunny or rainy today?" },
+    numbers: { en:"Numbers", ar:"الأرقام", line:"Let's play with numbers! Can you count from one to five?" },
+    sports:  { en:"Sports", ar:"الرياضة", line:"Let's talk about sports! Do you like football?" }
   };
   const CHALLENGES = {
     describe:  { en:"Describe a scene", ar:"وصف مشهد",
@@ -533,12 +544,13 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     surprise:  { en:"Surprise me", ar:"فاجئني" }
   };
   const MKEY = "nella.mode.v1";
-  let sel = { mode:"free", scene:"restaurant", challenge:"surprise" };
+  let sel = { mode:"free", scene:"restaurant", challenge:"surprise", kid:"animals" };
   try { sel = Object.assign(sel, JSON.parse(localStorage.getItem(MKEY) || "{}")); } catch {}
   if (!MODES[sel.mode]) sel.mode = "free";
   if (!SCENES[sel.scene]) sel.scene = "restaurant";
   if (!CHALLENGES[sel.challenge]) sel.challenge = "surprise";
-  let pmode = sel.mode, scene = null, chal = null;   // what the current call uses
+  if (!KIDTOPICS[sel.kid]) sel.kid = "animals";
+  let pmode = sel.mode, scene = null, chal = null, kid = null;   // what the current call uses
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function chip(key, o, on, group) {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio");
@@ -553,12 +565,12 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     const m = MODES[sel.mode]; const d = $("modeDesc"); d.innerHTML = ""; d.append(m.d);
     const a = document.createElement("span"); a.className = "ar"; a.textContent = m.da; d.append(a);
     const sub = $("sub"); sub.innerHTML = "";
-    const list = sel.mode === "roleplay" ? SCENES : sel.mode === "challenge" ? CHALLENGES : null;
+    const list = sel.mode === "roleplay" ? SCENES : sel.mode === "challenge" ? CHALLENGES : sel.mode === "kids" ? KIDTOPICS : null;
     sub.hidden = $("subH").hidden = !list;
     if (list) {
-      const g = sel.mode === "roleplay" ? "scene" : "challenge";
-      $("subH").textContent = g === "scene" ? "Choose a situation · اختر الموقف" : "Choose a challenge · اختر التحدّي";
-      sub.setAttribute("aria-label", g === "scene" ? "Choose a situation" : "Choose a challenge");
+      const g = sel.mode === "roleplay" ? "scene" : sel.mode === "kids" ? "kid" : "challenge";
+      $("subH").textContent = g === "scene" ? "Choose a situation · اختر الموقف" : g === "kid" ? "Choose a topic · اختر موضوعاً" : "Choose a challenge · اختر التحدّي";
+      sub.setAttribute("aria-label", g === "scene" ? "Choose a situation" : g === "kid" ? "Choose a topic" : "Choose a challenge");
       Object.entries(list).forEach(([k, o]) => sub.append(chip(k, o, sel[g] === k, g)));
       const on = sub.querySelector("[aria-checked=true]"); if (on && sub.scrollWidth > sub.clientWidth) sub.scrollLeft = Math.max(0, on.offsetLeft - sub.offsetLeft - 24);
     }
@@ -575,7 +587,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   function easyLevel() { const l = (history && history.level) || (saved && saved.level) || ""; return !l || /^A/i.test(l); }
   // Fix the mode for this call: choose the scene / challenge and Nella's first line.
   function prepareMode() {
-    pmode = sel.mode; scene = chal = null;
+    pmode = sel.mode; scene = chal = kid = null;
+    if (pmode === "kids") kid = { key: sel.kid, ...KIDTOPICS[sel.kid] };
     if (pmode === "roleplay") scene = { key: sel.scene, ...SCENES[sel.scene] };
     if (pmode === "challenge") {
       const k = sel.challenge === "surprise" ? pick(Object.keys(CHALLENGES).filter(x => x !== "surprise")) : sel.challenge;
@@ -586,6 +599,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     if (pmode === "teacher") return "Hello! I'm Nella. Today I'm your teacher, so we'll focus on correct grammar, good words and clear sentences. What do you want to talk about?";
     if (pmode === "roleplay") return "Let's do a role play " + scene.at + "! I'm " + scene.me + ", and you're " + scene.you + ". " + scene.line;
     if (pmode === "challenge") return "Here's your speaking challenge! " + chal.task + " Take your time, and say \"I'm finished\" when you're done.";
+    if (pmode === "kids") return "Hi! I'm Nella! Let's play and learn English together. " + kid.line;
     if (pmode === "english") return "Hello! I'm Nella. Today we speak only English, so try your best! If you really need Arabic, just ask me. What do you want to talk about today?";
     return null;
   }
@@ -595,10 +609,11 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     else if (pmode === "roleplay") t += "ROLE PLAY. Situation: " + scene.en + ". You are " + scene.me + "; the learner is " + scene.you + ". Stay in character.";
     else if (pmode === "challenge") t += "CHALLENGE MODE. Challenge type: " + chal.en + ". The challenge you gave: " + chal.task;
     else if (pmode === "english") t += "ENGLISH ONLY.";
+    else if (pmode === "kids") t += "KIDS MODE. Topic: " + kid.en + ". The learner may be a young child.";
     else t += "FREE CONVERSATION.";
     return t;
   }
-  function modeLabel() { return MODES[pmode].en + (scene ? " · " + scene.en : chal ? " · " + chal.en : ""); }
+  function modeLabel() { return MODES[pmode].en + (scene ? " · " + scene.en : chal ? " · " + chal.en : kid ? " · " + kid.en : ""); }
   // learner speaking time in challenge mode (counts while Nella is listening)
   let tAcc = 0, tFrom = 0, tVoice = -1e9, tIv = 0;
   function timerTick() {
@@ -667,6 +682,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     save_session_summary: async p => {
       gotSummary = true;
       renderSummary(p);
+      if (pmode === "kids") { noteSummary(false); return "Summary shown on the screen. Kids mode: nothing is saved."; }
       if (!user) { noteSummary(false); return "Summary shown on the learner's screen. Not saved: the learner is not signed in."; }
       const { error } = await sb.rpc("record_session", { s: p });
       noteSummary(!error);
@@ -696,6 +712,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     $("summary").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function noteSummary(savedOk) {
+    if (pmode === "kids") { $("sNote").textContent = "Kids mode: nothing is saved. / وضع الأطفال: لا يُحفظ شيء."; return; }
     $("sNote").textContent = savedOk ? "Saved to your learning data. Nella will use it next time. / تم الحفظ، وستتذكّره نيلا في المرة القادمة."
       : user ? "Could not save this summary. Please check your internet. / تعذّر الحفظ."
       : sb ? "Sign in to save your progress, so Nella remembers it next time. / سجّل الدخول لحفظ تقدّمك." : "";
@@ -856,8 +873,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     if (!convo) return;
     if (mode === "chat" && !ctxSent) {
       ctxSent = true;
-      const h = historyText(history);
-      const lv = !h && saved && saved.level ? "Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual." : "";
+      const h = pmode === "kids" ? "" : historyText(history);
+      const lv = pmode === "kids" ? "" : !h && saved && saved.level ? "Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual." : "";
       convo.sendContextualUpdate(modeText() + (h ? "\n\n" + h : lv ? "\n\n" + lv : ""));
     }
     if (mode === "chat" && greeted && pendingIdea) {
@@ -874,7 +891,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
   async function start(m) {
     mode = m === "assess" ? "assess" : "chat";
     $("assess").hidden = true;
-    if (mode === "chat") prepareMode(); else { pmode = "free"; scene = chal = null; }
+    if (mode === "chat") prepareMode(); else { pmode = "free"; scene = chal = kid = null; }
     $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
     $("modePill").textContent = mode === "assess" ? "Level check · تحديد المستوى" : "Mode: " + modeLabel();
     $("modePill").hidden = false;
@@ -889,7 +906,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       showErr("Please allow the microphone in your browser settings, then tap again. / من فضلك اسمح باستخدام الميكروفون ثم اضغط مرة أخرى.");
       return;
     }
-    history = user ? await loadHistory() : null;
+    history = user && pmode !== "kids" ? await loadHistory() : null;
     const opener = mode !== "chat" ? null : pmode === "free" ? (history && history.next_opener) || null : modeOpener();
     try {
       convo = await ElevenLabsClient.Conversation.startSession({
