@@ -111,12 +111,17 @@ h2{font-weight:800;font-size:clamp(24px,4vw,34px);text-align:center;margin:10px 
 
 /* practice ideas */
 .ideas{max-width:900px;margin:0 auto 34px}
-ul.roles{display:flex;flex-wrap:wrap;gap:10px;padding:20px;list-style:none;justify-content:center;margin:0}
-ul.roles li{background:#fff;padding:10px 16px;border-radius:999px;border:2px solid var(--line);font-weight:600}
-ul.roles li:nth-child(3n+1){border-color:#cfe6a8;background:#f3f8e1}
-ul.roles li:nth-child(3n+2){border-color:#f6c8b1;background:#fdf0e8}
-ul.roles li:nth-child(3n){border-color:#bfe0d8;background:#eaf6f3}
-ul.roles li small{display:block;font:400 13px "Noto Sans Arabic",sans-serif;color:var(--muted);text-align:center}
+.ihint{margin:12px 16px 0;text-align:center;font-size:13px;color:var(--muted)}
+ul.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:12px 16px 18px;list-style:none;margin:0}
+ul.roles li{margin:0}
+ul.roles button{width:100%;height:100%;min-height:44px;text-align:left;background:#fff;padding:7px 10px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer;font:600 13px Inter,sans-serif;color:var(--ink);line-height:1.3}
+ul.roles button:hover,ul.roles button:focus-visible{border-color:var(--orange)}
+ul.roles li:nth-child(3n+1) button{border-color:#cfe6a8;background:#f3f8e1}
+ul.roles li:nth-child(3n+2) button{border-color:#f6c8b1;background:#fdf0e8}
+ul.roles li:nth-child(3n) button{border-color:#bfe0d8;background:#eaf6f3}
+ul.roles .say{display:block;font:italic 400 12px Inter,sans-serif;color:#4a4a3a;margin-top:2px}
+ul.roles small{display:block;font:400 11.5px "Noto Sans Arabic",sans-serif;color:var(--muted);direction:rtl;text-align:right;margin-top:2px}
+@media (max-width:560px){ul.roles{grid-template-columns:1fr 1fr;gap:6px;padding:10px 8px 14px}ul.roles button{padding:6px 8px;font-size:12px}ul.roles .say{font-size:11px}}
 
 /* level check + report */
 #assess{min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--teal);color:#fff;border:0;box-shadow:0 6px 18px rgba(47,125,113,.3)}
@@ -354,10 +359,8 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
 
   <section class="card ideas" aria-label="Practice ideas">
     <div class="band">Practice ideas<span class="ar">أفكار للتدريب</span></div>
-    <ul class="roles">
-      <li>Introduce yourself<small>عرّف بنفسك</small></li><li>Your daily routine<small>يومك المعتاد</small></li><li>Food &amp; ordering in a café<small>الأكل والطلب في المقهى</small></li>
-      <li>Travel &amp; holidays<small>السفر والإجازات</small></li><li>Job interview<small>مقابلة عمل</small></li><li>Your hobbies &amp; dreams<small>هواياتك وأحلامك</small></li>
-    </ul>
+    <p class="ihint">Tap an idea, or say the sentence to Nella. · اضغط على فكرة، أو قل الجملة لنيلا.</p>
+    <ul class="roles" id="ideas"></ul>
   </section>
 </main>
 
@@ -837,7 +840,7 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     orb.setAttribute("aria-label", "Start talking with Nella");
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = $("hearTip").hidden = $("soundBtn").hidden = true;
-    $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false;
+    $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false; pendingIdea = null;
     $("modes").hidden = $("modeDesc").hidden = false; renderModes(); $("modePill").hidden = true;
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
     gotSummary = false; userTurns = 0; ending = false;
@@ -851,6 +854,10 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
       const h = historyText(history);
       const lv = !h && saved && saved.level ? "Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual." : "";
       convo.sendContextualUpdate(modeText() + (h ? "\n\n" + h : lv ? "\n\n" + lv : ""));
+    }
+    if (mode === "chat" && greeted && pendingIdea) {
+      const t = pendingIdea; pendingIdea = null;
+      convo.sendUserMessage(t); add("user", t);
     }
     if (mode === "assess" && greeted && !asked) {
       asked = true;
@@ -981,6 +988,48 @@ footer b{color:var(--ink);font-family:Poppins,sans-serif}
     convo.setMicMuted(muted);
     $("mute").textContent = muted ? "Unmute mic" : "Mute mic";
   });
+  // ---- practice ideas: each shows the sentence to say; tapping sends it (or starts a call with it) ----
+  const IDEAS = [
+    ["Introduce yourself","Let's practise introducing myself.","عرّف بنفسك"],
+    ["Your daily routine","Let's talk about my daily routine.","يومك المعتاد"],
+    ["Family","Can we talk about my family?","العائلة"],
+    ["Food & cooking","Let's talk about food and cooking.","الأكل والطبخ"],
+    ["Order in a café","Can we role-play ordering in a café?","الطلب في المقهى"],
+    ["At the doctor","Can we role-play a visit to the doctor?","عند الطبيب"],
+    ["Shopping","Can we role-play shopping for clothes?","التسوّق"],
+    ["Asking for directions","Can we practise asking for directions?","السؤال عن الطريق"],
+    ["Travel & holidays","Let's talk about travel and holidays.","السفر والإجازات"],
+    ["At the airport","Can we role-play checking in at the airport?","في المطار"],
+    ["Job interview","Can we practise a job interview?","مقابلة عمل"],
+    ["Work or study","Let's talk about my work or studies.","العمل أو الدراسة"],
+    ["Hobbies & sports","Let's talk about my hobbies and sports.","الهوايات والرياضة"],
+    ["Movies & music","Let's talk about movies and music.","الأفلام والموسيقى"],
+    ["Weekend plans","Let's talk about my plans for the weekend.","خطط نهاية الأسبوع"],
+    ["Yesterday (past tense)","Ask me what I did yesterday, and help me with the past tense.","أمس (الماضي)"],
+    ["Future dreams","Let's talk about my dreams for the future.","أحلامك للمستقبل"],
+    ["Technology & phones","Let's talk about technology and phones.","التكنولوجيا والهواتف"],
+    ["Give your opinion","Give me a topic and ask for my opinion.","عبّر عن رأيك"],
+    ["Tell a story","Help me tell a short story.","احكِ قصة"],
+    ["Small talk","Let's practise small talk with a new person.","دردشة خفيفة"],
+    ["Phone call","Can we role-play a phone call?","مكالمة هاتفية"],
+    ["New words","Teach me five useful new words and let me use them.","كلمات جديدة"],
+    ["Fix my grammar","Please focus on correcting my grammar today.","صحّح قواعدي"],
+  ];
+  let pendingIdea = null;
+  const ideasUl = $("ideas");
+  IDEAS.forEach(([t, say, ar]) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.append(t);
+    const q = document.createElement("span"); q.className = "say"; q.textContent = "“" + say + "”";
+    const a = document.createElement("small"); a.textContent = ar; a.lang = "ar";
+    b.append(q, a); li.append(b); ideasUl.append(li);
+    b.addEventListener("click", () => {
+      if (convo && orb.dataset.state !== "connecting") { convo.sendUserMessage(say); add("user", say); }
+      else if (!convo && orb.dataset.state === "idle") { pendingIdea = say; unlockAudio(); start("chat"); }
+      document.querySelector(".callcard").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
   $("send").addEventListener("submit", e => {
     e.preventDefault();
     const t = $("txt").value.trim();
