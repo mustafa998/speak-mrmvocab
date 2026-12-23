@@ -919,9 +919,16 @@
   ];
   let pendingIdea = null;
   const ideasUl = $("ideas-list");
+  // Pictures for ideas: add the file buddy/idea-<name>-480.webp, then its name here.
+  const IDEA_IMG = { "Order in a café":"cafe", "At the airport":"airport", "Job interview":"interview" };
   IDEAS.forEach(([t, say, ar]) => {
     const li = document.createElement("li"), b = document.createElement("button");
-    b.type = "button"; b.append(t);
+    b.type = "button";
+    if (IDEA_IMG[t]) {
+      const im = document.createElement("img"); im.src = `buddy/idea-${IDEA_IMG[t]}-480.webp`; im.alt = ""; im.width = 480; im.height = 270;
+      im.loading = "lazy"; im.decoding = "async"; im.className = "ithumb"; b.append(im); b.classList.add("has-img");
+    }
+    b.append(t);
     const q = document.createElement("span"); q.className = "say"; q.textContent = "“" + say + "”";
     const a = document.createElement("small"); a.textContent = ar; a.lang = "ar";
     b.append(q, a); li.append(b); ideasUl.append(li);

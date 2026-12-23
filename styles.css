@@ -327,6 +327,13 @@ ul.roles li:nth-child(4n) button{--c:#9db41f;--cb:var(--limebg)}
 ul.roles .say{display:block;font:italic 400 13px/1.45 var(--body);color:var(--muted);margin-top:4px}
 ul.roles small{display:block;font:500 12px var(--arab);color:var(--faint);direction:rtl;text-align:right;margin-top:6px}
 
+ul.roles button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+ul.roles .ithumb{display:block;width:calc(100% + 34px);max-width:none;height:auto;aspect-ratio:16/9;object-fit:cover;margin:-14px -16px 10px -18px;transition:transform .6s var(--ease)}
+ul.roles button.has-img::before{top:auto;bottom:14px;height:auto}
+ul.roles button.has-img::after{display:none}
+ul.roles button.has-img:hover .ithumb{transform:scale(1.05)}
+@media (max-width:640px){ul.roles .ithumb{width:calc(100% + 24px);margin:-12px -10px 8px -14px}}
+
 /* ---------- closing band + footer ---------- */
 .closer{margin:64px 0 0;border-radius:var(--r-xl);padding:48px 32px;text-align:center;color:#fff;position:relative;overflow:hidden;
   background:radial-gradient(600px 300px at 15% 0%,rgba(199,220,60,.25),transparent 60%),radial-gradient(500px 300px at 90% 100%,rgba(255,122,77,.3),transparent 60%),linear-gradient(135deg,var(--night2),var(--night))}
