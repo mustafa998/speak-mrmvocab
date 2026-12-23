@@ -920,13 +920,24 @@
   let pendingIdea = null;
   const ideasUl = $("ideas-list");
   // Pictures for ideas: add the file buddy/idea-<name>-480.webp, then its name here.
-  const IDEA_IMG = { "Order in a café":"cafe", "At the airport":"airport", "Job interview":"interview" };
+  const IDEA_IMG = {
+    "Introduce yourself":"intro", "Your daily routine":"routine", "Family":"family", "Food & cooking":"food",
+    "Order in a café":"cafe", "At the doctor":"doctor", "Shopping":"shopping", "Asking for directions":"directions",
+    "Travel & holidays":"travel", "At the airport":"airport", "Job interview":"interview", "Work or study":"study",
+    "Hobbies & sports":"hobbies", "Movies & music":"movies", "Weekend plans":"weekend", "Yesterday (past tense)":"yesterday",
+    "Future dreams":"future", "Technology & phones":"tech", "Give your opinion":"opinion", "Tell a story":"story",
+    "Small talk":"smalltalk", "Phone call":"phone", "New words":"words"
+  };
   IDEAS.forEach(([t, say, ar]) => {
     const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button";
     if (IDEA_IMG[t]) {
       const im = document.createElement("img"); im.src = `buddy/idea-${IDEA_IMG[t]}-480.webp`; im.alt = ""; im.width = 480; im.height = 270;
       im.loading = "lazy"; im.decoding = "async"; im.className = "ithumb"; b.append(im); b.classList.add("has-img");
+    } else {
+      const ph = document.createElement("span"); ph.className = "ithumb iph"; ph.setAttribute("aria-hidden", "true");
+      const im = document.createElement("img"); im.src = "buddy/idle.webp"; im.alt = ""; im.loading = "lazy"; ph.append(im);
+      b.append(ph); b.classList.add("has-img");
     }
     b.append(t);
     const q = document.createElement("span"); q.className = "say"; q.textContent = "“" + say + "”";
