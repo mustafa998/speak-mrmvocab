@@ -297,8 +297,18 @@ form#send button{min-height:48px;padding:0 22px;border-radius:999px;border:0;bac
 .sc-text p{margin:0;color:var(--muted)}
 .sc-text .ar{color:var(--faint);font-size:14.5px}
 .sc-text .btn{margin-top:8px}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 2px}
+.sc-tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px var(--body);cursor:pointer;transition:.2s}
+.sc-tabs button:hover{border-color:var(--line2)}
+.sc-tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sc-img img{animation:fadein .5s var(--ease)}
+@keyframes fadein{from{opacity:.3}}
+.art.kids.photo{height:auto;aspect-ratio:16/9;padding:0}
+.art.kids.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease)}
+.feat:hover .art.kids.photo img{transform:scale(1.04)}
+.kidsgo{align-self:flex-start;margin-top:4px;padding-left:0}
 @media (max-width:980px){.showcase{grid-template-columns:1fr}.sc-text{padding:24px 22px 26px}}
-@media (max-width:640px){.sc-bubble{display:none}.sc-text .btn{width:100%}}
+@media (max-width:640px){.sc-bubble{display:none}.sc-text .btn{width:100%}.sc-tabs{flex-wrap:nowrap;gap:5px}.sc-tabs button{padding:0 10px;font-size:13px;min-height:44px;white-space:nowrap}}
 
 /* ---------- practice ideas ---------- */
 .ideas{margin:0 auto}
