@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223i">
+<link rel="stylesheet" href="styles.css?v=20261223j">
 </head>
 <body>
 <header class="nav">
@@ -397,7 +397,19 @@
     interview: { at:"for a job interview", en:"Job interview", ar:"مقابلة عمل", you:"the job candidate", me:"the interviewer", line:"Hello, thank you for coming in today. Can you tell me a little about yourself?" },
     shopping:  { at:"in a clothes shop", en:"Shopping", ar:"تسوّق", you:"the customer in a clothes shop", me:"the shop assistant", line:"Hi there! Can I help you find something?" },
     meeting:   { at:"in a business meeting", en:"Business meeting", ar:"اجتماع عمل", you:"a team member", me:"the team manager leading the meeting", line:"Good morning, everyone. Let's start. Can you give us a quick update on your work this week?" },
-    people:    { at:"at a party, meeting new people", en:"Meeting new people", ar:"تعارف", you:"a guest at a friend's party", me:"a friendly person you just met", line:"Hi! I don't think we've met. I'm Nella. What's your name?" }
+    people:    { at:"at a party, meeting new people", en:"Meeting new people", ar:"تعارف", you:"a guest at a friend's party", me:"a friendly person you just met", line:"Hi! I don't think we've met. I'm Nella. What's your name?" },
+    cafe:      { at:"at a café", en:"Café", ar:"مقهى", you:"a customer ordering a drink", me:"the barista", line:"Hi! What can I get for you today?" },
+    doctor:    { at:"at the doctor's", en:"Doctor", ar:"عند الطبيب", you:"the patient", me:"the doctor", line:"Hello, please sit down. What seems to be the problem today?" },
+    pharmacy:  { at:"at a pharmacy", en:"Pharmacy", ar:"صيدلية", you:"a customer who feels a little sick", me:"the pharmacist", line:"Hello! How can I help you today?" },
+    supermarket:{ at:"in a supermarket", en:"Supermarket", ar:"سوبرماركت", you:"a shopper who can't find some things", me:"a supermarket worker", line:"Hi! Are you looking for something?" },
+    directions:{ at:"in the street, asking for directions", en:"Asking directions", ar:"السؤال عن الطريق", you:"a visitor who is lost in the city", me:"a helpful local person", line:"Hello! You look a bit lost. Can I help you?" },
+    taxi:      { at:"in a taxi", en:"Taxi", ar:"تاكسي", you:"the passenger", me:"the taxi driver", line:"Good afternoon! Where would you like to go?" },
+    train:     { at:"at a train station ticket office", en:"Train tickets", ar:"تذاكر القطار", you:"a traveller buying a ticket", me:"the ticket seller", line:"Good morning! Where are you travelling to today?" },
+    bank:      { at:"at a bank", en:"Bank", ar:"بنك", you:"a customer who wants to open an account", me:"the bank employee", line:"Good morning, welcome to the bank. How can I help you?" },
+    phone:     { at:"on the phone, booking a table", en:"Phone booking", ar:"حجز بالهاتف", you:"a caller booking a table for dinner", me:"the restaurant host answering the phone", line:"Good afternoon, Green Garden Restaurant. How can I help you?" },
+    apartment: { at:"viewing an apartment to rent", en:"Renting a flat", ar:"استئجار شقة", you:"someone looking for a flat to rent", me:"the landlord showing the flat", line:"Hello, come in! This is the living room. What would you like to know about the flat?" },
+    hairdresser:{ at:"at the hairdresser's", en:"Hairdresser", ar:"الحلّاق", you:"the customer", me:"the hairdresser", line:"Hi, please take a seat. What would you like today?" },
+    complaint: { at:"at a hotel reception, making a complaint", en:"Making a complaint", ar:"تقديم شكوى", you:"a hotel guest with a problem in the room", me:"the hotel manager", line:"Good evening. I'm the manager. I heard there's a problem with your room. What happened?" }
   };
   const KIDTOPICS = {
     animals: { en:"Animals", ar:"الحيوانات", line:"Let's talk about animals! What is your favourite animal?" },
@@ -407,7 +419,19 @@
     toys:    { en:"Toys & games", ar:"الألعاب", line:"Let's talk about toys and games! What do you like to play?" },
     weather: { en:"Weather", ar:"الطقس", line:"Let's talk about the weather! Is it sunny or rainy today?" },
     numbers: { en:"Numbers", ar:"الأرقام", line:"Let's play with numbers! Can you count from one to five?" },
-    sports:  { en:"Sports", ar:"الرياضة", line:"Let's talk about sports! Do you like football?" }
+    sports:  { en:"Sports", ar:"الرياضة", line:"Let's talk about sports! Do you like football?" },
+    family:  { en:"My family", ar:"عائلتي", line:"Let's talk about your family! Do you have a brother or a sister?" },
+    body:    { en:"My body", ar:"جسمي", line:"Let's play a body game! Touch your nose! Now, can you show me your hands?" },
+    clothes: { en:"Clothes", ar:"الملابس", line:"Let's talk about clothes! What colour is your T-shirt today?" },
+    birthday:{ en:"Birthday party", ar:"عيد الميلاد", line:"Let's talk about birthdays! When is your birthday? What cake do you like?" },
+    farm:    { en:"On the farm", ar:"في المزرعة", line:"Let's visit a farm! What animals live on a farm? I can see a cow. Moo!" },
+    space:   { en:"Space & planets", ar:"الفضاء", line:"Let's fly to space! Three, two, one, go! What can we see in the sky at night?" },
+    dinos:   { en:"Dinosaurs", ar:"الديناصورات", line:"Let's talk about dinosaurs! Are dinosaurs big or small? Can you roar like a dinosaur?" },
+    shapes:  { en:"Shapes", ar:"الأشكال", line:"Let's play with shapes! A ball is a circle. What shape is a door?" },
+    seasons: { en:"Days & seasons", ar:"الأيام والفصول", line:"Let's talk about days and seasons! What day is it today? Do you like summer or winter?" },
+    story:   { en:"Story time", ar:"وقت القصة", line:"Let's make a story together! Once upon a time, there was a little cat. What was the cat's name?" },
+    shop:    { en:"Play shop", ar:"لعبة الدكان", line:"Let's play shop! I'm the shopkeeper. Hello! What would you like to buy today? I have apples, sweets and toys." },
+    zoo:     { en:"Trip to the zoo", ar:"رحلة إلى حديقة الحيوان", line:"Let's go to the zoo! Look, there is a big grey animal with a long nose. What is it?" }
   };
   const CHALLENGES = {
     describe:  { en:"Describe a scene", ar:"وصف مشهد",
