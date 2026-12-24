@@ -58,6 +58,8 @@
     <div id="settings">
       <label for="model">Gemini model</label>
       <select id="model"><option value="">Loading models…</option></select>
+      <label for="modelOwn">Or type a model name</label>
+      <input id="modelOwn" placeholder="e.g. gemini-2.5-flash-native-audio-preview-12-2025" autocomplete="off" spellcheck="false">
       <div class="row">
         <div><label for="voice">Nella's voice</label>
           <select id="voice">
@@ -216,12 +218,12 @@ async function init() {
   session = data.session;
   if (!session) { $("signedOut").hidden = false; $("settings").hidden = true; $("start").disabled = true; return; }
   try {
-    const { models } = await callFn({ action: "models" });
+    const { models, total } = await callFn({ action: "models" });
     const sel = $("model"); sel.innerHTML = "";
     const pref = m => (/native-audio/.test(m.name) ? 0 : /live/.test(m.name) ? 1 : 2);
     models.sort((a, b) => pref(a) - pref(b) || b.name.localeCompare(a.name));
     for (const m of models) sel.append(new Option((m.displayName || m.name) + "  (" + m.name.replace("models/", "") + ")", m.name));
-    if (!models.length) sel.append(new Option("No Live models found for this API key", ""));
+    if (!models.length) { sel.append(new Option("No Live models in the list (" + (total || 0) + " models checked)", "")); showErr("Google did not list a Live model for this key. Type a model name in the box under the list, for example gemini-2.5-flash-native-audio-preview-12-2025."); }
   } catch (e) { showErr("Could not load models: " + e.message); $("model").innerHTML = "<option value=''>–</option>"; }
 }
 init();
@@ -283,9 +285,10 @@ function renderCost() {
 // ---------- the call ----------
 let live = null, micStream = null, inCtx = null;
 async function start() {
-  showErr(""); const model = $("model").value;
+  showErr(""); const own = $("modelOwn").value.trim();
+  const model = own ? (own.startsWith("models/") ? own : "models/" + own) : $("model").value;
   Object.keys(use).forEach(k => use[k] = 0); $("chat").innerHTML = ""; curEl = null; t0 = 0;
-  if (!model) { showErr("Choose a Gemini model first."); return; }
+  if (!model) { showErr("Choose a Gemini model first, or type a model name. / اختر نموذجاً أو اكتب اسمه."); return; }
   $("start").disabled = true; setBuddy("connecting"); status("Connecting…", "جارٍ الاتصال…");
   try {
     micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });

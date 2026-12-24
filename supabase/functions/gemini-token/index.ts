@@ -51,12 +51,16 @@ Deno.serve(async (req) => {
     if (body.action === "models") {
       // Models that support the Live API (bidiGenerateContent).
       const models: { name: string; displayName?: string }[] = [];
+      let total = 0;
       const pager = await ai.models.list({ config: { pageSize: 200 } });
       for await (const m of pager) {
+        total++;
         const actions = (m.supportedActions || []) as string[];
-        if (actions.includes("bidiGenerateContent")) models.push({ name: m.name!, displayName: m.displayName });
+        const name = m.name || "";
+        if (actions.includes("bidiGenerateContent") || /live|native-audio/i.test(name)) models.push({ name, displayName: m.displayName });
       }
-      return json({ models }, 200, origin);
+      console.log(`models: ${total} total, ${models.length} live:`, models.map((m) => m.name).join(", "));
+      return json({ models, total }, 200, origin);
     }
 
     if (body.action === "token") {
