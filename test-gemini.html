@@ -259,7 +259,11 @@ function playChunk(b64data) {
   for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
   const buf = outCtx.createBuffer(1, f.length, 24000); buf.copyToChannel(f, 0);
   const src = outCtx.createBufferSource(); src.buffer = buf; src.connect(outCtx.destination);
-  const t = Math.max(outCtx.currentTime + 0.03, nextT); src.start(t); nextT = t + buf.duration;
+  // small jitter buffer: when a new sentence starts (or the queue ran dry), wait 250 ms before playing,
+  // so network delays don't cause gaps and clicks between chunks
+  const now = outCtx.currentTime;
+  const t = nextT > now + 0.01 ? nextT : now + 0.25;
+  src.start(t); nextT = t + buf.duration;
   playing.add(src); setBuddy("speaking");
   src.onended = () => { playing.delete(src); if (!playing.size && live) setBuddy("listening"); };
 }
@@ -299,7 +303,7 @@ async function start(preview) {
   $("start").disabled = true; setBuddy("connecting"); status("Connecting…", "جارٍ الاتصال…");
   try {
     if (!preview) micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    outCtx = new AudioContext({ sampleRate: 24000 }); await outCtx.resume();
+    outCtx = new AudioContext({ latencyHint: "playback" }); await outCtx.resume(); // device rate; the browser upsamples 24 kHz cleanly
     const { token } = await callFn({ action: "token", model });
     const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
     const mode = $("mode").value;
