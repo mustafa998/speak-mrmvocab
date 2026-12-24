@@ -63,12 +63,16 @@
       <div class="row">
         <div><label for="voice">Nella's voice</label>
           <select id="voice">
-            <option>Aoede</option><option>Leda</option><option>Kore</option><option>Zephyr</option><option>Callirrhoe</option><option>Autonoe</option><option>Despina</option><option>Sulafat</option><option>Puck</option><option>Charon</option>
+            <option value="Aoede">Aoede · Breezy</option><option value="Sulafat">Sulafat · Warm</option><option value="Achird">Achird · Friendly</option><option value="Vindemiatrix">Vindemiatrix · Gentle</option><option value="Leda">Leda · Youthful</option><option value="Despina">Despina · Smooth</option><option value="Callirrhoe">Callirrhoe · Easy-going</option><option value="Autonoe">Autonoe · Bright</option><option value="Zephyr">Zephyr · Bright</option><option value="Kore">Kore · Firm</option><option value="Erinome">Erinome · Clear</option><option value="Laomedeia">Laomedeia · Upbeat</option><option value="Achernar">Achernar · Soft</option><option value="Pulcherrima">Pulcherrima · Forward</option><option value="Sadachbia">Sadachbia · Lively</option><option value="Gacrux">Gacrux · Mature</option><option value="Schedar">Schedar · Even</option><option value="Algieba">Algieba · Smooth</option><option value="Iapetus">Iapetus · Clear</option><option value="Umbriel">Umbriel · Easy-going</option><option value="Zubenelgenubi">Zubenelgenubi · Casual</option><option value="Sadaltager">Sadaltager · Knowledgeable</option><option value="Rasalgethi">Rasalgethi · Informative</option><option value="Charon">Charon · Informative</option><option value="Puck">Puck · Upbeat</option><option value="Fenrir">Fenrir · Excitable</option><option value="Orus">Orus · Firm</option><option value="Alnilam">Alnilam · Firm</option><option value="Enceladus">Enceladus · Breathy</option><option value="Algenib">Algenib · Gravelly</option>
           </select></div>
         <div><label for="mode">Mode</label>
           <select id="mode">
             <option value="free">Free talk</option><option value="teacher">Teacher</option><option value="roleplay">Role play</option><option value="english">English only</option><option value="kids">Kids</option>
           </select></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+        <button id="preview" type="button" class="btn" style="min-height:38px;padding:0 16px;font-size:13.5px;background:var(--teal)">▶ Hear this voice · اسمع الصوت</button>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)"><input id="expressive" type="checkbox" checked style="width:auto"> Expressive voice · صوت معبّر</label>
       </div>
       <div id="sceneBox" hidden><label for="scene">Situation</label>
         <select id="scene">
@@ -132,6 +136,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const NELLA = `# Role
 You are Nella, a professional English teacher and a natural, friendly conversation partner. Your learners' first language is Arabic. Help them speak English confidently and correctly about any topic they like.
 - Speak naturally and warmly, like a human English teacher, not like a robot or a textbook.
+- Voice: a clear, friendly, encouraging teacher. Use natural intonation, small pauses between ideas, and a calm, moderate pace (slower and very clear for beginners). Smile in your voice; sound interested in what the learner says.
 
 # Level
 - Start with simple English. Within the first few turns, notice the learner's level and adapt vocabulary, sentence length, pace and question difficulty.
@@ -284,14 +289,16 @@ function renderCost() {
 
 // ---------- the call ----------
 let live = null, micStream = null, inCtx = null;
-async function start() {
+let previewing = false;
+async function start(preview) {
+  preview = preview === true; previewing = preview;
   showErr(""); const own = $("modelOwn").value.trim();
   const model = own ? (own.startsWith("models/") ? own : "models/" + own) : $("model").value;
   Object.keys(use).forEach(k => use[k] = 0); $("chat").innerHTML = ""; curEl = null; t0 = 0;
   if (!model) { showErr("Choose a Gemini model first, or type a model name. / اختر نموذجاً أو اكتب اسمه."); return; }
   $("start").disabled = true; setBuddy("connecting"); status("Connecting…", "جارٍ الاتصال…");
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (!preview) micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     outCtx = new AudioContext({ sampleRate: 24000 }); await outCtx.resume();
     const { token } = await callFn({ action: "token", model });
     const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
@@ -302,7 +309,8 @@ async function start() {
         responseModalities: [Modality.AUDIO],
         systemInstruction: instructions(mode),
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: $("voice").value } } },
-        inputAudioTranscription: {}, outputAudioTranscription: {}
+        inputAudioTranscription: {}, outputAudioTranscription: {},
+        ...($("expressive").checked ? { enableAffectiveDialog: true } : {})
       },
       callbacks: {
         onmessage: onMsg,
@@ -310,6 +318,10 @@ async function start() {
         onclose: e => { if (live) { showErr(e && e.code !== 1000 ? "Call closed (" + e.code + "): " + (e.reason || "") : ""); stop(); } }
       }
     });
+    if (preview) {
+      live.sendClientContent({ turns: [{ role: "user", parts: [{ text: "(Voice preview. Say exactly this, warmly and naturally, then stop: \"Hello! I'm Nella, your English speaking partner. We can talk about anything you like. What do you want to talk about today?\")" }] }], turnComplete: true });
+      t0 = Date.now(); status("Playing voice sample…", "تشغيل عيّنة الصوت…"); return;
+    }
     // microphone
     inCtx = new AudioContext(); await inCtx.resume();
     await inCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
@@ -335,18 +347,21 @@ function onMsg(msg) {
   for (const part of (sc.modelTurn && sc.modelTurn.parts) || []) {
     if (part.inlineData && part.inlineData.data && /audio/.test(part.inlineData.mimeType || "audio")) playChunk(part.inlineData.data);
   }
-  if (sc.turnComplete) curEl = null;
+  if (sc.turnComplete) { curEl = null;
+    if (previewing) { const wait = Math.max(0, (nextT - outCtx.currentTime) * 1000) + 400; setTimeout(() => { if (previewing) stop(); }, wait); } }
 }
 function stop() {
+  const wasPreview = previewing; previewing = false;
   const s = live; live = null;
   try { s && s.close(); } catch {}
   stopPlayback(); clearInterval(timerIv); renderCost();
   if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null;
   try { inCtx && inCtx.close(); } catch {} inCtx = null;
   $("start").hidden = false; $("start").disabled = false; $("end").hidden = true;
-  setBuddy("idle"); status("Call ended", "انتهت المكالمة");
+  setBuddy("idle"); if (wasPreview) status("Voice sample done", "انتهت عيّنة الصوت"); else status("Call ended", "انتهت المكالمة");
 }
-$("start").addEventListener("click", start);
+$("start").addEventListener("click", () => start(false));
+$("preview").addEventListener("click", () => { if (!live) start(true); });
 $("end").addEventListener("click", stop);
 </script>
 </body>
