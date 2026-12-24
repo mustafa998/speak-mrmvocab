@@ -65,6 +65,32 @@ Deno.serve(async (req) => {
       return json({ models, total }, 200, origin);
     }
 
+    if (body.action === "probe") {
+      // Google does not list Live models, so try to open a Live session with each candidate.
+      const candidates = [
+        "gemini-live-1", "gemini-4-live", "gemini-4-live-preview", "gemini-3.8-live", "gemini-3.8-live-preview",
+        "gemini-3.1-flash-live-preview", "gemini-3.1-flash-live", "gemini-live-2.5-flash-native-audio",
+        "gemini-2.5-flash-native-audio-preview-12-2025",
+      ];
+      const tryModel = (model: string) => new Promise<{ model: string; ok: boolean; reason?: string }>((resolve) => {
+        let done = false; let sess: { close: () => void } | null = null;
+        const finish = (r: { model: string; ok: boolean; reason?: string }) => { if (done) return; done = true; try { sess?.close(); } catch { /* */ } resolve(r); };
+        const timer = setTimeout(() => finish({ model, ok: false, reason: "timeout" }), 9000);
+        ai.live.connect({
+          model,
+          config: { responseModalities: [Modality.AUDIO] },
+          callbacks: {
+            onmessage: (m: { setupComplete?: unknown }) => { if (m.setupComplete) { clearTimeout(timer); finish({ model, ok: true }); } },
+            onerror: (e: { message?: string }) => { clearTimeout(timer); finish({ model, ok: false, reason: String(e?.message || "error").slice(0, 160) }); },
+            onclose: (e: { code?: number; reason?: string }) => { clearTimeout(timer); finish({ model, ok: false, reason: (e?.code || "") + " " + String(e?.reason || "").slice(0, 160) }); },
+          },
+        }).then((x) => { sess = x; if (done) try { x.close(); } catch { /* */ } }).catch((e) => { clearTimeout(timer); finish({ model, ok: false, reason: String(e?.message || e).slice(0, 160) }); });
+      });
+      const results = await Promise.all(candidates.map(tryModel));
+      console.log("probe: " + results.map((r) => r.model + "=" + (r.ok ? "OK" : "no(" + r.reason + ")")).join(" | "));
+      return json({ results }, 200, origin);
+    }
+
     if (body.action === "token") {
       const model = String(body.model || "");
       if (!/^models\/[\w.\-]+$/.test(model)) return json({ error: "Choose a model." }, 400, origin);
