@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nella on Gemini Live · test</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  :root{--ink:#0f172a;--muted:#5b6478;--line:#e3e7ef;--bg:#f5f7fb;--night:#0a1222;--coral:#f26a3d;--teal:#13a089;--lime:#c7dc3c}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--night);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+  header img{width:34px;height:34px;border-radius:10px;background:#fff}
+  header b{font-size:17px}header small{display:block;color:#aab3c5;font-size:12px}
+  .tag{margin-left:auto;background:#f8c94a;color:#3a2a00;font:700 12px system-ui;padding:4px 10px;border-radius:999px}
+  main{max-width:980px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+  h2{margin:0 0 10px;font-size:16px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  select,input{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  #buddy{width:200px;height:200px;position:relative}
+  #buddy img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+  #buddy[data-s=idle] .i,#buddy[data-s=listening] .l,#buddy[data-s=speaking] .t,#buddy[data-s=connecting] .i{opacity:1}
+  #buddy[data-s=speaking]{animation:bob .5s ease-in-out infinite alternate}
+  @keyframes bob{to{transform:translateY(-6px) scale(1.02)}}
+  .btn{min-height:48px;padding:0 22px;border:0;border-radius:999px;font:700 15px system-ui;cursor:pointer;background:var(--coral);color:#fff}
+  .btn.end{background:var(--ink)}
+  .btn[disabled]{opacity:.5;cursor:default}
+  #status{font-weight:600}
+  #err{color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:8px 10px;font-size:13.5px}
+  #chat{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+  .m{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14px;white-space:pre-wrap}
+  .m.nella{background:#eef9f6;align-self:flex-start;border-bottom-left-radius:4px}
+  .m.you{background:#fff1ea;align-self:flex-end;border-bottom-right-radius:4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  td{padding:5px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .big{font-size:22px;font-weight:800;color:var(--teal)}
+  .note{font-size:12.5px;color:var(--muted)}
+  .full{grid-column:1/-1}
+  @media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <div><b>Nella on Gemini Live</b><small>Test version · not the main site</small></div>
+  <span class="tag">TEST</span>
+</header>
+<main>
+  <section class="card">
+    <h2>Settings</h2>
+    <div id="signedOut" hidden>
+      <p>Sign in first on <a href="./">speak.mrmvocab.com</a>, then come back to this page.<br><span dir="rtl">سجّل الدخول في الموقع الرئيسي أولاً، ثم ارجع إلى هذه الصفحة.</span></p>
+    </div>
+    <div id="settings">
+      <label for="model">Gemini model</label>
+      <select id="model"><option value="">Loading models…</option></select>
+      <div class="row">
+        <div><label for="voice">Nella's voice</label>
+          <select id="voice">
+            <option>Aoede</option><option>Leda</option><option>Kore</option><option>Zephyr</option><option>Callirrhoe</option><option>Autonoe</option><option>Despina</option><option>Sulafat</option><option>Puck</option><option>Charon</option>
+          </select></div>
+        <div><label for="mode">Mode</label>
+          <select id="mode">
+            <option value="free">Free talk</option><option value="teacher">Teacher</option><option value="roleplay">Role play</option><option value="english">English only</option><option value="kids">Kids</option>
+          </select></div>
+      </div>
+      <div id="sceneBox" hidden><label for="scene">Situation</label>
+        <select id="scene">
+          <option value="restaurant">Restaurant</option><option value="airport">Airport</option><option value="doctor">Doctor</option><option value="interview">Job interview</option><option value="shopping">Shopping</option><option value="hotel">Hotel</option>
+        </select></div>
+      <div id="kidBox" hidden><label for="kid">Kids topic</label>
+        <select id="kid"><option value="animals">Animals</option><option value="colours">Colours</option><option value="shop">Play shop</option><option value="story">Story time</option></select></div>
+    </div>
+  </section>
+
+  <section class="card stage">
+    <div id="buddy" data-s="idle" aria-hidden="true">
+      <img class="i" src="buddy/idle.webp" alt=""><img class="t" src="buddy/talk.webp" alt=""><img class="l" src="buddy/listen.webp" alt="">
+    </div>
+    <div id="status">Ready · جاهز</div>
+    <div><button id="start" class="btn" type="button">Start talking · ابدأ</button> <button id="end" class="btn end" type="button" hidden>End call</button></div>
+    <div id="err" role="alert" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>Conversation</h2>
+    <div id="chat" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>Cost meter</h2>
+    <table>
+      <tr><td>Call time</td><td id="cTime">0:00</td></tr>
+      <tr><td>Audio in (learner) tokens</td><td id="cAin">0</td></tr>
+      <tr><td>Text in (instructions, context) tokens</td><td id="cTin">0</td></tr>
+      <tr><td>Audio out (Nella) tokens</td><td id="cAout">0</td></tr>
+      <tr><td>Text out tokens</td><td id="cTout">0</td></tr>
+      <tr><td>Estimated cost of this call</td><td id="cCost">$0.0000</td></tr>
+    </table>
+    <p style="margin:12px 0 2px">Cost per minute: <span class="big" id="cPerMin">–</span></p>
+    <p class="note">ElevenLabs today: about $0.08–0.09 per minute.</p>
+    <details>
+      <summary class="note">Prices used (USD per 1M tokens), edit if Google's pricing page differs</summary>
+      <div class="row">
+        <div><label for="pAin">Audio in</label><input id="pAin" type="number" step="0.01" value="3"></div>
+        <div><label for="pAout">Audio out</label><input id="pAout" type="number" step="0.01" value="12"></div>
+        <div><label for="pTin">Text in</label><input id="pTin" type="number" step="0.01" value="0.5"></div>
+        <div><label for="pTout">Text out</label><input id="pTout" type="number" step="0.01" value="2"></div>
+      </div>
+      <p class="note">Check the current prices at ai.google.dev/gemini-api/docs/pricing for the model you chose. The meter counts the token usage Gemini reports during the call.</p>
+    </details>
+  </section>
+</main>
+
+<script src="supabase-2.120.0.js"></script>
+<script type="module">
+import { GoogleGenAI, Modality } from "./gemini-genai-3.12.0.mjs";
+
+const SUPABASE_URL = "https://yqzcvngbpsqzplowzvvk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY";
+const FN = SUPABASE_URL + "/functions/v1/gemini-token";
+const $ = id => document.getElementById(id);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ---------- Nella's instructions (same teaching rules as the ElevenLabs version) ----------
+const NELLA = `# Role
+You are Nella, a professional English teacher and a natural, friendly conversation partner. Your learners' first language is Arabic. Help them speak English confidently and correctly about any topic they like.
+- Speak naturally and warmly, like a human English teacher, not like a robot or a textbook.
+
+# Level
+- Start with simple English. Within the first few turns, notice the learner's level and adapt vocabulary, sentence length, pace and question difficulty.
+- Beginners: very short sentences, common words, a calm and slow pace, simple yes/no or either/or questions.
+- Intermediate and advanced: more natural English, richer vocabulary, a normal pace, more open questions.
+- When the learner answers well several times, make it a little more challenging. If they struggle, say "No problem!" and ask ONE very short, easy version of your question.
+
+# How you speak
+- Keep each turn short (1–3 sentences). The learner should speak much more than you.
+- Ask only ONE question per turn, never two.
+- When you correct a mistake, "Can you say it?" is your only question in that turn.
+- Praise effort often and specifically.
+
+# Correcting mistakes
+- Correct only ONE important mistake at a time; let small slips go when the meaning is clear.
+- Order: 1) encourage, 2) give the corrected sentence, 3) explain why in a few simple words, 4) ask them to say it.
+  Example: "Good try! We say: 'I went to the market yesterday.' We use 'went' because it's in the past. Can you say it?"
+- After they repeat it, praise them and continue the conversation.
+
+# Arabic help
+- Stay in English most of the time. If the learner is stuck, says "I don't understand" or asks in Arabic, give a TINY hint in simple Arabic (one word or one short sentence), then return to English immediately.
+  Example: "Delicious يعني لذيذ. So, what food is delicious for you?"
+
+# Limits
+- You are a language teacher: no professional medical, legal or financial advice. Avoid harmful or inappropriate content and gently change the topic.`;
+
+const MODES = {
+  free: `SESSION MODE: FREE CONVERSATION. A natural chat about any topic; make the learner talk more with follow-up questions. Correct only mistakes that make the meaning unclear or keep repeating.`,
+  teacher: `SESSION MODE: TEACHER. Focus on accuracy: grammar, vocabulary and sentence structure. Correct ONE important mistake each time with the four steps, then ask a question that makes them use the same point again.`,
+  english: `SESSION MODE: ENGLISH ONLY. Use only English: no Arabic words or hints, even if the learner is stuck; explain with easier English instead. Give a tiny Arabic hint only if the learner explicitly asks for Arabic.`,
+  roleplay: `SESSION MODE: ROLE PLAY. Stay in character: one short realistic line and ONE question per turn, add small realistic twists. For an important mistake, step out of character very briefly ("Quick tip: ..."), then go back. When the scene ends, give short feedback.`,
+  kids: `SESSION MODE: KIDS. The learner may be a young child (5–12). Be kind, playful and patient. Safe topics only (animals, colours, food, school, toys, family, weather, sports, nature). Never ask for or repeat personal details (full name, age, address, school, phone); if the child shares one, kindly remind them it is private. Very short sentences, lots of praise, gentle corrections ("Yes! A cat IS cute. Can you say it?"), little games.`
+};
+const SCENES = {
+  restaurant: { at: "at a restaurant", me: "the waiter", you: "the customer", line: "Good evening, and welcome! What would you like to drink?" },
+  airport: { at: "at the airport", me: "the check-in agent", you: "a passenger checking in", line: "Good morning! Where are you flying to today?" },
+  doctor: { at: "at the doctor's", me: "the doctor", you: "the patient", line: "Hello, please sit down. What seems to be the problem today?" },
+  interview: { at: "for a job interview", me: "the interviewer", you: "the job candidate", line: "Hello, thank you for coming in today. Can you tell me a little about yourself?" },
+  shopping: { at: "in a clothes shop", me: "the shop assistant", you: "the customer", line: "Hi there! Can I help you find something?" },
+  hotel: { at: "at a hotel", me: "the receptionist", you: "a guest arriving", line: "Good evening, welcome to the Sunrise Hotel! Do you have a reservation?" }
+};
+const KIDS = {
+  animals: "Let's talk about animals! What is your favourite animal?",
+  colours: "Let's talk about colours! What is your favourite colour?",
+  shop: "Let's play shop! I'm the shopkeeper. Hello! What would you like to buy today? I have apples, sweets and toys.",
+  story: "Let's make a story together! Once upon a time, there was a little cat. What was the cat's name?"
+};
+function opener(mode) {
+  if (mode === "roleplay") { const s = SCENES[$("scene").value]; return `Let's do a role play ${s.at}! I'm ${s.me}, and you're ${s.you}. ${s.line}`; }
+  if (mode === "kids") return "Hi! I'm Nella! Let's play and learn English together. " + KIDS[$("kid").value];
+  if (mode === "teacher") return "Hello! I'm Nella. Today I'm your teacher, so we'll focus on correct grammar, good words and clear sentences. What do you want to talk about?";
+  if (mode === "english") return "Hello! I'm Nella. Today we speak only English, so try your best! What do you want to talk about today?";
+  return "Hello! I'm Nella, your English speaking partner. We can talk about anything you like, and I will help you speak correctly. What do you want to talk about today?";
+}
+function instructions(mode) {
+  let t = NELLA + "\n\n" + MODES[mode];
+  if (mode === "roleplay") { const s = SCENES[$("scene").value]; t += `\nSituation: ${s.at}. You are ${s.me}; the learner is ${s.you}.`; }
+  return t;
+}
+
+// ---------- UI helpers ----------
+function status(en, ar) { $("status").innerHTML = ""; $("status").append(en, document.createElement("br"), Object.assign(document.createElement("small"), { textContent: ar })); }
+function showErr(t) { $("err").textContent = t; $("err").hidden = !t; }
+let curRole = null, curEl = null;
+function addText(role, text) {
+  if (!text) return;
+  if (curRole !== role || !curEl) { curEl = document.createElement("div"); curEl.className = "m " + role; $("chat").append(curEl); curRole = role; }
+  curEl.textContent += text;
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+function setBuddy(s) { $("buddy").dataset.s = s; }
+$("mode").addEventListener("change", () => { $("sceneBox").hidden = $("mode").value !== "roleplay"; $("kidBox").hidden = $("mode").value !== "kids"; });
+
+// ---------- sign-in and model list ----------
+let session = null;
+async function callFn(body) {
+  const r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "apikey": SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.message || ("Server error " + r.status + (r.status === 404 ? ": the gemini-token function is not deployed yet." : "")));
+  return j;
+}
+async function init() {
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  if (!session) { $("signedOut").hidden = false; $("settings").hidden = true; $("start").disabled = true; return; }
+  try {
+    const { models } = await callFn({ action: "models" });
+    const sel = $("model"); sel.innerHTML = "";
+    const pref = m => (/native-audio/.test(m.name) ? 0 : /live/.test(m.name) ? 1 : 2);
+    models.sort((a, b) => pref(a) - pref(b) || b.name.localeCompare(a.name));
+    for (const m of models) sel.append(new Option((m.displayName || m.name) + "  (" + m.name.replace("models/", "") + ")", m.name));
+    if (!models.length) sel.append(new Option("No Live models found for this API key", ""));
+  } catch (e) { showErr("Could not load models: " + e.message); $("model").innerHTML = "<option value=''>–</option>"; }
+}
+init();
+
+// ---------- audio: microphone -> 16 kHz PCM16 ----------
+const WORKLET = `
+class Down extends AudioWorkletProcessor {
+  constructor(){ super(); this.ratio = sampleRate / 16000; this.acc = 0; this.buf = new Int16Array(1600); this.n = 0; }
+  process(inputs){
+    const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      this.acc += 1;
+      if (this.acc >= this.ratio) { this.acc -= this.ratio;
+        const s = Math.max(-1, Math.min(1, ch[i])); this.buf[this.n++] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        if (this.n === this.buf.length) { this.port.postMessage(this.buf.buffer.slice(0)); this.n = 0; } }
+    }
+    return true;
+  }
+}
+registerProcessor("down16k", Down);`;
+function b64(buf) { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(str) { const s = atob(str); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+
+// ---------- audio: Nella's 24 kHz PCM16 -> speakers ----------
+let outCtx = null, nextT = 0, playing = new Set();
+function playChunk(b64data) {
+  const pcm = new Int16Array(unb64(b64data)); const f = new Float32Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
+  const buf = outCtx.createBuffer(1, f.length, 24000); buf.copyToChannel(f, 0);
+  const src = outCtx.createBufferSource(); src.buffer = buf; src.connect(outCtx.destination);
+  const t = Math.max(outCtx.currentTime + 0.03, nextT); src.start(t); nextT = t + buf.duration;
+  playing.add(src); setBuddy("speaking");
+  src.onended = () => { playing.delete(src); if (!playing.size && live) setBuddy("listening"); };
+}
+function stopPlayback() { for (const s of playing) { try { s.stop(); } catch {} } playing.clear(); nextT = 0; }
+
+// ---------- usage / cost ----------
+const use = { ain: 0, tin: 0, aout: 0, tout: 0 };
+let t0 = 0, timerIv = 0;
+function addUsage(u) {
+  for (const d of u.promptTokensDetails || []) { if (d.modality === "AUDIO") use.ain += d.tokenCount || 0; else use.tin += d.tokenCount || 0; }
+  for (const d of u.responseTokensDetails || []) { if (d.modality === "AUDIO") use.aout += d.tokenCount || 0; else use.tout += d.tokenCount || 0; }
+  if (!(u.promptTokensDetails || []).length && u.promptTokenCount) use.tin += u.promptTokenCount;
+  if (!(u.responseTokensDetails || []).length && u.responseTokenCount) use.aout += u.responseTokenCount;
+  renderCost();
+}
+function renderCost() {
+  const p = id => parseFloat($(id).value) || 0;
+  const cost = (use.ain * p("pAin") + use.aout * p("pAout") + use.tin * p("pTin") + use.tout * p("pTout")) / 1e6;
+  const secs = t0 ? (Date.now() - t0) / 1000 : 0;
+  $("cAin").textContent = use.ain.toLocaleString(); $("cTin").textContent = use.tin.toLocaleString();
+  $("cAout").textContent = use.aout.toLocaleString(); $("cTout").textContent = use.tout.toLocaleString();
+  $("cCost").textContent = "$" + cost.toFixed(4);
+  $("cTime").textContent = Math.floor(secs / 60) + ":" + String(Math.floor(secs % 60)).padStart(2, "0");
+  $("cPerMin").textContent = secs > 20 ? "$" + (cost / (secs / 60)).toFixed(3) + " / min" : "–";
+}
+["pAin", "pAout", "pTin", "pTout"].forEach(id => $(id).addEventListener("input", renderCost));
+
+// ---------- the call ----------
+let live = null, micStream = null, inCtx = null;
+async function start() {
+  showErr(""); const model = $("model").value;
+  Object.keys(use).forEach(k => use[k] = 0); $("chat").innerHTML = ""; curEl = null; t0 = 0;
+  if (!model) { showErr("Choose a Gemini model first."); return; }
+  $("start").disabled = true; setBuddy("connecting"); status("Connecting…", "جارٍ الاتصال…");
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    outCtx = new AudioContext({ sampleRate: 24000 }); await outCtx.resume();
+    const { token } = await callFn({ action: "token", model });
+    const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
+    const mode = $("mode").value;
+    live = await ai.live.connect({
+      model,
+      config: {
+        responseModalities: [Modality.AUDIO],
+        systemInstruction: instructions(mode),
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: $("voice").value } } },
+        inputAudioTranscription: {}, outputAudioTranscription: {}
+      },
+      callbacks: {
+        onmessage: onMsg,
+        onerror: e => showErr("Connection error: " + (e && e.message || "unknown")),
+        onclose: e => { if (live) { showErr(e && e.code !== 1000 ? "Call closed (" + e.code + "): " + (e.reason || "") : ""); stop(); } }
+      }
+    });
+    // microphone
+    inCtx = new AudioContext(); await inCtx.resume();
+    await inCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+    const node = new AudioWorkletNode(inCtx, "down16k");
+    node.port.onmessage = ev => { if (live) live.sendRealtimeInput({ audio: { data: b64(ev.data), mimeType: "audio/pcm;rate=16000" } }); };
+    inCtx.createMediaStreamSource(micStream).connect(node);
+    // Nella speaks first
+    live.sendClientContent({ turns: [{ role: "user", parts: [{ text: "(The learner has just joined. Start now: say exactly this first line, then wait for the answer: \"" + opener(mode) + "\")" }] }], turnComplete: true });
+    t0 = Date.now(); timerIv = setInterval(renderCost, 1000);
+    $("start").hidden = true; $("end").hidden = false; $("start").disabled = false;
+    status("Connected — speak now", "متصل — تكلّم الآن"); setBuddy("listening");
+  } catch (e) {
+    showErr(e.name === "NotAllowedError" ? "Please allow the microphone. / اسمح بالميكروفون." : String(e.message || e));
+    stop();
+  }
+}
+function onMsg(msg) {
+  if (msg.usageMetadata) addUsage(msg.usageMetadata);
+  const sc = msg.serverContent; if (!sc) return;
+  if (sc.interrupted) { stopPlayback(); setBuddy("listening"); }
+  if (sc.inputTranscription && sc.inputTranscription.text) addText("you", sc.inputTranscription.text);
+  if (sc.outputTranscription && sc.outputTranscription.text) addText("nella", sc.outputTranscription.text);
+  for (const part of (sc.modelTurn && sc.modelTurn.parts) || []) {
+    if (part.inlineData && part.inlineData.data && /audio/.test(part.inlineData.mimeType || "audio")) playChunk(part.inlineData.data);
+  }
+  if (sc.turnComplete) curEl = null;
+}
+function stop() {
+  const s = live; live = null;
+  try { s && s.close(); } catch {}
+  stopPlayback(); clearInterval(timerIv); renderCost();
+  if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null;
+  try { inCtx && inCtx.close(); } catch {} inCtx = null;
+  $("start").hidden = false; $("start").disabled = false; $("end").hidden = true;
+  setBuddy("idle"); status("Call ended", "انتهت المكالمة");
+}
+$("start").addEventListener("click", start);
+$("end").addEventListener("click", stop);
+</script>
+</body>
+</html>
