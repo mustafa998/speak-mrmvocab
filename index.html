@@ -270,7 +270,7 @@
 </footer>
 
 <script src="supabase-2.120.0.js"></script>
-<script type="module" src="nella-gemini.js?v=20261225j"></script>
+<script type="module" src="nella-gemini.js?v=20261226a"></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -800,9 +800,8 @@
       convo.sendUserMessage(t); add("user", t);
     }
     if (mode === "assess" && greeted && !asked) {
-      asked = true;
-      convo.sendUserMessage("I pressed \"Check my level\". I want to check my English level.");
-      add("user", "I want to check my English level.");
+      asked = true;   // the opener already started the level check; tell Nella silently
+      convo.sendContextualUpdate("[App message – private] The learner pressed \"Check my level\". Your first line started the level check; continue it with their answer.");
     }
   }
 
@@ -835,7 +834,8 @@
       return;
     }
     history = user && pmode !== "kids" ? await loadHistory() : null;
-    const opener = mode !== "chat" ? null : pmode === "free" ? (history && history.next_opener) || null : modeOpener();
+    const opener = mode === "assess" ? "Hello! I'm Nella. Let's just chat for a few minutes to find the best level for you. What do you like to do on weekends?"
+      : pmode === "free" ? (history && history.next_opener) || null : modeOpener();
     try {
       const opts = {
         ...(opener ? { overrides: { agent: { firstMessage: opener } } } : {}),
