@@ -270,7 +270,7 @@
 </footer>
 
 <script src="supabase-2.120.0.js"></script>
-<script type="module" src="nella-gemini.js?v=20261226c"></script>
+<script type="module" src="nella-gemini.js?v=20261226d"></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -930,10 +930,17 @@
       c.resume && c.resume(); setTimeout(() => c.close && c.close(), 1500);
     } catch {}
   }
+  // During a call one tap only asks; a second tap within 3 seconds ends it (no accidental endings).
+  let endArmed = 0, endTimer = 0;
   orb.addEventListener("click", () => {
     if (orb.dataset.state === "connecting") return;
-    if (!convo) unlockAudio();
-    convo ? endCall() : start("chat");
+    if (!convo) { unlockAudio(); start("chat"); return; }
+    if (ending) return;
+    if (Date.now() - endArmed < 3000) { clearTimeout(endTimer); endArmed = 0; endCall(); return; }
+    endArmed = Date.now();
+    say("Tap Nella again to end the call", "اضغط على نيلا مرة ثانية لإنهاء المكالمة");
+    clearTimeout(endTimer);
+    endTimer = setTimeout(() => { endArmed = 0; if (convo && !ending) say("Keep talking, Nella is listening", "كمّل كلامك، نيلا تسمعك"); }, 3000);
   });
   $("assess").addEventListener("click", () => {
     if (convo || orb.dataset.state !== "idle") return;
