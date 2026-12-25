@@ -270,7 +270,7 @@
 </footer>
 
 <script src="supabase-2.120.0.js"></script>
-<script type="module" src="nella-gemini.js?v=20261225i"></script>
+<script type="module" src="nella-gemini.js?v=20261225j"></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -560,14 +560,14 @@
     $("rSummary").textContent = r.summary || "";
     [...$("rScale").children].forEach(li => li.classList.toggle("on", li.textContent === lvl));
     const sk = $("rSkills"); sk.innerHTML = "";
-    [["Grammar","grammar"],["Vocabulary","vocabulary"],["Sentence structure","sentence_structure"],["Comprehension","comprehension"],["Expressing ideas","expression"]].forEach(([n,k]) => {
+    [["Grammar","grammar"],["Vocabulary","vocabulary"],["Sentence structure","sentence_structure"],["Comprehension","comprehension"],["Expressing ideas","expression"],["Pronunciation","pronunciation"]].forEach(([n,k]) => {
       if (!r[k]) return; const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = n; d.append(b, r[k]); sk.append(d);
     });
     fillList("rStrengths", r.strengths); fillList("rWeak", r.weaknesses); fillList("rGoals", r.goals);
     $("rNext").textContent = r.next_session || "";
     const when = r.date ? new Date(r.date).toLocaleDateString() : "";
-    $("rNote").textContent = "Based on a short conversation" + (when ? " on " + when : "") + ", using CEFR levels A1–C1. This is a provisional estimate, not an official certificate. Pronunciation was not measured: Nella only sees the words you say.";
-    const ar = document.createElement("span"); ar.className = "ar"; ar.style.display = "block"; ar.textContent = "تقدير مبدئي من محادثة قصيرة، وليس شهادة رسمية. النطق غير مُقاس."; $("rNote").append(ar);
+    $("rNote").textContent = "Based on a short conversation" + (when ? " on " + when : "") + ", using CEFR levels A1–C1. This is a provisional estimate, not an official certificate. Pronunciation is Nella's impression from your voice, not an exact measurement.";
+    const ar = document.createElement("span"); ar.className = "ar"; ar.style.display = "block"; ar.textContent = "تقدير مبدئي من محادثة قصيرة، وليس شهادة رسمية. تقييم النطق انطباع من صوتك وليس قياساً دقيقاً."; $("rNote").append(ar);
     $("report").hidden = false;
     showBadge(lvl);
     if (scroll) $("report").scrollIntoView({ behavior: "smooth", block: "start" });
