@@ -271,16 +271,20 @@
 
 <script src="elevenlabs-client-1.39.1.js"></script>
 <script src="supabase-2.120.0.js"></script>
+<script type="module" src="nella-gemini.js?v=20261225b"></script>
 <script>
 {
   const AGENT = "agent_0201ma9njcy5e3brjq48pyxavj8c";
+  // Voice engine: "gemini" for signed-in learners (ElevenLabs is the automatic fallback), or "elevenlabs" for everyone.
+  // Add ?engine=elevenlabs to the address to compare.
+  const ENGINE = (new URLSearchParams(location.search).get("engine") || "gemini").toLowerCase();
   // Learner memory (Supabase). Leave empty to switch accounts off.
   // The anon key is public by design: Row Level Security in supabase/schema.sql protects each learner's data.
   const SUPABASE_URL = "https://yqzcvngbpsqzplowzvvk.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY";
   const $ = id => document.getElementById(id);
   const orb = $("orb"), lbl = $("orbLbl"), status = $("status"), chat = $("chat");
-  let convo = null, muted = false, raf = 0;
+  let convo = null, muted = false, raf = 0, engine = "";
 
   const say = (en, ar) => { status.innerHTML = ""; status.append(en); const s = document.createElement("small"); s.textContent = ar; status.append(s); };
   const setLbl = (en, ar) => { lbl.innerHTML = ""; lbl.append(en); const s = document.createElement("small"); s.textContent = ar; lbl.append(s); };
@@ -828,7 +832,7 @@
     history = user && pmode !== "kids" ? await loadHistory() : null;
     const opener = mode !== "chat" ? null : pmode === "free" ? (history && history.next_opener) || null : modeOpener();
     try {
-      convo = await ElevenLabsClient.Conversation.startSession({
+      const opts = {
         agentId: AGENT,
         ...(opener ? { overrides: { agent: { firstMessage: opener } } } : {}),
         connectionType: "websocket",
@@ -861,7 +865,14 @@
           // about 2.6 words per second for slow, simple English
           if (who === "agent") textTalkUntil = performance.now() + 800 + message.split(/\s+/).length * 380;
         }
-      });
+      };
+      let gsess = null;
+      if (ENGINE === "gemini" && window.NellaGemini && sb && user) { try { gsess = (await sb.auth.getSession()).data.session; } catch {} }
+      if (gsess) {
+        try { convo = await NellaGemini.startSession({ ...opts, accessToken: gsess.access_token }); engine = "gemini"; }
+        catch (ge) { console.warn("Gemini could not start, using ElevenLabs:", ge); convo = null; }
+      }
+      if (!convo) { convo = await ElevenLabsClient.Conversation.startSession(opts); engine = "elevenlabs"; }
       if (live) animate();
       ready();
       checkSound(); setTimeout(checkSound, 1500); setTimeout(checkSound, 4000);
