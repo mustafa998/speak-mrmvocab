@@ -228,15 +228,7 @@ async function init() {
     const pref = m => (/native-audio/.test(m.name) ? 0 : /live/.test(m.name) ? 1 : 2);
     models.sort((a, b) => pref(a) - pref(b) || b.name.localeCompare(a.name));
     for (const m of models) sel.append(new Option((m.displayName || m.name) + "  (" + m.name.replace("models/", "") + ")", m.name));
-    if (!models.length) {
-      sel.innerHTML = "<option value=''>Checking which Live models work…</option>";
-      const { results } = await callFn({ action: "probe" });
-      const ok = results.filter(r => r.ok);
-      sel.innerHTML = "";
-      for (const r of ok) sel.append(new Option(r.model + (r === ok[0] ? "  (newest that works)" : ""), "models/" + r.model));
-      if (!ok.length) { sel.append(new Option("No Live model connected", "")); showErr("No Live model connected with this key. Type a model name in the box below."); }
-      else $("modelOwn").value = "";
-    }
+    if (!models.length) sel.append(new Option("Google does not list Live models: use the name in the box below", ""));
   } catch (e) { showErr("Could not load models: " + e.message); $("model").innerHTML = "<option value=''>–</option>"; }
 }
 init();
