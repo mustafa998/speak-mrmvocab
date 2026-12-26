@@ -759,3 +759,29 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
   .callcard .chip{min-height:38px;padding:3px 11px;font-size:12.5px}
   .callcard .chip small{font-size:10.5px}
 }
+
+/* link to the learning programs in the top bar */
+.navprog{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:42px;padding:0 14px;border-radius:12px;margin-left:auto;
+  color:#fff;text-decoration:none;font:700 14px var(--head);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);white-space:nowrap}
+.navprog small{font:500 10.5px var(--arab);color:rgba(255,255,255,.65)}
+.navprog:hover{background:rgba(255,255,255,.15)}
+.navprog + .btn{margin-left:0}
+@media (max-width:640px){.navprog{padding:0 9px;font-size:12.5px}.navprog small{display:none}}
+
+/* structured lesson banner (index.html?lesson=…) and lesson result */
+#lessonBar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px;padding:14px 16px;border-radius:var(--r);background:linear-gradient(135deg,var(--limebg),var(--tealbg));border:1px solid #d6e7b0;margin-bottom:12px}
+#lessonBar .lbt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#lessonBar .lbi{font-size:24px}
+#lessonBar b{font:800 16px var(--head);color:var(--ink)}
+#lessonBar small{color:var(--muted);font-size:13px;flex-basis:100%;padding-left:34px}
+#lessonBar .lbn{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--text)}
+#lessonBar a{font:700 14px var(--body);color:var(--tealdk);text-decoration:none;grid-row:1;grid-column:2;white-space:nowrap}
+#sLesson{margin:4px 22px 0;padding:14px 16px;border-radius:var(--r);font-size:14.5px}
+#sLesson.pass{background:var(--tealbg);border:1px solid #bfe9e1}
+#sLesson.retry{background:var(--coralbg);border:1px solid #ffd3c2}
+#sLesson b{font:800 16px var(--head);color:var(--ink)}
+#sLesson ul{margin:8px 0;padding-left:20px}
+#sLesson .btn{display:inline-flex;margin-top:8px;min-height:44px;font-size:14.5px;padding:0 18px}
+@media (max-width:640px){#sLesson{margin:4px 12px 0}}
+#assess.pulse{animation:assessPulse 1.4s ease-in-out 4}
+@keyframes assessPulse{50%{box-shadow:0 0 0 6px rgba(199,220,60,.55)}}

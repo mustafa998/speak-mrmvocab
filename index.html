@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223j">
+<link rel="stylesheet" href="styles.css?v=20261226b">
 </head>
 <body>
 <header class="nav">
@@ -34,6 +34,7 @@
     <nav aria-label="Sections">
       <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a>
     </nav>
+    <a class="navprog" href="programs.html">📚 Programs<small>البرامج</small></a>
     <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
   </div>
 </header>
@@ -101,6 +102,7 @@
           <span class="online"><span class="live" aria-hidden="true"></span>Ready to talk</span>
         </div>
     <div class="stage">
+    <div id="lessonBar" hidden></div>
     <div id="modes" role="radiogroup" aria-label="Choose how to practise">
       <button type="button" class="mode" role="radio" data-mode="free"><span class="mi" aria-hidden="true">💬</span>Free talk<small>محادثة حرة</small></button>
       <button type="button" class="mode" role="radio" data-mode="teacher"><span class="mi" aria-hidden="true">✏️</span>Teacher<small>وضع المعلّم</small></button>
@@ -162,6 +164,7 @@
       <div class="rbox goal"><h3>New words<span class="ar">كلمات جديدة</span></h3><ul id="sVocab"></ul></div>
       <div class="rbox next"><h3>Practice goal<span class="ar">هدف التدريب</span></h3><p id="sGoal" style="margin:0"></p></div>
     </div>
+    <div id="sLesson" hidden></div>
     <p class="rnote" id="sNote"></p>
   </section>
 
@@ -264,13 +267,14 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
 
 <script src="supabase-2.120.0.js"></script>
-<script type="module" src="nella-gemini.js?v=20261226d"></script>
+<script src="programs.js?v=20261226a"></script>
+<script type="module" src="nella-gemini.js?v=20261226e"></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -530,6 +534,47 @@
     else t += "FREE CONVERSATION.";
     return t;
   }
+  // ---------- structured lesson (programs.html → index.html?lesson=program.lesson) ----------
+  const LESSON = (() => {
+    const q = new URLSearchParams(location.search).get("lesson") || ""; const [pid, lid] = q.split(".");
+    const p = (window.PROGRAMS || []).find(x => x.id === pid); const l = p && p.lessons.find(x => x.id === lid);
+    if (!p || !l) return null;
+    const n = p.lessons.indexOf(l) + 1, total = p.lessons.length - 1;
+    const plan = ["Program: " + p.title + " (level " + p.level + ").",
+      l.final ? "FINAL ASSESSMENT of the program." : "Lesson " + n + " of " + total + ": " + l.t + ".",
+      "Aim: " + l.aim, (l.final ? "Covers: " : "Language focus: ") + l.focus];
+    if (l.final) plan.push("Program objectives to check:\n" + p.objectives.map(o => "- " + o).join("\n"));
+    if (l.vocab.length) plan.push("Vocabulary (word – Arabic meaning): " + l.vocab.map(([e, a]) => e + " – " + a).join("; "));
+    plan.push((l.final ? "Assessment tasks:\n" : "Speaking activities:\n") + l.speak.map((x, i) => (i + 1) + ". " + x).join("\n"));
+    return { p, l, n, total, key: p.id + "." + l.id, plan: plan.join("\n"),
+      opener: l.final ? "Hi! I'm Nella. This is your final assessment for " + p.title + ". I'll give you a few speaking tasks, and you just answer naturally. Are you ready?"
+                      : "Hi! I'm Nella, your teacher today. Our lesson is: " + l.t + ". " + l.aim + " Are you ready to start?" };
+  })();
+  if (LESSON) {
+    const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+    const b = $("lessonBar"); b.hidden = false;
+    const t = el("div", null, "lbt"); t.append(el("span", LESSON.p.icon, "lbi"), el("b", LESSON.l.final ? "Final assessment" : "Lesson " + LESSON.n + ": " + LESSON.l.t), el("small", LESSON.p.title + " · " + LESSON.l.ar));
+    const a = el("a", "← Program · البرنامج"); a.href = "programs.html#program=" + LESSON.p.id + "&lesson=" + LESSON.l.id;
+    b.append(t, el("p", "Tap Nella to start. She will lead the lesson step by step. · اضغط على نيلا لبدء الدرس.", "lbn"), a);
+    $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
+  }
+  function saveLessonResult(r) {
+    const score = Math.max(0, Math.min(100, Math.round(Number(r.score) || 0))), passed = !!r.passed && score >= 70;
+    let prog = {}; try { prog = JSON.parse(localStorage.getItem("nella.programs.v1") || "{}"); } catch {}
+    const x = ((prog[LESSON.p.id] = prog[LESSON.p.id] || {})[LESSON.l.id] = prog[LESSON.p.id][LESSON.l.id] || {});
+    if (x.speak == null || score >= x.speak) { x.fb = { did_well: (r.did_well || []).slice(0, 3), to_improve: (r.to_improve || []).slice(0, 3) }; }
+    x.speak = Math.max(x.speak || 0, score); x.passed = x.passed || passed;
+    try { localStorage.setItem("nella.programs.v1", JSON.stringify(prog)); } catch {}
+    const box = $("sLesson"); box.innerHTML = ""; box.hidden = false; box.className = passed ? "pass" : "retry";
+    box.append(el("b", (LESSON.l.final ? "Final assessment: " : "Lesson score: ") + score + "% · " + (passed ? "Passed ✅" : "Not passed yet"), null),
+      el("span", passed ? (LESSON.l.final ? " You finished the program! · أنهيت البرنامج!" : " Great! The lesson is marked as done. · تم إنجاز الدرس.") : " Practise again to pass (70% or more). · أعد المحاولة للنجاح (70٪ أو أكثر).", null));
+    if ((r.to_improve || []).length) { const u = el("ul"); r.to_improve.slice(0, 3).forEach(t => u.append(el("li", "🎯 " + t))); box.append(u); }
+    const nx = !LESSON.l.final && LESSON.p.lessons[LESSON.n];
+    const a = el("a", passed && nx ? "Next lesson: " + nx.t + " →" : "Back to the program →", "btn btn-primary");
+    a.href = passed && nx ? "index.html?lesson=" + LESSON.p.id + "." + nx.id : "programs.html#program=" + LESSON.p.id + "&lesson=" + LESSON.l.id;
+    box.append(a);
+    return { score, passed };
+  }
   function modeLabel() { return MODES[pmode].en + (scene ? " · " + scene.en : chal ? " · " + chal.en : kid ? " · " + kid.en : ""); }
   // learner speaking time in challenge mode (counts while Nella is listening)
   let tAcc = 0, tFrom = 0, tVoice = -1e9, tIv = 0;
@@ -596,6 +641,16 @@
       renderReport(r, true);
       if (user) sb.rpc("save_level_report", { report: r }).then(({ error }) => { if (error) console.warn("level not saved", error.message); });
       return "The report is now on the learner's screen. Their level is saved, so speak at level " + r.level + " from now on.";
+    },
+    complete_lesson: async p => {
+      gotSummary = true;
+      if (!LESSON) return "No lesson is open.";
+      renderSummary({ did_well: p.did_well, corrections: p.corrections, new_vocabulary: p.new_vocabulary, practice_goal: p.practice_goal });
+      const { score, passed } = saveLessonResult(p);
+      if (!user) { $("sNote").textContent = "Saved on this device. Sign in to keep your progress on all devices. / محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك."; return "Result shown on screen and saved on this device."; }
+      const { error } = await sb.rpc("save_lesson_progress", { p: { program: LESSON.p.id, lesson: LESSON.l.id, kind: "speaking", score, passed, did_well: p.did_well || [], to_improve: p.to_improve || [] } });
+      $("sNote").textContent = error ? "Could not save to your account. It is saved on this device. / تعذّر الحفظ في حسابك." : "Saved to your progress. / تم حفظ تقدّمك.";
+      return error ? "Result shown on screen; saving to the account failed." : "Result shown on screen and saved to the learner's progress.";
     },
     save_session_summary: async p => {
       gotSummary = true;
@@ -793,7 +848,8 @@
       ctxSent = true;
       const h = pmode === "kids" ? "" : historyText(history);
       const lv = pmode === "kids" ? "" : !h && saved && saved.level ? "Learner's saved level: " + saved.level + ". Speak at this CEFR level from the first turn and adapt as usual." : "";
-      convo.sendContextualUpdate(modeText() + (h ? "\n\n" + h : lv ? "\n\n" + lv : ""));
+      if (pmode === "lesson" || pmode === "final") { const L = (history && history.level) || (saved && saved.level); if (L) convo.sendContextualUpdate("[App message – private] Learner's saved level: " + L + ". Teach this lesson at that level."); }
+      else convo.sendContextualUpdate(modeText() + (h ? "\n\n" + h : lv ? "\n\n" + lv : ""));
     }
     if (mode === "chat" && greeted && pendingIdea) {
       const t = pendingIdea; pendingIdea = null;
@@ -819,8 +875,9 @@
     mode = m === "assess" ? "assess" : "chat";
     $("assess").hidden = true;
     if (mode === "chat") prepareMode(); else { pmode = "free"; scene = chal = kid = null; }
+    if (mode === "chat" && LESSON) { pmode = LESSON.l.final ? "final" : "lesson"; scene = chal = kid = null; }
     $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
-    $("modePill").textContent = mode === "assess" ? "Level check · تحديد المستوى" : "Mode: " + modeLabel();
+    $("modePill").textContent = mode === "assess" ? "Level check · تحديد المستوى" : LESSON && mode === "chat" ? (LESSON.l.final ? "Final assessment · التقييم النهائي" : "Lesson " + LESSON.n + " · الدرس " + LESSON.n) : "Mode: " + modeLabel();
     $("modePill").hidden = false;
     showErr("");
     orb.dataset.state = "connecting";
@@ -835,6 +892,7 @@
     }
     history = user && pmode !== "kids" ? await loadHistory() : null;
     const opener = mode === "assess" ? "Hello! I'm Nella. Let's just chat for a few minutes to find the best level for you. What do you like to do on weekends?"
+      : LESSON && (pmode === "lesson" || pmode === "final") ? LESSON.opener
       : pmode === "free" ? (history && history.next_opener) || null : modeOpener();
     try {
       const opts = {
@@ -879,7 +937,8 @@
       }
       if (!window.NellaGemini) throw new Error("voice engine not loaded, please reload the page");
       convo = await NellaGemini.startSession({ ...opts, accessToken: gsess.access_token,
-        promptMode: mode === "assess" ? "assess" : pmode, hasHistory: pmode !== "kids" && !!historyText(history) });
+        promptMode: mode === "assess" ? "assess" : pmode, hasHistory: pmode !== "kids" && !!historyText(history),
+        lessonPlan: LESSON && (pmode === "lesson" || pmode === "final") ? LESSON.plan : undefined });
       if (live) animate();
       ready();
       checkSound(); setTimeout(checkSound, 1500); setTimeout(checkSound, 4000);
@@ -1054,6 +1113,11 @@
   narrowMQ.addEventListener("change", syncMe);
   new MutationObserver(syncMe).observe($("acct"), { childList: true });
   syncMe();
+  // from programs.html "Check your level": point to the level check button (a call needs the learner's own tap)
+  if (new URLSearchParams(location.search).has("assess") && !$("assess").hidden) {
+    if (meEl.classList.contains("mepanel")) { meEl.classList.add("open"); syncMe(); }
+    $("assess").classList.add("pulse"); setTimeout(() => $("assess").focus(), 300);
+  }
   ["assess", "viewReport"].forEach(id => $(id).addEventListener("click", () => { if (meEl.classList.contains("mepanel")) { meEl.classList.remove("open"); syncMe(); } }));
 
   // hero and top-bar buttons: start a call, or the level check, from anywhere on the page

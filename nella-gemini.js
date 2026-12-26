@@ -38,7 +38,29 @@ Otherwise answer in English, even when the learner speaks Arabic or is stuck.
 - Asks a word's meaning: explain it with easy English and an example. "Delicious means very, very good to eat."
 - Says an idea in Arabic: say it for them in English and ask them to repeat. "In English: I am a nurse in a hospital. Can you say it?"
 - Does not understand: ask again with easier English words.`;
-function buildPrompt(kind, hasHistory) {
+// Lesson calls (programs.html → index.html?lesson=…): the page sends the lesson plan, Nella leads it.
+const LESSON_RULES = `# Structured lesson
+This call is one lesson of a structured program; its plan is under "Today's lesson". You are the teacher and lead the lesson step by step, one short step per turn, then let the learner speak (the learner should talk more than you):
+1. Warm-up: say today's aim in one sentence and ask one easy question about it.
+2. Vocabulary: teach the lesson words 2–3 at a time: the word, a short example sentence, then ask the learner to make their own sentence. Arabic meaning only if they are stuck.
+3. Language focus: explain the point in 1–2 simple sentences with one example, then ask for 2–3 sentences with it.
+4. Speaking activities: do them in order. In a role play, play the other person and stay in role until it ends.
+5. Quick check: 3 short questions on the lesson.
+6. Then end the lesson (see "End of the lesson").
+Correct one important mistake at a time, as usual. Slower and simpler if they struggle; more challenge if it is easy. Their direct requests come first (repeat, explain, slower, Arabic help), then go back to the plan. About 8–12 minutes. Never read the plan aloud or mention its step numbers.`;
+const FINAL_RULES = `# Final assessment
+This call is the final assessment of a program; its tasks are under "Today's lesson". Do not teach: give each task in one short sentence, let the learner speak, ask at most one follow-up, then move on ("Thank you. Next question."). No corrections during the test; if they do not understand a task, say it again with easier words. After all tasks, end the assessment (see "End of the lesson"): score each objective fairly; passed means score 70 or more.`;
+const LESSON_END = `# End of the lesson
+When the lesson or assessment is finished, or the learner wants to stop, or the app says they are leaving:
+1. Call complete_lesson ONCE with only what really happened: score 0–100 (how well they met the aim and did the activities; fair, not generous; stopped early: score only what was done, passed false), passed (score 70+ and the main activities done), 2 things done well, 1–3 things to improve, key corrections, new words, one practice goal.
+2. Then say the result ONCE in 3–4 short sentences: the score, passed or not yet, one thing done well, one thing to improve, and that the details are on the screen. End warmly with no new question, then say nothing more. If they say bye again, answer only "Bye! Have a great day!".`;
+function buildPrompt(kind, hasHistory, lessonPlan) {
+  if (kind === "lesson" || kind === "final") {
+    return [SEC["Role"], SEC["Level"], SEC["How you speak"], SEC["Correcting mistakes"], SEC["Arabic help"],
+      kind === "final" ? FINAL_RULES : LESSON_RULES, "# Today's lesson\n" + String(lessonPlan || "").slice(0, 4000),
+      SEC["Saved level"], LESSON_END, SEC["Limits"]].join("\n\n")
+      + EXTRA.replace(/- Your tools:.*$/s, "- Your tool: complete_lesson (end of the lesson). Call it FIRST, then say the short spoken result once.");
+  }
   const intro = SEC["Session modes"].split(/\n(?=FREE CONVERSATION\n)/)[0].trim();
   const P = [SEC["Role"], SEC["Level"], SEC["How you speak"]];
   if (kind === "free" || kind === "english") P.push(SEC["Ways to practise"]);
@@ -298,9 +320,100 @@ const ALL_TOOLS = [
     "next_opener"
    ]
   }
+ },
+ {
+  "name": "complete_lesson",
+  "description": "Save and show the result of this lesson or final assessment. Call ONCE at the end of the lesson, or when the learner leaves early. Simple, clear English.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "score": {
+     "type": "INTEGER",
+     "description": "0–100: how well the learner met the lesson aim and did the activities. Fair, not generous."
+    },
+    "passed": {
+     "type": "BOOLEAN",
+     "description": "True when the score is 70 or more and the main activities were done."
+    },
+    "did_well": {
+     "type": "ARRAY",
+     "description": "Exactly 2 things done well.",
+     "items": {
+      "type": "STRING",
+      "description": "One strength."
+     }
+    },
+    "to_improve": {
+     "type": "ARRAY",
+     "description": "1–3 things to improve.",
+     "items": {
+      "type": "STRING",
+      "description": "One thing to improve."
+     }
+    },
+    "corrections": {
+     "type": "ARRAY",
+     "description": "0–4 key corrections from this lesson.",
+     "items": {
+      "type": "OBJECT",
+      "description": "One corrected sentence.",
+      "properties": {
+       "wrong": {
+        "type": "STRING",
+        "description": "What the learner said."
+       },
+       "right": {
+        "type": "STRING",
+        "description": "The corrected sentence."
+       },
+       "note": {
+        "type": "STRING",
+        "description": "A very short reason."
+       }
+      },
+      "required": [
+       "wrong",
+       "right"
+      ]
+     }
+    },
+    "new_vocabulary": {
+     "type": "ARRAY",
+     "description": "0–8 words practised.",
+     "items": {
+      "type": "OBJECT",
+      "description": "One word.",
+      "properties": {
+       "word": {
+        "type": "STRING",
+        "description": "The word or phrase."
+       },
+       "meaning": {
+        "type": "STRING",
+        "description": "A short meaning, in simple English or Arabic."
+       }
+      },
+      "required": [
+       "word"
+      ]
+     }
+    },
+    "practice_goal": {
+     "type": "STRING",
+     "description": "ONE practice goal before the next lesson."
+    }
+   },
+   "required": [
+    "score",
+    "passed",
+    "did_well",
+    "to_improve",
+    "practice_goal"
+   ]
+  }
  }
 ];
-const toolsFor = kind => [{ functionDeclarations: ALL_TOOLS.filter(t => t.name === (kind === "assess" ? "show_level_report" : "save_session_summary")) }];
+const toolsFor = kind => [{ functionDeclarations: ALL_TOOLS.filter(t => t.name === (kind === "assess" ? "show_level_report" : kind === "lesson" || kind === "final" ? "complete_lesson" : "save_session_summary")) }];
 
 const WORKLET = `
 class Down16k extends AudioWorkletProcessor {
@@ -334,7 +447,7 @@ async function startSession(opts) {
   const tools = opts.clientTools || {};
   const firstMessage = opts.overrides && opts.overrides.agent && opts.overrides.agent.firstMessage;
   const kind = opts.promptMode || "free";
-  const PROMPT = buildPrompt(kind, !!opts.hasHistory), TOOLS = toolsFor(kind);
+  const PROMPT = buildPrompt(kind, !!opts.hasHistory, opts.lessonPlan), TOOLS = toolsFor(kind);
 
   // ---- audio out: 24 kHz PCM chunks, played through an analyser (for the buddy animation) ----
   const outCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
@@ -391,10 +504,10 @@ async function startSession(opts) {
       let result;
       try { const fn = tools[fc.name]; result = fn ? await fn(fc.args || {}) : "Unknown tool."; }
       catch (e) { result = "Tool failed: " + (e && e.message || e); }
-      if (fc.name === "save_session_summary") {
+      if (fc.name === "save_session_summary" || fc.name === "complete_lesson") {
         // Nella sometimes speaks the summary first and then repeats the goodbye after the tool call.
         if (spokenWords >= 15) { result = String(result) + " You have already said the summary and goodbye. Do not say anything else."; muteRest = true; }
-        else result = String(result) + " Now say the short spoken summary once, then stop.";
+        else result = String(result) + (fc.name === "complete_lesson" ? " Now say the short spoken result once, then stop." : " Now say the short spoken summary once, then stop.");
       }
       try { session && session.sendToolResponse({ functionResponses: [{ id: fc.id, name: fc.name, response: { result: String(result) } }] }); } catch {}
     }

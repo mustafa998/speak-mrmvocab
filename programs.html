@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning programs · Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<meta name="description" content="Structured English programs with Nella: English from zero, daily English, English for work, job interview English and intermediate English. Lessons, speaking practice with Nella, vocabulary, exercises and a final assessment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261226b">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  .ar.tag{margin-left:8px}
+  @media (max-width:640px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .pg-hero{background:radial-gradient(1200px 420px at 80% -10%,rgba(199,220,60,.18),transparent 60%),radial-gradient(900px 380px at 0% 0%,rgba(33,184,163,.18),transparent 60%),var(--night);color:#fff;padding:44px 0 92px}
+  .pg-hero h1{color:#fff;font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:12px 0 8px}
+  .pg-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px;letter-spacing:0}
+  .pg-hero p{color:rgba(255,255,255,.75);max-width:640px;margin:0}
+  .pg-hero .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .pg-hero .stats span{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font:600 13.5px var(--body)}
+  .pg-main{margin-top:-60px;position:relative;display:grid;gap:22px}
+  .pg-pad{padding:20px 22px}
+  .pg-q{font:700 15px var(--head);color:var(--ink);margin:0 0 10px}
+  .pg-q .ar{font:500 13px var(--arab);color:var(--muted);margin-left:8px}
+  .pg-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .pg-chips .chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .pg-note{font-size:13.5px;color:var(--muted);margin:0}
+  .pg-note a{font-weight:600}
+  .pg-rec{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r);background:var(--limebg);border:1px solid #e3ebb3;margin-top:4px}
+  .pg-rec b{color:var(--ink);font-family:var(--head)}
+  .pg-rec .btn{min-height:42px;padding:0 18px;font-size:14px;margin-inline-start:auto}
+  .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .pcard{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);cursor:pointer;text-align:start;font:inherit;color:inherit;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s}
+  .pcard:hover{transform:translateY(-3px);box-shadow:var(--sh-2)}
+  .pcard.rec{border-color:var(--teal);box-shadow:0 0 0 3px rgba(33,184,163,.18),var(--sh-2)}
+  .pcard .top{display:flex;align-items:center;gap:12px}
+  .pcard .ico{font-size:28px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--bg);flex:none}
+  .pcard h3{margin:0;font-size:18px;line-height:1.2}
+  .pcard h3 .ar{display:block;width:fit-content;font:600 13px var(--arab);color:var(--muted);margin-top:3px;letter-spacing:0}
+  .pcard p{margin:0;font-size:14px;color:var(--muted)}
+  .lvl{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--violetbg);color:var(--violet);font:700 12px var(--body)}
+  .tag-rec{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--tealbg);color:var(--tealdk);font:700 12px var(--body)}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--lime));border-radius:99px}
+  .pcard .meta{display:flex;justify-content:space-between;align-items:center;font:600 12.5px var(--body);color:var(--muted);margin-top:auto}
+  /* program view */
+  .pv-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .pg-note.ar{width:fit-content}
+  .pg-q .ar,.pv-box h3 .ar,.lh .tt .ar,.lb h4 .ar{display:inline-block}
+  .pv-head .ico{font-size:36px;width:68px;height:68px;display:grid;place-items:center;border-radius:20px;background:var(--bg);flex:none}
+  .pv-head h2{margin:0;font-size:26px;line-height:1.15}
+  .pv-head h2 .ar{display:block;width:fit-content;font:600 15px var(--arab);color:var(--muted);margin-top:4px;letter-spacing:0}
+  .pv-head .grow{flex:1 1 300px}
+  .back{background:none;border:0;color:var(--tealdk);font:700 14px var(--body);cursor:pointer;padding:6px 0;margin-bottom:6px}
+  .pv-cols{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
+  .pv-box{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:#fff}
+  .pv-box h3{margin:0 0 10px;font-size:15px}
+  .pv-box h3 .ar{font:500 13px var(--arab);color:var(--muted);margin-left:6px;letter-spacing:0}
+  .pv-box ul{margin:0;padding-inline-start:20px;font-size:14.5px}
+  .pv-box li{margin:3px 0}
+  .prog-num{font:800 30px var(--head);color:var(--ink)}
+  .lessons{display:grid;gap:10px;margin-top:18px}
+  .lesson{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+  .lesson.final{border-color:#f0d58f;background:linear-gradient(180deg,#fffaf0,#fff 60px)}
+  .lesson > button.lh{display:flex;width:100%;align-items:center;gap:14px;padding:14px 16px;background:none;border:0;cursor:pointer;text-align:start;font:inherit;color:inherit}
+  .lh .st{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font:800 14px var(--head);background:var(--bg);color:var(--muted);border:1.5px solid var(--line2)}
+  .lh .st.done{background:var(--teal);border-color:var(--teal);color:#fff}
+  .lh .st.part{background:var(--limebg);border-color:var(--lime);color:var(--limedk)}
+  .lh .tt{flex:1}
+  .lh .tt b{display:block;font:700 15.5px var(--head);color:var(--ink)}
+  .lh .tt small{color:var(--muted);font-size:13px}
+  .lh .tt .ar{font-size:12.5px;color:var(--muted);margin-left:6px}
+  .lh .sc{font:700 12.5px var(--body);color:var(--tealdk);white-space:nowrap}
+  .lh .chev{color:var(--faint);transition:transform .2s}
+  .lesson.open .chev{transform:rotate(180deg)}
+  .lb{padding:4px 16px 18px;display:grid;gap:14px}
+  .lb .focus{padding:10px 14px;border-radius:var(--r-sm);background:var(--violetbg);color:#3d31c9;font:600 14px var(--body)}
+  .lb h4{margin:0 0 8px;font:800 14px var(--head);color:var(--ink)}
+  .lb h4 .ar{font:500 12.5px var(--arab);color:var(--muted);margin-left:6px}
+  .vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  .vocab div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:14px}
+  .vocab b{color:var(--ink)}
+  .vocab span{font-family:var(--arab);color:var(--muted);direction:rtl}
+  .speak{margin:0;padding-inline-start:20px;font-size:14.5px}
+  .speak li{margin:4px 0}
+  .lb .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .lb .act .btn{min-height:46px;padding:0 20px;font-size:15px}
+  .exq{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:8px}
+  .exq p{margin:0 0 8px;font:600 15px var(--body);color:var(--ink)}
+  .exq .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .exq .opts button{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 14px var(--body);cursor:pointer;color:var(--ink)}
+  .exq .opts button[aria-pressed=true]{border-color:var(--teal);background:var(--tealbg)}
+  .exq.ok .opts button.right{border-color:var(--teal);background:var(--teal);color:#fff}
+  .exq.bad .opts button[aria-pressed=true]{border-color:var(--coral);background:var(--coralbg)}
+  .exq.bad .opts button.right{border-color:var(--teal)}
+  .exres{font:700 14.5px var(--body);color:var(--tealdk)}
+  .fb{padding:12px 14px;border-radius:var(--r-sm);background:var(--tealbg);font-size:14px}
+  .fb b{color:var(--ink)}
+  .cert{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:var(--r);background:linear-gradient(135deg,#fff6db,#f4f8dc);border:1px solid #f0d58f;margin-top:14px}
+  .cert .big{font-size:38px}
+  .cert b{font:800 17px var(--head);color:var(--ink)}
+  .signin-note{padding:12px 16px;border-radius:var(--r);background:var(--coralbg);font-size:14px}
+  @media (max-width:760px){.pv-cols{grid-template-columns:1fr}.pg-hero{padding:30px 0 84px}.pg-pad{padding:16px}.pg-rec .btn{margin-inline-start:0}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="programs.html" aria-current="page">Programs</a><a href="index.html#ideas">Ideas</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html">Talk with Nella</a>
+  </div>
+</header>
+
+<section class="pg-hero">
+  <div class="w">
+    <span class="eyebrow">📚 5 programs · 40 lessons</span>
+    <h1>Learning programs<span class="ar">برامج تعلّم منظّمة</span></h1>
+    <p>Step-by-step courses with Nella. Each lesson has clear goals, vocabulary, a speaking lesson with Nella, a quick exercise and progress tracking, and every program ends with a final assessment.</p>
+    <div class="stats" id="heroStats"></div>
+  </div>
+</section>
+
+<main class="w pg-main" id="top">
+  <!-- program chooser -->
+  <section class="card" id="chooser" aria-labelledby="chTitle">
+    <div class="band"><span id="chTitle">Find your program</span><span class="ar">اختر برنامجك</span></div>
+    <div class="pg-pad">
+      <p class="pg-q">What is your goal?<span class="ar">ما هو هدفك؟</span></p>
+      <div class="pg-chips" id="goalChips" role="radiogroup" aria-label="Your goal"></div>
+      <p class="pg-q">What is your level?<span class="ar">ما هو مستواك؟</span></p>
+      <div class="pg-chips" id="levelChips" role="radiogroup" aria-label="Your level"></div>
+      <p class="pg-note" id="levelNote">Not sure? <a href="index.html?assess=1">Check your level with Nella</a> (5–10 minutes). · <span class="ar">لست متأكداً؟ اعرف مستواك مع نيلا.</span></p>
+      <div class="pg-rec" id="rec" hidden></div>
+    </div>
+  </section>
+
+  <!-- all programs -->
+  <section id="list" aria-labelledby="listTitle">
+    <h2 id="listTitle" style="margin:6px 0 12px;font-size:22px">All programs <span class="ar" style="font:600 15px var(--arab);color:var(--muted);letter-spacing:0">كل البرامج</span></h2>
+    <div class="pg-grid" id="grid"></div>
+  </section>
+
+  <!-- one program -->
+  <section class="card" id="view" hidden aria-live="polite">
+    <div class="pg-pad" id="viewBody"></div>
+  </section>
+
+  <div class="signin-note" id="saveNote" hidden>Your progress is saved on this device. <a href="index.html">Sign in on the main page</a> to keep it on all your devices. · <span class="ar">تقدّمك محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك.</span></div>
+</main>
+
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>Structured programs and free conversation practice, with kind corrections and short Arabic hints. A1 to C1.</p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <p class="legal">Speaking lessons run in a voice call with Nella. Your voice and the conversation are processed by Google (Gemini) to run this service.</p>
+  </div>
+</footer>
+
+<script src="supabase-2.120.0.js"></script>
+<script src="programs.js?v=20261226a"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const P = window.PROGRAMS, GOALS = window.PROGRAM_GOALS;
+  const PKEY = "nella.programs.v1", LKEY = "nella.level.v1", SKEY = "nella.programs.sel.v1";
+  const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+
+  // ---------- progress: this device, plus the learner's account when signed in ----------
+  let prog = {}; try { prog = JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch {}
+  const saveLocal = () => { try { localStorage.setItem(PKEY, JSON.stringify(prog)); } catch {} };
+  const rec = (p, l) => ((prog[p] = prog[p] || {})[l] = prog[p][l] || {});
+  const sb = window.supabase ? window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY") : null;
+  let user = null;
+  async function loadAccount() {
+    if (!sb) return;
+    try {
+      const s = (await sb.auth.getSession()).data.session;
+      user = s && !s.user.is_anonymous ? s.user : null;
+      if (!user) { $("saveNote").hidden = false; return; }
+      const { data, error } = await sb.from("learner_program_progress").select("program,lesson,speak_score,ex_score,passed,feedback");
+      if (error) return;
+      for (const r of data || []) {
+        const x = rec(r.program, r.lesson);
+        if (r.speak_score != null) x.speak = Math.max(x.speak || 0, r.speak_score);
+        if (r.ex_score != null) x.ex = Math.max(x.ex || 0, r.ex_score);
+        x.passed = x.passed || r.passed;
+        if (r.feedback && !x.fb) x.fb = r.feedback;
+      }
+      saveLocal(); render();
+    } catch {}
+  }
+  function saveExercise(p, l, score) {
+    const x = rec(p, l); x.ex = Math.max(x.ex || 0, score); saveLocal();
+    if (user) sb.rpc("save_lesson_progress", { p: { program: p, lesson: l, kind: "exercise", score } }).then(({ error }) => { if (error) console.warn("progress not saved:", error.message); });
+  }
+  const done = (p, l) => !!(prog[p] && prog[p][l] && prog[p][l].passed);
+  const pct = p => Math.round(100 * p.lessons.filter(l => done(p.id, l.id)).length / p.lessons.length);
+
+  // ---------- chooser ----------
+  let sel = { goal: null, level: null }; try { sel = Object.assign(sel, JSON.parse(localStorage.getItem(SKEY) || "{}")); } catch {}
+  let savedLevel = null; try { const r = JSON.parse(localStorage.getItem(LKEY) || "null"); savedLevel = r && r.level; } catch {}
+  if (!sel.level && savedLevel) sel.level = savedLevel;
+  function chip(text, ar, on, click) {
+    const b = el("button", "chip"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false");
+    b.append(text); if (ar) { const s = el("small", null, ar); b.append(s); } b.addEventListener("click", click); return b;
+  }
+  function recommend() {
+    if (!sel.goal && !sel.level) return null;
+    const lvlIdx = sel.level ? LEVELS.indexOf(sel.level) : -1;
+    const score = p => {
+      let s = 0;
+      if (sel.goal && p.goals.includes(sel.goal)) s += 3;
+      if (sel.level) { if (p.levels.includes(sel.level)) s += 2; else { const lo = LEVELS.indexOf(p.levels[0]), hi = LEVELS.indexOf(p.levels.at(-1)); s -= Math.min(Math.abs(lvlIdx - lo), Math.abs(lvlIdx - hi)); } }
+      return s;
+    };
+    // beginners always start from zero, whatever the goal
+    if (sel.level === "A1") return P.find(p => p.id === "zero");
+    if (sel.level === "C1" && (!sel.goal || sel.goal === "fluency" || sel.goal === "daily" || sel.goal === "basics")) return P.find(p => p.id === "inter");
+    return [...P].sort((a, b) => score(b) - score(a))[0];
+  }
+  function renderChooser() {
+    const g = $("goalChips"); g.innerHTML = "";
+    GOALS.forEach(x => g.append(chip(x.en, x.ar, sel.goal === x.id, () => { sel.goal = x.id; saveSel(); render(); })));
+    const l = $("levelChips"); l.innerHTML = "";
+    LEVELS.forEach(x => l.append(chip(x, { A1: "مبتدئ", A2: "أساسي", B1: "متوسط", B2: "فوق المتوسط", C1: "متقدم" }[x], sel.level === x, () => { sel.level = x; saveSel(); render(); })));
+    $("levelNote").firstChild.textContent = savedLevel ? "Your saved level is " + savedLevel + ". " : "Not sure? ";
+    const r = recommend(), box = $("rec"); box.innerHTML = "";
+    if (!r) { box.hidden = true; return; }
+    box.hidden = false;
+    const t = el("div"); t.append(el("span", null, "Recommended for you: "), el("b", null, r.icon + " " + r.title), el("span", "ar", " · نوصيك بـ: " + r.ar));
+    const go = el("button", "btn btn-primary", pct(r) ? "Continue" : "Start this program"); go.type = "button"; go.addEventListener("click", () => openProgram(r.id));
+    box.append(t, go);
+  }
+  const saveSel = () => { try { localStorage.setItem(SKEY, JSON.stringify(sel)); } catch {} };
+
+  // ---------- program cards ----------
+  function renderGrid() {
+    const g = $("grid"); g.innerHTML = ""; const r = recommend();
+    for (const p of P) {
+      const c = el("button", "pcard" + (r && r.id === p.id ? " rec" : "")); c.type = "button";
+      const top = el("div", "top"); top.append(el("span", "ico", p.icon));
+      const h = el("h3", null, p.title); h.append(el("span", "ar", p.ar)); top.append(h);
+      const tags = el("div"); tags.append(el("span", "lvl", p.level)); if (r && r.id === p.id) { tags.append(" "); tags.append(el("span", "tag-rec", "Recommended")); }
+      const n = p.lessons.filter(l => done(p.id, l.id)).length, v = pct(p);
+      const bar = el("div", "bar"); const i = el("i"); i.style.width = v + "%"; bar.append(i);
+      const meta = el("div", "meta"); meta.append(el("span", null, n + " / " + p.lessons.length + " lessons done"), el("span", null, done(p.id, "final") ? "🏆 Completed" : v ? v + "%" : "Not started"));
+      c.append(top, tags, el("p", null, p.desc), bar, meta);
+      c.addEventListener("click", () => openProgram(p.id));
+      g.append(c);
+    }
+    const total = P.reduce((a, p) => a + p.lessons.filter(l => done(p.id, l.id)).length, 0);
+    const hs = $("heroStats"); hs.innerHTML = "";
+    hs.append(el("span", null, "✅ " + total + " lessons completed"), el("span", null, "🏆 " + P.filter(p => done(p.id, "final")).length + " programs finished"));
+    if (savedLevel) hs.append(el("span", null, "📈 Your level: " + savedLevel));
+  }
+
+  // ---------- one program ----------
+  let openId = null, openLesson = null;
+  function openProgram(id, lessonId) {
+    openId = id; openLesson = lessonId || null;
+    history.replaceState(null, "", "#program=" + id + (lessonId ? "&lesson=" + lessonId : ""));
+    render(); $("view").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function closeProgram() { openId = null; history.replaceState(null, "", location.pathname); render(); $("list").scrollIntoView({ behavior: "smooth" }); }
+  function renderView() {
+    const v = $("view"), body = $("viewBody");
+    if (!openId) { v.hidden = true; $("chooser").hidden = false; $("list").hidden = false; return; }
+    const p = P.find(x => x.id === openId); if (!p) { openId = null; return renderView(); }
+    v.hidden = false; $("chooser").hidden = true; $("list").hidden = true; body.innerHTML = "";
+    const back = el("button", "back", "← All programs · كل البرامج"); back.type = "button"; back.addEventListener("click", closeProgram);
+    const head = el("div", "pv-head"); head.append(el("span", "ico", p.icon));
+    const g = el("div", "grow"); const h = el("h2", null, p.title); h.append(el("span", "ar", p.ar)); g.append(h);
+    const d = el("p", null, p.desc); d.style.margin = "8px 0 4px"; g.append(d, el("p", "ar pg-note", p.descAr), el("span", "lvl", "Level " + p.level));
+    head.append(g);
+    // objectives + progress
+    const cols = el("div", "pv-cols");
+    const ob = el("div", "pv-box"); const oh = el("h3", null, "Learning objectives"); oh.append(el("span", "ar", "أهداف التعلّم")); ob.append(oh);
+    const ul = el("ul"); p.objectives.forEach(o => ul.append(el("li", null, o))); ob.append(ul);
+    const pr = el("div", "pv-box"); const ph = el("h3", null, "Your progress"); ph.append(el("span", "ar", "تقدّمك")); pr.append(ph);
+    const n = p.lessons.filter(l => done(p.id, l.id)).length;
+    pr.append(el("div", "prog-num", pct(p) + "%"));
+    const bar = el("div", "bar"); const bi = el("i"); bi.style.width = pct(p) + "%"; bar.append(bi); pr.append(bar);
+    const exDone = p.lessons.filter(l => prog[p.id] && prog[p.id][l.id] && prog[p.id][l.id].ex != null);
+    const avgEx = exDone.length ? Math.round(exDone.reduce((a, l) => a + prog[p.id][l.id].ex, 0) / exDone.length) : null;
+    const st = el("ul"); st.style.marginTop = "12px";
+    st.append(el("li", null, n + " of " + p.lessons.length + " speaking lessons passed"), el("li", null, exDone.length + " exercises done" + (avgEx != null ? " · average " + avgEx + "%" : "")));
+    const fin = prog[p.id] && prog[p.id].final;
+    st.append(el("li", null, fin && fin.passed ? "Final assessment passed (" + fin.speak + "%)" : "Final assessment: not passed yet"));
+    pr.append(st);
+    const next = p.lessons.find(l => !done(p.id, l.id));
+    if (next) { const nb = el("button", "btn btn-primary", n ? "Continue: " + next.t : "Start lesson 1"); nb.type = "button"; nb.style.cssText = "margin-top:12px;min-height:44px;font-size:14.5px;padding:0 18px"; nb.addEventListener("click", () => toggleLesson(next.id, true)); pr.append(nb); }
+    cols.append(ob, pr);
+    body.append(back, head, cols);
+    if (fin && fin.passed) {
+      const c = el("div", "cert"); c.append(el("span", "big", "🏆"));
+      const ct = el("div"); ct.append(el("b", null, "Program completed: " + p.title), el("div", "pg-note", "You passed the final assessment with " + fin.speak + "%. Well done! · أحسنت، أنهيت البرنامج."));
+      c.append(ct); body.append(c);
+    }
+    // lessons
+    const ls = el("div", "lessons");
+    p.lessons.forEach((l, i) => ls.append(lessonEl(p, l, i)));
+    const lt = el("h3", null, "Lessons"); lt.style.cssText = "margin:22px 0 0;font-size:18px"; lt.append(el("span", "ar", " · الدروس"));
+    body.append(lt, ls);
+  }
+  function toggleLesson(id, scroll) { openLesson = openLesson === id && !scroll ? null : id; history.replaceState(null, "", "#program=" + openId + (openLesson ? "&lesson=" + openLesson : "")); renderView(); if (scroll && openLesson) { const e = document.getElementById("lesson-" + id); e && e.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+  function lessonEl(p, l, i) {
+    const x = (prog[p.id] && prog[p.id][l.id]) || {};
+    const box = el("div", "lesson" + (l.final ? " final" : "") + (openLesson === l.id ? " open" : "")); box.id = "lesson-" + l.id;
+    const hb = el("button", "lh"); hb.type = "button"; hb.setAttribute("aria-expanded", openLesson === l.id ? "true" : "false");
+    const stc = el("span", "st" + (x.passed ? " done" : x.ex != null || x.speak != null ? " part" : ""), x.passed ? "✓" : l.final ? "★" : String(i + 1));
+    const tt = el("span", "tt"); const b = el("b", null, l.t); b.append(el("span", "ar", l.ar)); tt.append(b, el("small", null, l.aim));
+    const sc = el("span", "sc", [x.speak != null ? "🎙 " + x.speak + "%" : "", x.ex != null ? "✏️ " + x.ex + "%" : ""].filter(Boolean).join("  "));
+    hb.append(stc, tt, sc, el("span", "chev", "▾"));
+    hb.addEventListener("click", () => toggleLesson(l.id));
+    box.append(hb);
+    if (openLesson !== l.id) return box;
+    const lb = el("div", "lb");
+    lb.append(el("div", "focus", (l.final ? "Covers: " : "Language focus: ") + l.focus));
+    if (l.final) lb.append(el("p", "pg-note", "Best taken after the other lessons. Nella checks each objective without teaching, gives a score for each skill, and you pass with 70% or more. · يُفضّل بعد إنهاء الدروس. تنجح بـ 70٪ أو أكثر."));
+    if (l.vocab.length) {
+      const vw = el("div"); const vh = el("h4", null, "Vocabulary"); vh.append(el("span", "ar", "المفردات")); vw.append(vh);
+      const vg = el("div", "vocab"); l.vocab.forEach(([en, ar]) => { const d = el("div"); d.append(el("b", null, en), el("span", null, ar)); vg.append(d); }); vw.append(vg); lb.append(vw);
+    }
+    const sw = el("div"); const sh = el("h4", null, l.final ? "Speaking tasks" : "Speaking activities with Nella"); sh.append(el("span", "ar", l.final ? "مهام التقييم" : "أنشطة المحادثة")); sw.append(sh);
+    const so = el("ol", "speak"); l.speak.forEach(s => so.append(el("li", null, s))); sw.append(so); lb.append(sw);
+    const act = el("div", "act");
+    const go = el("a", "btn btn-primary", l.final ? "🎙 Start the final assessment" : x.speak != null ? "🎙 Practise again with Nella" : "🎙 Start this lesson with Nella"); go.href = "index.html?lesson=" + p.id + "." + l.id;
+    act.append(go, el("span", "pg-note", l.final ? "About 10 minutes · حوالي 10 دقائق" : "About 8–12 minutes · حوالي 8–12 دقيقة"));
+    lb.append(act);
+    if (x.fb && (x.fb.did_well?.length || x.fb.to_improve?.length)) {
+      const f = el("div", "fb"); f.append(el("b", null, "Nella's feedback (best result " + x.speak + "%)"));
+      const fu = el("ul"); (x.fb.did_well || []).forEach(t => fu.append(el("li", null, "👍 " + t))); (x.fb.to_improve || []).forEach(t => fu.append(el("li", null, "🎯 " + t))); fu.style.margin = "6px 0 0"; f.append(fu); lb.append(f);
+    }
+    lb.append(exerciseEl(p, l));
+    box.append(lb);
+    return box;
+  }
+  function exerciseEl(p, l) {
+    const w = el("div"); const h = el("h4", null, l.final ? "Written check" : "Practice exercise"); h.append(el("span", "ar", l.final ? "اختبار كتابي" : "تمرين")); w.append(h);
+    const picks = new Array(l.ex.length).fill(-1); const qs = [];
+    l.ex.forEach((e, qi) => {
+      const q = el("div", "exq"); q.append(el("p", null, (qi + 1) + ". " + e.q.replace("___", "_____")));
+      const o = el("div", "opts");
+      e.o.forEach((t, oi) => { const b = el("button", oi === e.a ? "right" : "", t); b.type = "button"; b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => { if (q.classList.contains("ok") || q.classList.contains("bad")) return; picks[qi] = oi; o.querySelectorAll("button").forEach(z => z.setAttribute("aria-pressed", z === b ? "true" : "false")); });
+        o.append(b); });
+      q.append(o); w.append(q); qs.push(q);
+    });
+    const row = el("div", "act"); const chk = el("button", "btn btn-ghost", "Check answers"); chk.type = "button";
+    chk.style.cssText = "color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2);min-height:44px;font-size:14.5px";
+    const res = el("span", "exres");
+    chk.addEventListener("click", () => {
+      if (picks.includes(-1)) { res.textContent = "Answer every question first · أجب عن كل الأسئلة"; res.style.color = "var(--coraldk)"; return; }
+      let right = 0; l.ex.forEach((e, qi) => { const ok = picks[qi] === e.a; if (ok) right++; qs[qi].classList.add(ok ? "ok" : "bad"); });
+      const score = Math.round(100 * right / l.ex.length);
+      res.style.color = ""; res.textContent = right + " / " + l.ex.length + " correct (" + score + "%) " + (score === 100 ? "🎉" : score >= 60 ? "👍" : "· try again");
+      saveExercise(p.id, l.id, score);
+      chk.textContent = "Try again"; chk.onclick = () => { renderView(); };
+      renderGrid();
+    }, { once: true });
+    row.append(chk, res); w.append(row);
+    return w;
+  }
+
+  function render() { renderChooser(); renderGrid(); renderView(); }
+  // open from the address (#program=work&lesson=l3) or after a lesson call (programs.html?done=work.l3)
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("program")) { openId = hp.get("program"); openLesson = hp.get("lesson"); }
+  render();
+  if (openId) setTimeout(() => { const e = openLesson ? document.getElementById("lesson-" + openLesson) : $("view"); e && e.scrollIntoView({ block: "start" }); }, 50);
+  loadAccount();
+}
+</script>
+</body>
+</html>

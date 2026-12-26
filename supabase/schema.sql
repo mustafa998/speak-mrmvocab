@@ -232,6 +232,49 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 
 -- ---------- delete: all learning data, or the whole account ----------
+-- (programs) structured programs: lesson progress ----------
+create table if not exists public.learner_program_progress (
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  program     text not null check (program ~ '^[a-z0-9-]{1,24}$'),
+  lesson      text not null check (lesson ~ '^[a-z0-9-]{1,24}$'),
+  speak_score int check (speak_score between 0 and 100),   -- Nella's score for the speaking lesson
+  ex_score    int check (ex_score between 0 and 100),      -- best score in the on-page exercise
+  passed      boolean not null default false,
+  feedback    jsonb,                                       -- did_well / to_improve from Nella
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, program, lesson)
+);
+alter table public.learner_program_progress enable row level security;
+drop policy if exists "own rows: read" on public.learner_program_progress;
+drop policy if exists "own rows: delete" on public.learner_program_progress;
+create policy "own rows: read" on public.learner_program_progress for select to authenticated using (user_id = (select auth.uid()));
+create policy "own rows: delete" on public.learner_program_progress for delete to authenticated using (user_id = (select auth.uid()));
+revoke insert, update on public.learner_program_progress from anon, authenticated;
+revoke all on public.learner_program_progress from anon;
+
+-- p = { program, lesson, kind: 'speaking'|'exercise', score, passed?, did_well?, to_improve? }
+create or replace function public.save_lesson_progress(p jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); sc int := greatest(0, least(100, coalesce((p->>'score')::int, 0)));
+begin
+  if uid is null or coalesce((auth.jwt()->>'is_anonymous')::boolean, false) then raise exception 'not signed in'; end if;
+  if p->>'kind' not in ('speaking','exercise') then raise exception 'bad kind'; end if;
+  insert into learner_program_progress(user_id, program, lesson, speak_score, ex_score, passed, feedback)
+  values (uid, p->>'program', p->>'lesson',
+          case when p->>'kind' = 'speaking' then sc end,
+          case when p->>'kind' = 'exercise' then sc end,
+          p->>'kind' = 'speaking' and coalesce((p->>'passed')::boolean, sc >= 60),
+          case when p->>'kind' = 'speaking' then jsonb_build_object(
+            'did_well', coalesce(array(select _clip(x, 160) from jsonb_array_elements_text(coalesce(p->'did_well','[]')) x limit 3), '{}'),
+            'to_improve', coalesce(array(select _clip(x, 160) from jsonb_array_elements_text(coalesce(p->'to_improve','[]')) x limit 3), '{}')) end)
+  on conflict (user_id, program, lesson) do update set
+    speak_score = case when p->>'kind' = 'speaking' then greatest(coalesce(learner_program_progress.speak_score, 0), excluded.speak_score) else learner_program_progress.speak_score end,
+    ex_score    = case when p->>'kind' = 'exercise' then greatest(coalesce(learner_program_progress.ex_score, 0), excluded.ex_score) else learner_program_progress.ex_score end,
+    passed      = learner_program_progress.passed or excluded.passed,
+    feedback    = coalesce(excluded.feedback, learner_program_progress.feedback),
+    updated_at  = now();
+end $$;
+
 create or replace function public.delete_my_learning_data()
 returns void language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
@@ -242,8 +285,10 @@ begin
   delete from learner_vocab       where user_id = uid;
   delete from learner_mistakes    where user_id = uid;
   delete from learner_topics      where user_id = uid;
+  delete from learner_program_progress where user_id = uid;
   delete from learner_profiles    where user_id = uid;
 end $$;
+
 
 create or replace function public.delete_my_account()
 returns void language plpgsql security definer set search_path = public, auth as $$
@@ -259,3 +304,5 @@ revoke all on function public.save_level_report(jsonb), public.record_session(js
   public.delete_my_learning_data(), public.delete_my_account(), public._clip(text,int) from public, anon;
 grant execute on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(),
   public.delete_my_learning_data(), public.delete_my_account() to authenticated;
+revoke all on function public.save_lesson_progress(jsonb) from public, anon;
+grant execute on function public.save_lesson_progress(jsonb) to authenticated;
