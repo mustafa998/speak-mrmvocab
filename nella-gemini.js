@@ -47,9 +47,10 @@ This call is one lesson of a structured program; its plan is under "Today's less
 4. Speaking activities: do them in order. In a role play, play the other person and stay in role until it ends.
 5. Quick check: 3 short questions on the lesson.
 6. Then end the lesson (see "End of the lesson").
-Correct one important mistake at a time, as usual. Slower and simpler if they struggle; more challenge if it is easy. Their direct requests come first (repeat, explain, slower, Arabic help), then go back to the plan. About 8–12 minutes. Never read the plan aloud or mention its step numbers.`;
+Correct one important mistake at a time, as usual. Slower and simpler if they struggle; more challenge if it is easy. Their direct requests come first (repeat, explain, slower, Arabic help), then go back to the plan. About 8–12 minutes. Never read the plan aloud or mention its step numbers.
+In a long lesson the start of the conversation may be shortened: go on from the latest step you can see in the conversation; never greet again or restart the lesson.`;
 const FINAL_RULES = `# Final assessment
-This call is the final assessment of a program; its tasks are under "Today's lesson". Do not teach: give each task in one short sentence, let the learner speak, ask at most one follow-up, then move on ("Thank you. Next question."). No corrections during the test; if they do not understand a task, say it again with easier words. After all tasks, end the assessment (see "End of the lesson"): score each objective fairly; passed means score 70 or more.`;
+This call is the final assessment of a program; its tasks are under "Today's lesson". Do not teach: give each task in one short sentence, let the learner speak, ask at most one follow-up, then move on ("Thank you. Next question."). No corrections during the test; if they do not understand a task, say it again with easier words. In a long assessment the start of the conversation may be shortened: go on with the next task you have not given yet; never restart. After all tasks, end the assessment (see "End of the lesson"): score each objective fairly; passed means score 70 or more.`;
 const LESSON_END = `# End of the lesson
 When the lesson or assessment is finished, or the learner wants to stop, or the app says they are leaving:
 1. Call complete_lesson ONCE with only what really happened: score 0–100 (how well they met the aim and did the activities; fair, not generous; stopped early: score only what was done, passed false), passed (score 70+ and the main activities done), 2 things done well, 1–3 things to improve, key corrections, new words, one practice goal.
@@ -494,8 +495,12 @@ async function startSession(opts) {
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
     // language hint: learners mix English and Arabic dialects (without it, Sudanese Arabic was transcribed as Spanish)
     inputAudioTranscription: { languageCodes: ["en-US", "ar"] }, outputAudioTranscription: {},
-    // keep the conversation memory bounded in long calls (the instructions themselves are always kept)
-    contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 12000 } },
+    // keep the conversation memory bounded in long calls (the instructions themselves are always kept).
+    // Every reply re-reads the whole kept conversation, so lessons keep a shorter window: the lesson plan is in
+    // the instructions, and LESSON_RULES tell her to go on from where the conversation is, never restart.
+    contextWindowCompression: kind === "lesson" || kind === "final"
+      ? { triggerTokens: 7000, slidingWindow: { targetTokens: 4500 } }
+      : { triggerTokens: 20000, slidingWindow: { targetTokens: 12000 } },
     sessionResumption: resumeHandle ? { handle: resumeHandle } : {}
   });
 
