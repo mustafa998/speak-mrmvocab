@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My progress · Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261226c">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  @media (max-width:640px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .db-hero{background:radial-gradient(1000px 380px at 85% -10%,rgba(199,220,60,.16),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(33,184,163,.18),transparent 60%),var(--night);color:#fff;padding:36px 0 84px}
+  .db-hero h1{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 6px}
+  .db-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px;letter-spacing:0}
+  .db-hero p{color:rgba(255,255,255,.75);margin:0;max-width:680px}
+  .db{margin-top:-56px;position:relative;display:grid;gap:18px}
+  .pad{padding:18px 20px}
+  .gate{text-align:center;padding:34px 20px}
+  .gate h2{margin:0 0 6px}.gate p{color:var(--muted);margin:0 0 16px}
+  .gate .btn{min-height:46px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--sh-1);display:flex;flex-direction:column;gap:2px}
+  .kpi .k{font:700 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .kpi .k .ar{text-transform:none;letter-spacing:0;font-weight:500;margin-left:4px;display:inline-block}
+  .kpi .v{font:800 30px/1.1 var(--head);color:var(--ink);margin-top:4px}
+  .kpi .v small{font:600 14px var(--body);color:var(--muted);margin:0 4px 0 3px}
+  .kpi .s{font-size:12.5px;color:var(--muted)}
+  .kpi .s a{font-weight:600}
+  .lvbig{display:inline-grid;place-items:center;min-width:54px;height:40px;padding:0 8px;border-radius:12px;background:linear-gradient(135deg,var(--lime),#a7c22a);color:#1d2205;font:800 22px var(--head)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  h2.sec{font-size:19px;margin:0 0 2px}
+  h2.sec .ar,h3 .ar{font:600 13px var(--arab);color:var(--muted);margin-left:8px;letter-spacing:0;display:inline-block}
+  .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .empty{padding:14px;border-radius:var(--r-sm);background:var(--bg);color:var(--muted);font-size:14px}
+  /* charts */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .grid{stroke:#e9ecf3;stroke-width:1}
+  .chart .axis{fill:var(--muted);font:500 11px var(--body)}
+  .chart .bar{fill:#1a9e8c;pointer-events:none}
+  .chart .hit{fill:transparent;cursor:pointer}
+  .chart .bar.on{fill:#0b7c6d}
+  .chart .lbl,.chart .axis{pointer-events:none}
+  .chart .lbl{fill:var(--ink);font:700 11px var(--body)}
+  .tip{position:absolute;pointer-events:none;background:var(--night);color:#fff;font:600 12.5px var(--body);padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);z-index:3}
+  details.tv{margin-top:8px;font-size:13px}
+  details.tv summary{cursor:pointer;color:var(--tealdk);font-weight:600}
+  details.tv table{width:100%;border-collapse:collapse;margin-top:6px}
+  details.tv td,details.tv th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+  /* skills */
+  .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .skill{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:#fff}
+  .skill h3{margin:0 0 6px;font-size:15.5px}
+  .skill .band{all:unset;display:inline-block;padding:2px 10px;border-radius:99px;background:var(--violetbg);color:var(--violet);font:800 12px var(--body);margin-right:6px}
+  .skill .src{font-size:11.5px;color:var(--faint);margin-top:8px}
+  .skill ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+  .skill .meas{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0}
+  .skill .meas div b{display:block;font:800 22px var(--head);color:var(--ink)}
+  .skill .meas div span{font-size:12px;color:var(--muted)}
+  .skill.off{background:var(--bg)}
+  .chg{font:700 12px var(--body);padding:1px 7px;border-radius:99px}
+  .chg.up{background:var(--tealbg);color:var(--tealdk)}.chg.down{background:var(--coralbg);color:var(--coraldk)}.chg.same{background:var(--bg);color:var(--muted)}
+  /* mistakes */
+  table.mk{width:100%;border-collapse:collapse;font-size:14px}
+  table.mk th{font:700 12px var(--body);color:var(--muted);text-align:left;padding:6px;border-bottom:1px solid var(--line2);text-transform:uppercase;letter-spacing:.03em}
+  table.mk td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.mk td.ex{font-size:13px;color:var(--muted)}
+  table.mk s{color:var(--coraldk)}table.mk b{color:var(--tealdk)}
+  .st{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font:700 12px var(--body);white-space:nowrap}
+  .st.active{background:var(--coralbg);color:var(--coraldk)}.st.improving{background:#fff6db;color:#8a6100}.st.mastered{background:var(--tealbg);color:var(--tealdk)}
+  .counts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  /* programs */
+  .progs{display:grid;gap:8px}
+  .prow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm)}
+  .prow .ico{font-size:22px}
+  .prow b{font:700 14.5px var(--head);color:var(--ink)}
+  .prow small{display:block;color:var(--muted);font-size:12.5px}
+  .prow .dots{display:flex;gap:4px;margin-top:4px}
+  .prow .dots i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+  .prow .dots i.ok{background:#1a9e8c}.prow .dots i.fin{background:var(--gold)}
+  .prow a{font:700 13px var(--body);color:var(--tealdk);text-decoration:none;white-space:nowrap}
+  /* reports */
+  .tabs{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+  .tabs button{border:0;background:none;padding:8px 16px;border-radius:999px;font:700 14px var(--body);color:var(--muted);cursor:pointer;min-height:38px}
+  .tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+  .rstats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .rstats span{padding:6px 12px;border-radius:999px;background:var(--bg);font:600 13px var(--body)}
+  .rcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rbox2{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .rbox2 h3{margin:0 0 6px;font-size:14.5px}
+  .rbox2 ul{margin:0;padding-left:18px;font-size:14px}.rbox2 li{margin:3px 0}
+  .rbox2.good{background:#f3fbf9}.rbox2.work{background:#fff8f4}.rbox2.words{background:#f7f9e8}.rbox2.next{background:#f4f3ff}
+  .rbox2 .none{color:var(--muted);font-size:13.5px;margin:0}
+  /* history */
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .filters .chip{min-height:36px;padding:2px 12px;font-size:13px}
+  .sess{border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:8px;background:#fff}
+  .sess > button{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .sess .dt{font:700 13px var(--body);color:var(--ink);min-width:74px}
+  .sess .dt small{display:block;font-weight:500;color:var(--muted)}
+  .sess .ti b{font:700 14px var(--head);color:var(--ink)}
+  .sess .ti small{display:block;color:var(--muted);font-size:12.5px}
+  .sess .mt{font:600 12.5px var(--body);color:var(--muted);text-align:right;white-space:nowrap}
+  .sess .bd{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13.5px}
+  .sess .bd h4{margin:0 0 4px;font:800 12.5px var(--head);color:var(--ink)}
+  .sess .bd ul{margin:0;padding-left:18px}
+  .sess .bd s{color:var(--coraldk)}
+  .more{display:block;margin:8px auto 0}
+  .note{font-size:12.5px;color:var(--muted)}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:760px){.grid2,.rcols,.sess .bd{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.pad{padding:14px}
+    .kpi .v{font-size:25px}.db-hero{padding:26px 0 76px}table.mk .hide-m{display:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="dashboard.html" aria-current="page">Progress</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html">Talk with Nella</a>
+  </div>
+</header>
+
+<section class="db-hero">
+  <div class="w">
+    <span class="eyebrow">📈 Your learning dashboard</span>
+    <h1>My progress<span class="ar">تقدّمي</span></h1>
+    <p>Everything here comes from your own saved calls with Nella: real call times, your measured speaking, your corrections and words. Nothing is estimated or made up. · كل الأرقام من مكالماتك المحفوظة فقط.</p>
+  </div>
+</section>
+
+<main class="w db" id="main">
+  <section class="card gate" id="gate"><h2>Loading your progress…</h2><p class="ar">جارٍ تحميل تقدّمك…</p></section>
+  <div id="dash" hidden>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid2" style="margin-top:18px">
+      <section class="card pad" aria-labelledby="actH">
+        <h2 class="sec" id="actH">Practice time<span class="ar">وقت التدريب</span></h2>
+        <p class="sub">Minutes in calls with Nella, per week (last 12 weeks).</p>
+        <div id="actChart"></div>
+      </section>
+      <section class="card pad" aria-labelledby="fluH">
+        <h2 class="sec" id="fluH">Speaking fluency<span class="ar">طلاقة الكلام</span></h2>
+        <p class="sub">Average words you said per turn, in your last measured calls. Measured from your words and microphone.</p>
+        <div id="fluChart"></div>
+      </section>
+    </div>
+
+    <section class="card pad" style="margin-top:18px" aria-labelledby="skH">
+      <h2 class="sec" id="skH">Skills<span class="ar">المهارات</span></h2>
+      <p class="sub">Each skill comes from a different real source, shown on its card.</p>
+      <div class="skills" id="skills"></div>
+    </section>
+
+    <section class="card pad" style="margin-top:18px" aria-labelledby="repH">
+      <h2 class="sec" id="repH">Progress report<span class="ar">تقرير التقدّم</span></h2>
+      <p class="sub">Compares this period with the one before it, using only your saved calls.</p>
+      <div class="tabs" role="tablist" aria-label="Report period">
+        <button type="button" role="tab" aria-selected="true" data-p="7">This week · الأسبوع</button>
+        <button type="button" role="tab" aria-selected="false" data-p="30">This month · الشهر</button>
+      </div>
+      <div id="report"></div>
+    </section>
+
+    <div class="grid2" style="margin-top:18px">
+      <section class="card pad" aria-labelledby="mkH">
+        <h2 class="sec" id="mkH">Grammar mistakes<span class="ar">الأخطاء المتكرّرة</span></h2>
+        <p class="sub">Patterns Nella noticed. A pattern is mastered after you use it correctly in 3 calls in a row.</p>
+        <div id="mistakes"></div>
+      </section>
+      <section class="card pad" aria-labelledby="prH">
+        <h2 class="sec" id="prH">Learning programs<span class="ar">البرامج</span></h2>
+        <p class="sub">Lessons passed with Nella (70% or more) and final assessments.</p>
+        <div id="programs"></div>
+      </section>
+    </div>
+
+    <section class="card pad" style="margin-top:18px" aria-labelledby="hiH">
+      <h2 class="sec" id="hiH">Session history<span class="ar">سجلّ الجلسات</span></h2>
+      <p class="sub">All your saved calls. Tap one to see its summary.</p>
+      <div class="filters" id="filters" role="radiogroup" aria-label="Filter sessions"></div>
+      <div id="history"></div>
+    </section>
+
+    <section class="card pad" style="margin-top:18px" aria-labelledby="vocH">
+      <h2 class="sec" id="vocH">Vocabulary<span class="ar">المفردات</span></h2>
+      <p class="sub">Words Nella taught you, newest first, and words you found difficult.</p>
+      <div id="vocab"></div>
+    </section>
+    <p class="note" style="margin-top:14px">Calls saved before 26 Dec 2026 have no measured time or words. Guests and Kids mode calls are never saved. You can see or delete all your data from <a href="index.html">the main page</a> → account → My learning data. · يمكنك عرض بياناتك أو حذفها من الصفحة الرئيسية.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>Your progress, from your own saved calls. A1 to C1.</p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+  </div>
+</footer>
+
+<script src="supabase-2.120.0.js"></script>
+<script src="programs.js?v=20261226a"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
+  const DAY = 864e5;
+  const MODE = { free: "Free talk", teacher: "Teacher", roleplay: "Role play", challenge: "Challenge", english: "English only", kids: "Kids", lesson: "Lesson", final: "Final assessment", assess: "Level check" };
+  const KIND = { practice: "Practice", lesson: "Lesson", final: "Final assessment", level_check: "Level check" };
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const fmtDate = d => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const fmtMin = sec => sec >= 3600 ? (Math.floor(sec / 3600) + " h " + Math.round((sec % 3600) / 60) + " min") : Math.round(sec / 60) + " min";
+  const bandOf = t => { const m = String(t || "").match(/\b(A1|A2|B1|B2|C1)\b/); return m ? m[1] : null; };
+  const lessonName = ref => { const [p, l] = String(ref || "").split("."); const P = (window.PROGRAMS || []).find(x => x.id === p); const L = P && P.lessons.find(x => x.id === l); return P && L ? { p: P, l: L } : null; };
+
+  function gate(h, p, link) {
+    const g = $("gate"); g.innerHTML = ""; g.append(el("h2", null, h), el("p", null, p));
+    if (link) { const a = el("a", "btn btn-primary", link[0]); a.href = link[1]; g.append(a); }
+  }
+
+  async function load() {
+    const s = (await sb.auth.getSession()).data.session;
+    if (!s) return gate("Sign in to see your progress", "Your progress is saved only when you are signed in. · سجّل الدخول لترى تقدّمك.", ["Sign in on the main page", "index.html"]);
+    if (s.user.is_anonymous) return gate("You are talking as a guest", "Guest calls are not saved, so there is no progress to show. Sign in (free) to start saving it. · مكالمات الضيوف لا تُحفظ.", ["Sign in on the main page", "index.html"]);
+    const q = (t, sel, o) => { let r = sb.from(t).select(sel); if (o) r = r.order(o, { ascending: false }); return r.limit(1000); };
+    const [prof, lv, ses, mk, voc, pp] = await Promise.all([
+      sb.from("learner_profiles").select("cefr_level,level_report,goals,updated_at").maybeSingle(),
+      q("learner_level_history", "created_at,level,report", "created_at"),
+      q("learner_sessions", "*", "created_at"),
+      q("learner_mistakes", "pattern,category,example_wrong,example_right,times_made,correct_streak,status,first_seen,last_seen", "last_seen"),
+      q("learner_vocab", "word,meaning,kind,times_seen,first_seen,last_seen", "first_seen"),
+      q("learner_program_progress", "program,lesson,speak_score,ex_score,passed,updated_at", "updated_at")]);
+    const err = [prof, lv, ses, mk, voc, pp].find(r => r.error);
+    if (err) return gate("Could not load your progress", "Please check your internet and reload. (" + err.error.message + ")");
+    const D = { prof: prof.data, levels: lv.data || [], sessions: ses.data || [], mistakes: mk.data || [], vocab: voc.data || [], progress: pp.data || [] };
+    if (!D.sessions.length && !D.levels.length && !D.progress.length && !D.prof) return gate("No saved progress yet", "Have a call with Nella while signed in, and your progress will appear here. · تكلّم مع نيلا وسيظهر تقدّمك هنا.", ["Talk with Nella", "index.html"]);
+    $("gate").hidden = true; $("dash").hidden = false;
+    render(D);
+  }
+
+  // ---------- numbers ----------
+  function streaks(sessions) {
+    const days = new Set(sessions.map(s => dayKey(s.created_at)));
+    let cur = 0, d = new Date();
+    if (!days.has(dayKey(d))) d = new Date(Date.now() - DAY);           // today not yet practised: count up to yesterday
+    while (days.has(dayKey(d))) { cur++; d = new Date(d.getTime() - DAY); }
+    const sorted = [...days].sort(); let best = 0, run = 0, prev = null;
+    for (const k of sorted) { const t = new Date(k + "T12:00:00").getTime(); run = prev && Math.round((t - prev) / DAY) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; }
+    return { cur, best, days: days.size, today: days.has(dayKey(new Date())) };
+  }
+  const measured = s => s.duration_sec != null;
+  const wpt = s => s.learner_turns ? s.learner_words / s.learner_turns : null;
+
+  function kpi(k, ar, v, s) { const d = el("div", "kpi"); const kk = el("div", "k", k); kk.append(el("span", "ar", ar)); d.append(kk); const vv = el("div", "v"); if (v instanceof Node) vv.append(v); else vv.innerHTML = v; d.append(vv); if (s) { const ss = el("div", "s"); if (s instanceof Node) ss.append(s); else ss.textContent = s; d.append(ss); } return d; }
+
+  function render(D) {
+    const S = D.sessions, now = Date.now();
+    // 1. level
+    const K = $("kpis"); K.innerHTML = "";
+    const lvl = D.prof && D.prof.cefr_level;
+    const lastLv = D.levels[0];
+    const ls = el("span"); if (lastLv) { ls.append("Level check " + fmtDate(lastLv.created_at) + " · "); } const re = el("a", null, lastLv ? "Check again" : "Check my level"); re.href = "index.html?assess=1"; ls.append(re);
+    K.append(kpi("Level", "المستوى", lvl ? (() => { const b = el("span", "lvbig", lvl); return b; })() : "<small>not checked yet</small>", ls));
+    // 2. sessions
+    const byKind = k => S.filter(s => s.kind === k).length;
+    K.append(kpi("Sessions", "الجلسات", String(S.length), [byKind("practice") + " practice", byKind("lesson") + byKind("final") + " lessons", byKind("level_check") + " level checks"].join(" · ")));
+    // 3. time
+    const M = S.filter(measured), callSec = M.reduce((a, s) => a + s.duration_sec, 0), talkSec = M.reduce((a, s) => a + (s.learner_talk_sec || 0), 0);
+    K.append(kpi("Practice time", "وقت التدريب", M.length ? fmtMin(callSec).replace(/(\d+) (h|min)/g, "$1<small>$2</small>") : "<small>no measured calls yet</small>",
+      M.length ? "You spoke for " + fmtMin(talkSec) + (S.length > M.length ? " · " + (S.length - M.length) + " older calls not timed" : "") : "Timed from your next call"));
+    // 4. streak
+    const st = streaks(S);
+    K.append(kpi("Streak", "أيام متتالية", st.cur + "<small>" + (st.cur === 1 ? "day" : "days") + "</small>", (st.cur && !st.today ? "Practise today to keep it · " : "") + "Best: " + st.best + " · " + st.days + " days practised"));
+    // 5. vocabulary
+    const learned = D.vocab.filter(v => v.kind === "learned"), diff = D.vocab.filter(v => v.kind === "difficult");
+    const new7 = learned.filter(v => now - new Date(v.first_seen) < 7 * DAY).length;
+    K.append(kpi("Words learned", "كلمات", String(learned.length), new7 + " new this week · " + diff.length + " difficult"));
+    // 6. programs
+    const finals = D.progress.filter(r => r.lesson === "final" && r.passed).length, passedL = D.progress.filter(r => r.lesson !== "final" && r.passed).length;
+    const pl = el("span"); pl.append(passedL + " lessons passed · "); const pa = el("a", null, "Programs"); pa.href = "programs.html"; pl.append(pa);
+    K.append(kpi("Programs done", "البرامج", finals + "<small>of " + (window.PROGRAMS || []).length + "</small>", pl));
+
+    renderActivity(S); renderFluency(S); renderSkills(D); renderMistakes(D.mistakes); renderPrograms(D.progress);
+    renderHistory(S); renderVocab(learned, diff);
+    const tabs = [...document.querySelectorAll(".tabs button")];
+    tabs.forEach(b => b.onclick = () => { tabs.forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); renderReport(D, +b.dataset.p); });
+    renderReport(D, 7);
+  }
+
+  // ---------- small bar chart (one series, hover tooltip, table view) ----------
+  function barChart(box, rows, unit, labelEvery) {
+    box.innerHTML = "";
+    const W = 520, H = 190, L = 34, B = 24, T = 16, n = rows.length, max = Math.max(1, ...rows.map(r => r.v));
+    const step = niceStep(max), top = Math.ceil(max / step) * step, bw = Math.min(24, (W - L) / n - 6);
+    const y = v => T + (H - T - B) * (1 - v / top);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${box.dataset.label || ""}">`;
+    for (let t = 0; t <= top; t += step) svg += `<line class="grid" x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+    rows.forEach((r, i) => {
+      const cx = L + (W - L) / n * (i + .5), x = cx - bw / 2, y0 = y(0), y1 = y(r.v), h = y0 - y1, rad = Math.min(4, h);
+      svg += `<rect class="hit" x="${cx - (W - L) / n / 2}" y="${T}" width="${(W - L) / n}" height="${H - T - B}" data-i="${i}"/>`;
+      svg += h > 0 ? `<path class="bar" data-i="${i}" d="M${x},${y0} V${y1 + rad} Q${x},${y1} ${x + rad},${y1} H${x + bw - rad} Q${x + bw},${y1} ${x + bw},${y1 + rad} V${y0} Z"/>` : `<path class="bar" data-i="${i}" d=""/>`;
+      if (i % labelEvery === 0 || i === n - 1) svg += `<text class="axis" x="${cx}" y="${H - 6}" text-anchor="middle">${r.x}</text>`;
+    });
+    const last = rows[n - 1]; if (last && last.v > 0) svg += `<text class="lbl" x="${L + (W - L) / n * (n - .5)}" y="${y(last.v) - 5}" text-anchor="middle">${Math.round(last.v * 10) / 10}</text>`;
+    svg += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#cfd5e2"/></svg>`;
+    const c = el("div", "chart"); c.innerHTML = svg; const tip = el("div", "tip"); tip.hidden = true; c.append(tip); box.append(c);
+    c.querySelectorAll(".hit").forEach(h => {
+      const i = +h.dataset.i, bar = c.querySelector(`.bar[data-i="${i}"]`);
+      const show = () => { const r = rows[i]; tip.textContent = r.tip || (r.x + ": " + (Math.round(r.v * 10) / 10) + " " + unit); const bb = h.getBoundingClientRect(), cb = c.getBoundingClientRect(), yb = (bar.getBoundingClientRect().top || bb.bottom); tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.max(tw / 2, Math.min(cb.width - tw / 2, bb.left + bb.width / 2 - cb.left)) + "px"; tip.style.top = (Math.min(yb, bb.bottom - 20) - cb.top) + "px"; bar.classList.add("on"); };
+      const hide = () => { tip.hidden = true; bar.classList.remove("on"); };
+      h.addEventListener("mouseenter", show); h.addEventListener("mouseleave", hide); h.addEventListener("click", show);
+    });
+    const d = el("details", "tv"); d.append(el("summary", null, "Show as table"));
+    const t = el("table"); rows.forEach(r => { const tr = el("tr"); tr.append(el("td", null, r.full || r.x), el("td", null, (Math.round(r.v * 10) / 10) + " " + unit)); t.append(tr); }); d.append(t); box.append(d);
+  }
+  function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+
+  function renderActivity(S) {
+    const box = $("actChart"); const M = S.filter(measured);
+    if (!M.length) { box.innerHTML = ""; box.append(el("div", "empty", "No timed calls yet. Your next call with Nella will appear here. · ستظهر مكالمتك القادمة هنا.")); return; }
+    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // this Monday
+    const rows = [];
+    for (let w = 11; w >= 0; w--) {
+      const a = start.getTime() - w * 7 * DAY, b = a + 7 * DAY;
+      const sec = M.filter(s => { const t = new Date(s.created_at).getTime(); return t >= a && t < b; }).reduce((x, s) => x + s.duration_sec, 0);
+      const n = S.filter(s => { const t = new Date(s.created_at).getTime(); return t >= a && t < b; }).length;
+      rows.push({ x: fmtDate(a), full: "Week of " + fmtDate(a), v: sec / 60, tip: "Week of " + fmtDate(a) + ": " + Math.round(sec / 60) + " min · " + n + " calls" });
+    }
+    box.dataset.label = "Minutes per week"; barChart(box, rows, "min", 3);
+  }
+  function renderFluency(S) {
+    const box = $("fluChart"); const M = S.filter(s => measured(s) && s.learner_turns >= 3).slice(0, 12).reverse();
+    if (M.length < 2) { box.innerHTML = ""; box.append(el("div", "empty", "Needs at least 2 timed calls with 3 or more turns. · تحتاج مكالمتين على الأقل.")); return; }
+    const rows = M.map(s => ({ x: fmtDate(s.created_at), full: fmtDate(s.created_at) + " · " + (MODE[s.mode] || KIND[s.kind]), v: wpt(s), tip: fmtDate(s.created_at) + ": " + (Math.round(wpt(s) * 10) / 10) + " words per turn · " + (MODE[s.mode] || KIND[s.kind]) }));
+    box.dataset.label = "Words per turn"; barChart(box, rows, "words / turn", Math.ceil(rows.length / 4));
+  }
+
+  // ---------- skills ----------
+  function change(newer, older, unit, higherIsBetter = true) {
+    if (newer == null || older == null || !older) return null;
+    const d = (newer - older) / older; if (Math.abs(d) < .05) return el("span", "chg same", "about the same");
+    const good = (d > 0) === higherIsBetter; return el("span", "chg " + (good ? "up" : "down"), (d > 0 ? "▲ " : "▼ ") + Math.abs(Math.round(d * 100)) + "% " + unit);
+  }
+  function renderSkills(D) {
+    const box = $("skills"); box.innerHTML = ""; const S = D.sessions, LV = D.levels;
+    const card = (title, ar, off) => { const c = el("div", "skill" + (off ? " off" : "")); const h = el("h3", null, title); h.append(el("span", "ar", ar)); c.append(h); box.append(c); return c; };
+    const fromLevel = (c, key) => {
+      const hist = LV.filter(l => l.report && l.report[key]);
+      if (!hist.length) { c.append(el("p", "note", "Not measured yet. Take a level check with Nella to track this skill. · خذ اختبار المستوى.")); return; }
+      const last = hist[0], b = bandOf(last.report[key]);
+      const p = el("p"); p.style.margin = "4px 0"; if (b) p.append(el("span", "band", b)); p.append(String(last.report[key]).replace(/^\s*(A1|A2|B1|B2|C1)\s*[–-]\s*/, "")); c.append(p);
+      if (hist.length > 1) { const u = el("ul"); hist.slice(0, 4).forEach(h => u.append(el("li", null, fmtDate(h.created_at) + ": " + (bandOf(h.report[key]) || "—")))); c.append(u); }
+      c.append(el("div", "src", "Source: Nella's level checks (" + hist.length + ")."));
+    };
+    // fluency: measured
+    const f = card("Speaking fluency", "الطلاقة");
+    const M = S.filter(s => measured(s) && s.learner_turns >= 3);
+    if (!M.length) f.append(el("p", "note", "Measured from your next call: words per turn and words per minute of your own speaking."));
+    else {
+      const avg = (arr, fn) => { const v = arr.map(fn).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const wpm = s => s.learner_talk_sec >= 20 ? s.learner_words / (s.learner_talk_sec / 60) : null;
+      const recent = M.slice(0, 5), older = M.slice(5, 10);
+      const m = el("div", "meas");
+      const a1 = el("div"); a1.append(el("b", null, (Math.round(avg(recent, wpt) * 10) / 10).toString()), el("span", null, "words per turn"));
+      const w = avg(recent, wpm); const a2 = el("div"); a2.append(el("b", null, w ? String(Math.round(w)) : "—"), el("span", null, "words per minute speaking"));
+      m.append(a1, a2); f.append(m);
+      const ch = older.length >= 2 ? change(avg(recent, wpt), avg(older, wpt), "longer turns") : null;
+      if (ch) { const p = el("p", "note"); p.append(ch, " vs your 5 calls before"); f.append(p); }
+      f.append(el("div", "src", "Source: measured in your last " + recent.length + " calls (your transcript and microphone)."));
+    }
+    fromLevel(card("Grammar", "القواعد"), "grammar");
+    const g = box.lastChild; const act = D.mistakes.filter(x => x.status === "active").length, imp = D.mistakes.filter(x => x.status === "improving").length, mas = D.mistakes.filter(x => x.status === "mastered").length;
+    if (D.mistakes.length) g.insertBefore(el("p", "note", "Mistake patterns: " + act + " to work on · " + imp + " improving · " + mas + " mastered"), g.querySelector(".src") || null);
+    fromLevel(card("Vocabulary", "المفردات"), "vocabulary");
+    const v = box.lastChild; const nl = D.vocab.filter(x => x.kind === "learned").length;
+    if (nl) v.insertBefore(el("p", "note", nl + " words learned in your calls."), v.querySelector(".src") || null);
+    fromLevel(card("Comprehension", "الفهم"), "comprehension");
+    const pr = card("Pronunciation", "النطق", true);
+    pr.append(el("p", "note", "Not tracked. Nella gives you pronunciation tips in calls, but Nella has no real speech analysis yet, so no pronunciation score is shown. · لا يوجد قياس حقيقي للنطق بعد، لذلك لا تظهر درجة له."));
+  }
+
+  // ---------- mistakes ----------
+  function statusChip(s) { return el("span", "st " + s, s === "active" ? "To work on" : s === "improving" ? "Improving" : "Mastered ✓"); }
+  function renderMistakes(MK) {
+    const box = $("mistakes"); box.innerHTML = "";
+    if (!MK.length) { box.append(el("div", "empty", "No mistake patterns saved yet.")); return; }
+    const c = el("div", "counts"); ["active", "improving", "mastered"].forEach(s => { const n = MK.filter(x => x.status === s).length; const ch = statusChip(s); ch.textContent += " · " + n; c.append(ch); }); box.append(c);
+    const t = el("table", "mk"); t.innerHTML = '<thead><tr><th>Pattern</th><th>Times</th><th>Status</th><th class="hide-m">Last seen</th></tr></thead>';
+    const tb = el("tbody");
+    [...MK].sort((a, b) => (a.status === "mastered") - (b.status === "mastered") || b.times_made - a.times_made).slice(0, 12).forEach(m => {
+      const tr = el("tr"); const p = el("td"); p.append(el("div", null, m.pattern));
+      if (m.example_wrong || m.example_right) { const ex = el("div", "ex"); ex.style.fontSize = "12.5px"; ex.style.color = "var(--muted)"; if (m.example_wrong) ex.append(el("s", null, m.example_wrong), " → "); if (m.example_right) ex.append(el("b", null, m.example_right)); p.append(ex); }
+      const sc = el("td"); sc.append(statusChip(m.status)); if (m.status !== "mastered" && m.correct_streak) sc.append(el("div", "note", m.correct_streak + "/3 correct in a row"));
+      tr.append(p, el("td", null, String(m.times_made)), sc, el("td", "hide-m", fmtDate(m.last_seen))); tb.append(tr);
+    });
+    t.append(tb); box.append(t);
+  }
+
+  // ---------- programs ----------
+  function renderPrograms(PP) {
+    const box = $("programs"); box.innerHTML = ""; const P = window.PROGRAMS || [];
+    const any = PP.length;
+    if (!any) box.append(el("div", "empty", "No program lessons yet. Choose a program to start. · اختر برنامجاً للبدء."));
+    const list = el("div", "progs");
+    P.forEach(p => {
+      const rows = PP.filter(r => r.program === p.id); if (any && !rows.length) return;
+      const row = el("div", "prow"); row.append(el("span", "ico", p.icon));
+      const mid = el("div"); const passed = p.lessons.filter(l => rows.some(r => r.lesson === l.id && r.passed)).length, fin = rows.some(r => r.lesson === "final" && r.passed);
+      mid.append(el("b", null, p.title + (fin ? " 🏆" : "")), el("small", null, passed + " of " + p.lessons.length + " passed" + (fin ? " · completed" : "")));
+      const dots = el("div", "dots"); p.lessons.forEach(l => { const ok = rows.some(r => r.lesson === l.id && r.passed); const i = el("i", ok ? (l.final ? "fin" : "ok") : ""); i.title = l.t + (ok ? " ✓" : ""); dots.append(i); }); mid.append(dots);
+      const a = el("a", null, fin ? "Review →" : "Continue →"); a.href = "programs.html#program=" + p.id; row.append(mid, a); list.append(row);
+    });
+    if (!any) { const a = el("a", "btn btn-primary", "See the programs"); a.href = "programs.html"; a.style.cssText = "min-height:44px;margin-top:10px"; box.append(a); }
+    else box.append(list);
+  }
+
+  // ---------- weekly / monthly report ----------
+  function renderReport(D, days) {
+    const box = $("report"); box.innerHTML = ""; const now = Date.now(), a = now - days * DAY, b = a - days * DAY;
+    const inP = t => new Date(t).getTime() >= a, inPrev = t => { const x = new Date(t).getTime(); return x >= b && x < a; };
+    const cur = D.sessions.filter(s => inP(s.created_at)), prev = D.sessions.filter(s => inPrev(s.created_at));
+    const name = days === 7 ? "week" : "month";
+    const rs = el("div", "rstats");
+    const sec = cur.filter(measured).reduce((x, s) => x + s.duration_sec, 0), tsec = cur.filter(measured).reduce((x, s) => x + (s.learner_talk_sec || 0), 0);
+    rs.append(el("span", null, cur.length + " sessions"), el("span", null, fmtMin(sec) + " in calls"), el("span", null, fmtMin(tsec) + " speaking"), el("span", null, new Set(cur.map(s => dayKey(s.created_at))).size + " days practised"));
+    box.append(rs);
+    if (!cur.length) { box.append(el("div", "empty", "No calls in the last " + days + " days. Have a call with Nella to get this report. · لا توجد مكالمات في هذه الفترة.")); }
+    const col = (cls, t, ar, items, none) => { const d = el("div", "rbox2 " + cls); const h = el("h3", null, t); h.append(el("span", "ar", ar)); d.append(h); if (items.length) { const u = el("ul"); items.forEach(i => { const li = el("li"); li.append(i); u.append(li); }); d.append(u); } else d.append(el("p", "none", none)); return d; };
+    // improvements: only from real changes
+    const imp = [];
+    D.mistakes.filter(m => m.status === "mastered" && inP(m.last_seen)).forEach(m => imp.push("Mastered: " + m.pattern));
+    D.mistakes.filter(m => m.status === "improving" && inP(m.last_seen)).forEach(m => imp.push("Improving: " + m.pattern + " (" + m.correct_streak + "/3 correct in a row)"));
+    D.progress.filter(r => r.passed && inP(r.updated_at)).forEach(r => { const L = lessonName(r.program + "." + r.lesson); if (L) imp.push((L.l.final ? "Finished the program " : "Passed lesson: ") + (L.l.final ? L.p.title : L.l.t) + (r.speak_score != null ? " (" + r.speak_score + "%)" : "")); });
+    const avgW = arr => { const v = arr.filter(s => measured(s) && s.learner_turns >= 3).map(wpt); return v.length >= 2 ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+    const w1 = avgW(cur), w0 = avgW(prev);
+    if (w1 && w0 && w1 > w0 * 1.05) imp.push("Longer answers: " + w1.toFixed(1) + " words per turn (was " + w0.toFixed(1) + " the " + name + " before)");
+    const corrRate = arr => { const m = arr.filter(s => measured(s) && s.learner_words >= 30); const w = m.reduce((x, s) => x + s.learner_words, 0); return m.length >= 2 ? 100 * m.reduce((x, s) => x + (s.corrections || []).length, 0) / w : null; };
+    const c1 = corrRate(cur), c0 = corrRate(prev);
+    if (c1 != null && c0 != null && c1 < c0 * .9) imp.push("Fewer corrections: " + c1.toFixed(1) + " per 100 words (was " + c0.toFixed(1) + ")");
+    cur.filter(s => s.kind === "level_check" && s.level_estimate).forEach(s => imp.push("Level check: " + s.level_estimate));
+    // recurring weaknesses
+    const weak = D.mistakes.filter(m => m.status === "active" && inP(m.last_seen) && m.times_made >= 2).sort((x, y) => y.times_made - x.times_made).slice(0, 5).map(m => m.pattern + " (" + m.times_made + " times)" + (m.example_right ? " → " + m.example_right : ""));
+    if (w1 && w0 && w1 < w0 * .95) weak.push("Shorter answers than the " + name + " before (" + w1.toFixed(1) + " vs " + w0.toFixed(1) + " words per turn)");
+    // new vocabulary
+    const nv = D.vocab.filter(v => v.kind === "learned" && inP(v.first_seen)).slice(0, 14).map(v => { const f = document.createDocumentFragment(); f.append(el("b", null, v.word)); if (v.meaning) f.append(" – " + v.meaning); return f; });
+    const nvMore = D.vocab.filter(v => v.kind === "learned" && inP(v.first_seen)).length - nv.length;
+    if (nvMore > 0) nv.push("…and " + nvMore + " more");
+    // next steps: rules on the real data above
+    const next = [];
+    const topWeak = D.mistakes.filter(m => m.status !== "mastered").sort((x, y) => y.times_made - x.times_made)[0];
+    if (topWeak) next.push("Practise \"" + topWeak.pattern + "\" in Teacher mode: Nella will check it.");
+    const nextLesson = (() => { for (const p of window.PROGRAMS || []) { const rows = D.progress.filter(r => r.program === p.id); if (!rows.length) continue; const l = p.lessons.find(l => !rows.some(r => r.lesson === l.id && r.passed)); if (l) return { p, l }; } return null; })();
+    if (nextLesson) { const f = document.createDocumentFragment(); f.append("Next lesson: "); const a2 = el("a", null, nextLesson.l.t + " (" + nextLesson.p.title + ")"); a2.href = "index.html?lesson=" + nextLesson.p.id + "." + nextLesson.l.id; f.append(a2); next.push(f); }
+    else if (!D.progress.length) { const f = document.createDocumentFragment(); f.append("Start a "); const a2 = el("a", null, "learning program"); a2.href = "programs.html"; f.append(a2, " for step-by-step lessons."); next.push(f); }
+    const lastCheck = D.levels[0];
+    if (!lastCheck) next.push("Take a level check, so Nella talks at your level and your skills can be tracked.");
+    else if (now - new Date(lastCheck.created_at) > 30 * DAY && D.sessions.filter(s => new Date(s.created_at) > new Date(lastCheck.created_at)).length >= 8) next.push("Your last level check was " + fmtDate(lastCheck.created_at) + ". Check again to see your progress.");
+    const goal = D.sessions.find(s => s.practice_goal); if (goal) next.push("Nella's latest goal for you: " + goal.practice_goal);
+    if (cur.length < (days === 7 ? 3 : 10)) next.push("Aim for " + (days === 7 ? "3 calls a week" : "10 calls a month") + " (you had " + cur.length + ").");
+    const cols = el("div", "rcols");
+    cols.append(col("good", "Improvements", "تحسّن", imp, "No improvement recorded in this period yet."),
+      col("work", "Recurring weaknesses", "أخطاء متكرّرة", weak, "No mistake came up twice or more in this period."),
+      col("words", "New vocabulary", "كلمات جديدة", nv, "No new words saved in this period."),
+      col("next", "Recommended next steps", "الخطوات التالية", next, "Keep practising!"));
+    box.append(cols);
+  }
+
+  // ---------- history ----------
+  let hFilter = "all", hShown = 15;
+  function renderHistory(S) {
+    const f = $("filters"); f.innerHTML = "";
+    [["all", "All"], ["practice", "Practice"], ["lesson", "Lessons"], ["level_check", "Level checks"]].forEach(([k, t]) => {
+      const b = el("button", "chip", t); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", hFilter === k ? "true" : "false");
+      b.onclick = () => { hFilter = k; hShown = 15; renderHistory(S); }; f.append(b);
+    });
+    const box = $("history"); box.innerHTML = "";
+    const list = S.filter(s => hFilter === "all" || s.kind === hFilter || (hFilter === "lesson" && s.kind === "final"));
+    if (!list.length) { box.append(el("div", "empty", "No sessions here yet.")); return; }
+    list.slice(0, hShown).forEach(s => box.append(sessEl(s)));
+    if (list.length > hShown) { const m = el("button", "chip more", "Show more (" + (list.length - hShown) + ")"); m.type = "button"; m.onclick = () => { hShown += 15; renderHistory(S); }; box.append(m); }
+  }
+  function sessEl(s) {
+    const w = el("div", "sess"); const b = el("button"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+    const d = new Date(s.created_at); const dt = el("span", "dt", fmtDate(d)); dt.append(el("small", null, d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })));
+    const L = s.lesson_ref && lessonName(s.lesson_ref);
+    const ti = el("span", "ti"); ti.append(el("b", null, L ? (L.l.final ? "Final assessment · " + L.p.title : "Lesson: " + L.l.t) : (MODE[s.mode] || KIND[s.kind] || "Practice")));
+    const sub = [s.topics && s.topics.length ? s.topics.slice(0, 3).join(", ") : "", s.score != null ? "Score " + s.score + "%" : "", s.kind === "level_check" && s.level_estimate ? "Level " + s.level_estimate : ""].filter(Boolean).join(" · ");
+    if (sub) ti.append(el("small", null, sub));
+    const mt = el("span", "mt", measured(s) ? fmtMin(s.duration_sec) + (s.learner_words ? " · " + s.learner_words + " words" : "") : "—");
+    b.append(dt, ti, mt); w.append(b);
+    b.onclick = () => {
+      const open = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", open ? "false" : "true");
+      const old = w.querySelector(".bd"); if (old) { old.remove(); return; }
+      const bd = el("div", "bd");
+      const part = (h, items) => { if (!items.length) return; const x = el("div"); x.append(el("h4", null, h)); const u = el("ul"); items.forEach(i => { const li = el("li"); li.append(i); u.append(li); }); x.append(u); bd.append(x); };
+      part("You did well", (s.did_well || []).map(String));
+      part("Corrections", (s.corrections || []).map(c => { const f = document.createDocumentFragment(); if (c && c.wrong) f.append(el("s", null, c.wrong), " → "); f.append(el("b", null, (c && (c.right || c.correct)) || String(c))); return f; }));
+      part("New words", (s.new_vocabulary || []).map(v => (v && v.word ? v.word + (v.meaning ? " – " + v.meaning : "") : String(v))));
+      const facts = [];
+      if (measured(s)) { facts.push("Call: " + fmtMin(s.duration_sec)); if (s.learner_talk_sec != null) facts.push("You spoke: " + fmtMin(s.learner_talk_sec)); if (s.learner_turns) facts.push(s.learner_turns + " turns · " + s.learner_words + " words (" + (s.learner_words / s.learner_turns).toFixed(1) + " per turn)"); }
+      if (s.practice_goal) facts.push("Goal: " + s.practice_goal);
+      part("Details", facts);
+      if (!bd.children.length) bd.append(el("p", "note", "No summary was saved for this call (it ended early)."));
+      w.append(bd);
+    };
+    return w;
+  }
+
+  function renderVocab(learned, diff) {
+    const box = $("vocab"); box.innerHTML = "";
+    if (!learned.length && !diff.length) { box.append(el("div", "empty", "No words saved yet.")); return; }
+    const wrap = el("div", "grid2"); wrap.style.gap = "12px";
+    const mk = (t, arr, cls) => { const d = el("div", "rbox2 " + cls); d.append(el("h3", null, t + " (" + arr.length + ")")); const u = el("ul"); arr.slice(0, 40).forEach(v => { const li = el("li"); li.append(el("b", null, v.word)); if (v.meaning) li.append(" – " + v.meaning); li.append(el("span", "note", " · " + fmtDate(v.first_seen))); u.append(li); }); d.append(u); if (arr.length > 40) d.append(el("p", "note", "…and " + (arr.length - 40) + " more")); return d; };
+    wrap.append(mk("Learned", learned, "words"), mk("Difficult", diff, "work")); box.append(wrap);
+  }
+
+  load().catch(e => gate("Could not load your progress", String(e && e.message || e)));
+  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") location.reload(); });
+}
+</script>
+</body>
+</html>

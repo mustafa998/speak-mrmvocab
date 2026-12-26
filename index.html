@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261226b">
+<link rel="stylesheet" href="styles.css?v=20261226c">
 </head>
 <body>
 <header class="nav">
@@ -267,7 +267,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
@@ -290,7 +290,7 @@
   const showErr = t => { $("err").textContent = t; $("err").hidden = !t; };
 
   function add(role, text) {
-    if (role === "user") userTurns++;
+    if (role === "user") { userTurns++; learnerWords += String(text).split(/\s+/).filter(w => /\w/.test(w)).length; }
     const d = document.createElement("div");
     d.className = "m " + role;
     d.textContent = text;
@@ -639,7 +639,7 @@
       const r = Object.assign({}, params, { date: Date.now() });
       try { localStorage.setItem(LKEY, JSON.stringify(r)); saved = r; } catch {}
       renderReport(r, true);
-      if (user) sb.rpc("save_level_report", { report: r }).then(({ error }) => { if (error) console.warn("level not saved", error.message); });
+      if (user) { sb.rpc("save_level_report", { report: r }).then(({ error }) => { if (error) console.warn("level not saved", error.message); }); recordCall(null); }
       return "The report is now on the learner's screen. Their level is saved, so speak at level " + r.level + " from now on.";
     },
     complete_lesson: async p => {
@@ -649,6 +649,7 @@
       const { score, passed } = saveLessonResult(p);
       if (!user) { $("sNote").textContent = "Saved on this device. Sign in to keep your progress on all devices. / محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك."; return "Result shown on screen and saved on this device."; }
       const { error } = await sb.rpc("save_lesson_progress", { p: { program: LESSON.p.id, lesson: LESSON.l.id, kind: "speaking", score, passed, did_well: p.did_well || [], to_improve: p.to_improve || [] } });
+      recordCall({ did_well: p.did_well, corrections: p.corrections, new_vocabulary: p.new_vocabulary, practice_goal: p.practice_goal }, { score });
       $("sNote").textContent = error ? "Could not save to your account. It is saved on this device. / تعذّر الحفظ في حسابك." : "Saved to your progress. / تم حفظ تقدّمك.";
       return error ? "Result shown on screen; saving to the account failed." : "Result shown on screen and saved to the learner's progress.";
     },
@@ -657,7 +658,7 @@
       renderSummary(p);
       if (pmode === "kids") { noteSummary(false); return "Summary shown on the screen. Kids mode: nothing is saved."; }
       if (!user) { noteSummary(false); return "Summary shown on the learner's screen. Not saved: the learner is not signed in."; }
-      const { error } = await sb.rpc("record_session", { s: p });
+      const { error } = await recordCall(p);
       noteSummary(!error);
       return error ? "Summary shown on screen, but saving failed." : "Summary shown on screen and saved to the learner's progress.";
     }
@@ -666,6 +667,26 @@
   // ---------- learner memory (Supabase) ----------
   const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
   let user = null, history = null, gotSummary = false, userTurns = 0, ending = false;
+  // ---------- real measurements of each call (for the progress dashboard) ----------
+  // call length, seconds the microphone heard the learner while Nella listened, learner words and turns
+  let learnerWords = 0, callT0 = 0, talkMs = 0, talkVoice = -1e9, talkFrom = 0, talkIv = 0, recorded = false;
+  function talkTick() {
+    const now = performance.now(); let vol = 0; try { vol = convo && !muted ? convo.getInputVolume() : 0; } catch {}
+    const st = orb.dataset.state;
+    if (st === "listening" && vol > 0.04) talkVoice = now;
+    if (st === "listening" && now - talkVoice < 700) talkMs += Math.min(now - (talkFrom || now), 400);
+    talkFrom = now;
+  }
+  function callMetrics(extra) {
+    const kind = mode === "assess" ? "level_check" : pmode === "lesson" ? "lesson" : pmode === "final" ? "final" : "practice";
+    return Object.assign({ kind, mode: mode === "assess" ? "assess" : pmode, lesson: LESSON && (kind === "lesson" || kind === "final") ? LESSON.key : undefined,
+      duration_sec: callT0 ? Math.round((Date.now() - callT0) / 1000) : 0, talk_sec: Math.round(talkMs / 1000), words: learnerWords, turns: userTurns }, extra || {});
+  }
+  function recordCall(summary, extra) {
+    if (!user || pmode === "kids" || recorded) return Promise.resolve({ error: null, skipped: true });
+    recorded = true;
+    return sb.rpc("record_session", { s: Object.assign({}, summary || {}, { metrics: callMetrics(extra) }) }).then(r => { if (r.error) console.warn("call not recorded:", r.error.message); return r; });
+  }
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 
   function renderSummary(p) {
@@ -723,7 +744,8 @@
     a.hidden = false;
     const btn = (t, f) => { const b = el("button", t); b.type = "button"; b.addEventListener("click", f); return b; };
     if (user) {
-      a.append(el("span", "Signed in as " + (user.email || "learner")), btn("My learning data", openMyData), btn("Sign out", () => sb.auth.signOut()));
+      const dl = el("a", "📈 My progress"); dl.href = "dashboard.html"; dl.className = "linkbtn dash";
+      a.append(el("span", "Signed in as " + (user.email || "learner")), dl, btn("My learning data", openMyData), btn("Sign out", () => sb.auth.signOut()));
     } else {
       a.append(btn("Sign in to save your progress", showSignin), el("small", "سجّل الدخول لحفظ تقدّمك"));
     }
@@ -839,6 +861,8 @@
     $("modes").hidden = $("modeDesc").hidden = false; renderModes(); $("modePill").hidden = true;
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
     gotSummary = false; userTurns = 0; ending = false;
+    clearInterval(talkIv); talkIv = 0; callT0 = 0; talkMs = 0; learnerWords = 0; recorded = false;
+    if (LESSON) $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
   }
   let asked = false, greeted = false, ctxSent = false;
   // runs once the session object exists (the library can fire callbacks before startSession resolves)
@@ -900,6 +924,7 @@
         clientTools,
         onConnect: () => {
           live = true;
+          if (!callT0) { callT0 = Date.now(); talkMs = 0; talkFrom = 0; talkIv = setInterval(talkTick, 250); }
           if (orb.dataset.state !== "speaking") orb.dataset.state = "listening";
           orb.setAttribute("aria-label", "End the call");
           setLbl("Listening…", "أستمع إليك…");
@@ -909,7 +934,8 @@
           if (mode === "chat" && pmode === "challenge" && !tIv) { tAcc = 0; tFrom = 0; tVoice = -1e9; $("timer").hidden = false; timerTick(); tIv = setInterval(timerTick, 250); }
           animate();
         },
-        onDisconnect: () => { idle(); say("Call ended", "انتهت المكالمة"); },
+        // a call that ended without a summary (hung up early) still counts its real time
+        onDisconnect: () => { if (callT0 && Date.now() - callT0 >= 30000 && userTurns > 0) recordCall(null); idle(); say("Call ended", "انتهت المكالمة"); },
         onError: m => { showErr("Something went wrong: " + m); },
         onModeChange: ({ mode }) => {
           if (orb.dataset.state === "idle") return;
