@@ -32,7 +32,7 @@
     <div id="acct" hidden></div>
   </section>
     <nav aria-label="Sections">
-      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a>
+      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="pronunciation.html">Pronunciation</a>
     </nav>
     <a class="navprog" href="programs.html">📚 Programs<small>البرامج</small></a>
     <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
@@ -267,7 +267,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="pronunciation.html">Pronunciation</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
@@ -783,15 +783,16 @@
     const body = $("mdBody"); body.innerHTML = ""; body.append(el("p", "Loading… / جارٍ التحميل…", "muted"));
     $("mydata").hidden = false; $("mydata").scrollIntoView({ behavior: "smooth", block: "start" });
     const q = (t, cols, order, n) => sb.from(t).select(cols).order(order, { ascending: false }).limit(n);
-    const [pr, mi, vo, co, to, se] = await Promise.all([
+    const [pr, mi, vo, co, to, se, pa] = await Promise.all([
       sb.from("learner_profiles").select("cefr_level,goals,updated_at").maybeSingle(),
       q("learner_mistakes", "pattern,times_made,status,example_wrong,example_right", "times_made", 30),
       q("learner_vocab", "word,meaning,kind,times_seen", "last_seen", 80),
       q("learner_corrections", "wrong,correct,note,created_at", "created_at", 20),
       q("learner_topics", "topic,times", "last_practised", 30),
-      q("learner_sessions", "created_at,did_well,practice_goal,topics", "created_at", 10)]);
+      q("learner_sessions", "created_at,did_well,practice_goal,topics", "created_at", 10),
+      q("learner_pron_attempts", "created_at,kind,item,correct,judged,accuracy", "created_at", 20)]);
     body.innerHTML = "";
-    const err = [pr, mi, vo, co, to, se].find(r => r.error);
+    const err = [pr, mi, vo, co, to, se, pa].find(r => r.error);
     if (err) { body.append(el("p", "Could not load your data: " + err.error.message, "muted")); return; }
     const box = (title, ar, cls, items, empty) => {
       const d = el("div", null, "rbox " + cls); const h = el("h3", title); h.append(el("span", ar, "ar")); d.append(h);
@@ -811,6 +812,8 @@
     box("Topics practised", "مواضيع تدرّبت عليها", "goal", (to.data || []).map(t => li(t.topic + " ×" + t.times)));
     box("Previous sessions", "الجلسات السابقة", "next", (se.data || []).map(x => li(el("b", new Date(x.created_at).toLocaleDateString()),
       " — " + (x.did_well || []).join("; ") + (x.practice_goal ? " · Goal: " + x.practice_goal : ""))));
+    box("Pronunciation practice (latest 20)", "تدريب النطق", "goal", (pa.data || []).map(x => li(el("b", x.item), " — " + new Date(x.created_at).toLocaleDateString() + " · " +
+      (x.kind === "speak" ? (x.judged ? "sound accuracy " + Math.round(x.accuracy) + "/100" : "recording too unclear to judge") : (x.kind === "listen" ? "listening quiz: " : "stress quiz: ") + (x.correct ? "right" : "wrong")))), "No pronunciation practice saved. Recordings themselves are never stored.");
   }
   $("mdClose").addEventListener("click", () => { $("mydata").hidden = true; });
   $("delData").addEventListener("click", async () => {

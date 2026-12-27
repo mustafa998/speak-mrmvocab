@@ -504,3 +504,64 @@ begin
 end $$;
 revoke all on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(), public.delete_my_learning_data() from public, anon;
 grant execute on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(), public.delete_my_learning_data() to authenticated;
+-- ---------- Pronunciation practice ----------
+-- speak rows are written only by the pron-assess server function (real Azure pronunciation assessment);
+-- listen / stress rows are the learner's own quiz answers, saved through save_pron_practice.
+create table if not exists public.learner_pron_attempts (
+  id bigserial primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('speak','listen','stress')),
+  item text not null check (char_length(item) <= 120),
+  sound text check (char_length(sound) <= 40),
+  correct boolean,                 -- listen / stress answers
+  judged boolean,                  -- speak: true only when the audio was clear enough to judge
+  accuracy numeric(5,1), fluency numeric(5,1), completeness numeric(5,1), prosody numeric(5,1),
+  problems jsonb not null default '[]'::jsonb
+);
+create index if not exists learner_pron_attempts_user_time on public.learner_pron_attempts(user_id, created_at desc);
+alter table public.learner_pron_attempts enable row level security;
+drop policy if exists "read own pron" on public.learner_pron_attempts;
+create policy "read own pron" on public.learner_pron_attempts for select using (auth.uid() = user_id);
+drop policy if exists "delete own pron" on public.learner_pron_attempts;
+create policy "delete own pron" on public.learner_pron_attempts for delete using (auth.uid() = user_id);
+revoke insert, update on public.learner_pron_attempts from anon, authenticated;
+
+-- daily cap on assessments (cost control); only the server function touches it
+create table if not exists public.pron_usage (user_id uuid not null, day date not null, n int not null default 0, primary key (user_id, day));
+alter table public.pron_usage enable row level security;
+revoke all on public.pron_usage from anon, authenticated;
+
+create or replace function public.save_pron_practice(p jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); anon boolean := coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false);
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  if anon then return; end if;                                    -- guests: nothing saved
+  if (p->>'kind') not in ('listen','stress') then raise exception 'bad kind'; end if;
+  if coalesce(p->>'item','') !~ '^[A-Za-z0-9 .,''?!/-]{1,120}$' then raise exception 'bad item'; end if;
+  if (p->>'sound') is not null and (p->>'sound') !~ '^[a-z0-9-]{1,40}$' then raise exception 'bad sound'; end if;
+  insert into learner_pron_attempts(user_id, kind, item, sound, correct)
+  values (uid, p->>'kind', p->>'item', p->>'sound', (p->>'correct')::boolean);
+  delete from learner_pron_attempts where user_id = uid and id not in
+    (select id from learner_pron_attempts where user_id = uid order by created_at desc limit 3000);
+end $$;
+revoke all on function public.save_pron_practice(jsonb) from public, anon;
+grant execute on function public.save_pron_practice(jsonb) to authenticated;
+
+create or replace function public.delete_my_learning_data() returns void
+language plpgsql security definer set search_path to 'public' as $function$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  delete from learner_sessions    where user_id = uid;
+  delete from learner_corrections where user_id = uid;
+  delete from learner_vocab       where user_id = uid;
+  delete from learner_mistakes    where user_id = uid;
+  delete from learner_topics      where user_id = uid;
+  delete from learner_program_progress where user_id = uid;
+  delete from learner_level_history where user_id = uid;
+  delete from learner_pron_attempts where user_id = uid;
+  delete from pron_usage          where user_id = uid;
+  delete from learner_profiles    where user_id = uid;
+end $function$;

@@ -18,7 +18,7 @@
   .nav nav{display:flex;margin-left:auto}
   .nav .btn{margin-left:0}
   .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
-  @media (max-width:640px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  @media (max-width:700px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
   .db-hero{background:radial-gradient(1000px 380px at 85% -10%,rgba(199,220,60,.16),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(33,184,163,.18),transparent 60%),var(--night);color:#fff;padding:36px 0 84px}
   .db-hero h1{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 6px}
   .db-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px;letter-spacing:0}
@@ -127,7 +127,7 @@
   <div class="w">
     <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
     <nav aria-label="Sections">
-      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="dashboard.html" aria-current="page">Progress</a>
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="pronunciation.html">Pronunciation</a><a href="dashboard.html" aria-current="page">Progress</a>
     </nav>
     <a class="btn btn-primary" href="index.html">Talk with Nella</a>
   </div>
@@ -207,7 +207,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Your progress, from your own saved calls. A1 to C1.</p></div>
-    <div><p><a href="programs.html">Learning programs</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="pronunciation.html">Pronunciation</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
   </div>
 </footer>
 
@@ -237,16 +237,17 @@
     if (!s) return gate("Sign in to see your progress", "Your progress is saved only when you are signed in. · سجّل الدخول لترى تقدّمك.", ["Sign in on the main page", "index.html"]);
     if (s.user.is_anonymous) return gate("You are talking as a guest", "Guest calls are not saved, so there is no progress to show. Sign in (free) to start saving it. · مكالمات الضيوف لا تُحفظ.", ["Sign in on the main page", "index.html"]);
     const q = (t, sel, o) => { let r = sb.from(t).select(sel); if (o) r = r.order(o, { ascending: false }); return r.limit(1000); };
-    const [prof, lv, ses, mk, voc, pp] = await Promise.all([
+    const [prof, lv, ses, mk, voc, pp, pa] = await Promise.all([
       sb.from("learner_profiles").select("cefr_level,level_report,goals,updated_at").maybeSingle(),
       q("learner_level_history", "created_at,level,report", "created_at"),
       q("learner_sessions", "*", "created_at"),
       q("learner_mistakes", "pattern,category,example_wrong,example_right,times_made,correct_streak,status,first_seen,last_seen", "last_seen"),
       q("learner_vocab", "word,meaning,kind,times_seen,first_seen,last_seen", "first_seen"),
-      q("learner_program_progress", "program,lesson,speak_score,ex_score,passed,updated_at", "updated_at")]);
-    const err = [prof, lv, ses, mk, voc, pp].find(r => r.error);
+      q("learner_program_progress", "program,lesson,speak_score,ex_score,passed,updated_at", "updated_at"),
+      q("learner_pron_attempts", "created_at,kind,item,sound,correct,judged,accuracy,problems", "created_at")]);
+    const err = [prof, lv, ses, mk, voc, pp, pa].find(r => r.error);
     if (err) return gate("Could not load your progress", "Please check your internet and reload. (" + err.error.message + ")");
-    const D = { prof: prof.data, levels: lv.data || [], sessions: ses.data || [], mistakes: mk.data || [], vocab: voc.data || [], progress: pp.data || [] };
+    const D = { prof: prof.data, levels: lv.data || [], sessions: ses.data || [], mistakes: mk.data || [], vocab: voc.data || [], progress: pp.data || [], pron: pa.data || [] };
     if (!D.sessions.length && !D.levels.length && !D.progress.length && !D.prof) return gate("No saved progress yet", "Have a call with Nella while signed in, and your progress will appear here. · تكلّم مع نيلا وسيظهر تقدّمك هنا.", ["Talk with Nella", "index.html"]);
     $("gate").hidden = true; $("dash").hidden = false;
     render(D);
@@ -389,8 +390,18 @@
     const v = box.lastChild; const nl = D.vocab.filter(x => x.kind === "learned").length;
     if (nl) v.insertBefore(el("p", "note", nl + " words learned in your calls."), v.querySelector(".src") || null);
     fromLevel(card("Comprehension", "الفهم"), "comprehension");
-    const pr = card("Pronunciation", "النطق", true);
-    pr.append(el("p", "note", "Not tracked. Nella gives you pronunciation tips in calls, but Nella has no real speech analysis yet, so no pronunciation score is shown. · لا يوجد قياس حقيقي للنطق بعد، لذلك لا تظهر درجة له."));
+    // pronunciation: only judged scores from real speech analysis (Azure); listening quiz shown apart
+    const PA = D.pron || [], judged = PA.filter(x => x.kind === "speak" && x.judged && x.accuracy != null), heard = PA.filter(x => x.kind === "listen");
+    const pr = card("Pronunciation", "النطق", !judged.length);
+    if (judged.length) {
+      const avg = a => a.reduce((x, y) => x + Number(y.accuracy), 0) / a.length;
+      const m = el("div", "meas"); const a1 = el("div"); a1.append(el("b", null, String(Math.round(avg(judged.slice(0, 10))))), el("span", null, "sound accuracy (out of 100)")); m.append(a1); pr.append(m);
+      if (judged.length >= 10) { const ch = change(avg(judged.slice(0, 5)), avg(judged.slice(5, 10)), "accuracy"); if (ch) { const p = el("p", "note"); p.append(ch, " last 5 vs 5 before"); pr.append(p); } }
+      else pr.append(el("p", "note", "A trend needs 10 judged recordings (you have " + judged.length + ")."));
+      pr.append(el("div", "src", "Source: Azure pronunciation assessment of your " + judged.length + " clear recordings (unclear ones are not scored)."));
+    } else pr.append(el("p", "note", "No pronunciation score yet. Scores come only from real speech analysis of clear recordings in Pronunciation practice. · لا توجد درجة نطق بعد."));
+    if (heard.length) pr.append(el("p", "note", "Listening quiz (hearing the difference, not pronunciation): " + heard.filter(x => x.correct).length + " of " + heard.length + " right."));
+    const pl = el("a", null, "Pronunciation practice →"); pl.href = "pronunciation.html"; const pp2 = el("p", "note"); pp2.append(pl); pr.append(pp2);
   }
 
   // ---------- mistakes ----------

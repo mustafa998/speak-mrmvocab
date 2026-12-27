@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronunciation · Nella</title>
+<meta name="description" content="Practise English pronunciation with Nella: listen and repeat, minimal pairs like ship and sheep, difficult sounds and word stress.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261226c">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  @media (max-width:700px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .pr-hero{background:radial-gradient(1000px 380px at 85% -10%,rgba(199,220,60,.16),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(33,184,163,.18),transparent 60%),var(--night);color:#fff;padding:34px 0 80px}
+  .pr-hero h1{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 6px}
+  .pr-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px;letter-spacing:0}
+  .pr-hero p{color:rgba(255,255,255,.78);margin:0;max-width:700px}
+  .pr{margin-top:-52px;position:relative;display:grid;gap:18px}
+  .pad{padding:18px 20px}
+  .honest{display:flex;gap:12px;align-items:flex-start;padding:14px 18px}
+  .honest .dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:#c9ced9}
+  .honest.on .dot{background:#1a9e8c}
+  .honest b{display:block;font:800 15px var(--head);color:var(--ink)}
+  .honest p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+  .tabs{display:flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;width:fit-content;max-width:100%;overflow-x:auto}
+  .tabs button{border:0;background:none;padding:9px 16px;border-radius:999px;font:700 14px var(--body);color:var(--muted);cursor:pointer;min-height:40px;white-space:nowrap}
+  .tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+  .tabs button .ar{font:500 12px var(--arab);margin-left:4px}
+  h2.sec{font-size:19px;margin:0 0 2px}
+  h2.sec .ar,h3 .ar{font:600 13px var(--arab);color:var(--muted);margin-left:8px;letter-spacing:0;display:inline-block}
+  .sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+  .sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .snd{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:12px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px;min-height:84px}
+  .snd:hover{border-color:var(--teal)}
+  .snd[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 3px var(--tealbg)}
+  .snd b{font:800 15px var(--head);color:var(--ink)}
+  .snd .ipa{font:600 13px var(--body);color:var(--tealdk)}
+  .snd .ar{font:500 12px var(--arab);color:var(--muted)}
+  .snd .stat{font-size:11.5px;color:var(--muted);margin-top:auto}
+  .detail{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;scroll-margin-top:84px}
+  .tip{background:#f3fbf9;border-radius:var(--r-sm);padding:12px 14px;font-size:14.5px;margin-bottom:14px}
+  .tip .ar{display:block;margin-top:4px;font:500 13.5px var(--arab);color:var(--muted)}
+  h3{font:800 15.5px var(--head);margin:16px 0 8px;color:var(--ink)}
+  .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:10px}
+  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+  .pair > div + div{border-left:1px solid var(--line)}
+  .items{display:grid;gap:10px}
+  .it{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:10px 12px}
+  .pair .it{border:0;border-radius:0}
+  .it .t{font:800 18px var(--head);color:var(--ink);margin-bottom:6px;word-break:break-word}
+  .it.sent .t{font-size:16px;font-weight:700}
+  .it .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ib{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:0 10px;min-height:38px;font:700 13px var(--body);color:var(--ink);cursor:pointer}
+  .ib:hover{border-color:var(--teal)}
+  .ib.rec{background:var(--coral);border-color:var(--coral);color:#fff}
+  .ib.rec.on{animation:recpulse 1s infinite}
+  @keyframes recpulse{50%{box-shadow:0 0 0 6px rgba(255,107,74,.25)}}
+  .ib[disabled]{opacity:.45;cursor:default}
+  .meter{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px;display:none}
+  .meter i{display:block;height:100%;width:0;background:var(--coral);transition:width .08s}
+  .it.recording .meter{display:block}
+  .res{margin-top:8px;font-size:13.5px;border-radius:var(--r-sm);padding:9px 11px;background:var(--bg)}
+  .res:empty{display:none}
+  .res .band{display:inline-block;padding:2px 10px;border-radius:99px;font:800 12px var(--body);margin-right:6px}
+  .band.good{background:var(--tealbg);color:var(--tealdk)}.band.ok{background:#fff6db;color:#8a6100}.band.work{background:var(--coralbg);color:var(--coraldk)}
+  .res .num{color:var(--muted);font-size:12px}
+  .res ul{margin:6px 0 0;padding-left:18px}
+  .res .wd{display:inline-block;margin:4px 4px 0 0;padding:1px 7px;border-radius:6px;font-weight:700}
+  .wd.good{background:var(--tealbg);color:var(--tealdk)}.wd.ok{background:#fff6db;color:#8a6100}.wd.work{background:var(--coralbg);color:var(--coraldk)}
+  .quiz{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:#fbfcfe}
+  .quiz .q{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .choice{min-width:110px;min-height:46px;border-radius:12px;border:2px solid var(--line2);background:#fff;font:800 17px var(--head);color:var(--ink);cursor:pointer}
+  .choice.right{border-color:#1a9e8c;background:var(--tealbg)}.choice.wrong{border-color:var(--coral);background:var(--coralbg)}
+  .qmsg{font-size:14px;min-height:22px}
+  .score{font:700 13px var(--body);color:var(--muted)}
+  .stress{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .sw{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:12px}
+  .syls{display:flex;gap:4px;margin:6px 0 8px;flex-wrap:wrap}
+  .syl{min-width:44px;min-height:42px;border-radius:10px;border:2px solid var(--line2);background:#fff;font:700 16px var(--head);color:var(--ink);cursor:pointer;padding:0 8px}
+  .syl.right{border-color:#1a9e8c;background:var(--tealbg);text-transform:uppercase}.syl.wrong{border-color:var(--coral);background:var(--coralbg)}
+  .note{font-size:12.5px;color:var(--muted)}
+  .prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .pbox{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:#fff}
+  .pbox b.big{display:block;font:800 26px var(--head);color:var(--ink)}
+  .pbox ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+  .empty{padding:12px;border-radius:var(--r-sm);background:var(--bg);color:var(--muted);font-size:14px}
+  .warn{background:#fff6db;color:#7a5600;padding:10px 12px;border-radius:var(--r-sm);font-size:14px;margin-bottom:10px}
+  @media (max-width:760px){.pad{padding:14px}.pair{grid-template-columns:1fr}.pair > div + div{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="pronunciation.html" aria-current="page">Pronunciation</a><a href="dashboard.html">Progress</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html">Talk with Nella</a>
+  </div>
+</header>
+
+<section class="pr-hero">
+  <div class="w">
+    <span class="eyebrow">🗣️ Pronunciation training</span>
+    <h1>Sound clear in English<span class="ar">تدريب النطق</span></h1>
+    <p>Listen to the model, repeat it, and hear yourself. Practise the sounds Arabic speakers mix up, minimal pairs like ship / sheep, and word stress. · استمع، كرّر، وقارن صوتك.</p>
+  </div>
+</section>
+
+<main class="w pr" id="main">
+  <section class="card honest" id="honest" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <div><b id="honestT">Checking pronunciation scoring…</b><p id="honestP"></p></div>
+  </section>
+
+  <section class="card pad">
+    <div class="tabs" role="tablist" aria-label="Practice type">
+      <button type="button" role="tab" aria-selected="true" data-tab="sounds">Sounds & pairs<span class="ar">الأصوات</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tab="stress">Word stress<span class="ar">النبر</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tab="sentences">Sentences<span class="ar">جمل</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tab="progress">My progress<span class="ar">تقدّمي</span></button>
+    </div>
+    <div id="micWarn" class="warn" hidden style="margin-top:12px"></div>
+
+    <div id="tab-sounds" style="margin-top:16px">
+      <h2 class="sec">Difficult sounds<span class="ar">أصوات صعبة</span></h2>
+      <p class="sub">Choose a sound. Each one has a tip, minimal pairs to listen to and repeat, a listening quiz, words and a sentence.</p>
+      <div class="sounds" id="sounds"></div>
+      <div class="detail" id="detail" hidden></div>
+    </div>
+    <div id="tab-stress" style="margin-top:16px" hidden>
+      <h2 class="sec">Word stress<span class="ar">النبر في الكلمة</span></h2>
+      <p class="sub">Tap the syllable you think is strong (stressed). Then listen and repeat. · اضغط على المقطع الأقوى.</p>
+      <div class="stress" id="stress"></div>
+    </div>
+    <div id="tab-sentences" style="margin-top:16px" hidden>
+      <h2 class="sec">Whole sentences<span class="ar">جمل كاملة</span></h2>
+      <p class="sub">Practise rhythm and linking: listen (normal or slow), say the whole sentence, then listen to yourself.</p>
+      <div class="items" id="sentences"></div>
+    </div>
+    <div id="tab-progress" style="margin-top:16px" hidden>
+      <h2 class="sec">My pronunciation progress<span class="ar">تقدّمي في النطق</span></h2>
+      <p class="sub">Only real results: your quiz answers, and pronunciation scores from the speech-analysis service when your audio was clear enough to judge.</p>
+      <div id="progress"></div>
+    </div>
+  </section>
+  <p class="note">How it works: the model voice is a recorded American English voice. Recognising your words is not the same as judging your pronunciation, so Nella only gives sound-by-sound feedback from a real pronunciation-assessment service, and only when your recording is clear and complete. Your recordings are not stored. · لا نحفظ تسجيلاتك الصوتية.</p>
+</main>
+
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>Pronunciation practice with listen-and-repeat, minimal pairs and word stress.</p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a></p></div>
+  </div>
+</footer>
+
+<script src="supabase-2.120.0.js"></script>
+<script src="pron.js?v=20261227a"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
+  const SOUNDS = window.PRON_SOUNDS, soundById = id => SOUNDS.find(s => s.id === id);
+  let scoring = false, user = null, attempts = [], have = null;
+  const hasAudio = t => !have || have.has(pronSlug(t));
+
+  // ---------- account and scoring status ----------
+  async function session() {
+    let s = (await sb.auth.getSession()).data.session;
+    if (!s) { const r = await sb.auth.signInAnonymously(); s = r.data && r.data.session; }
+    return s;
+  }
+  async function init() {
+    try { const r = await fetch("audio/pron/index.json?v=" + Date.now().toString().slice(0, 7)); if (r.ok) have = new Set(await r.json()); } catch {}
+    const s = (await sb.auth.getSession()).data.session;
+    user = s && !s.user.is_anonymous ? s.user : null;
+    try {
+      const ss = await session();
+      const r = ss ? await sb.functions.invoke("pron-assess", { body: { action: "status" } }) : { data: null };
+      scoring = !!(r.data && r.data.available);
+    } catch { scoring = false; }
+    const h = $("honest"); h.classList.toggle("on", scoring);
+    $("honestT").textContent = scoring ? "Pronunciation scoring is on" : "Practice mode: no pronunciation scores yet";
+    $("honestP").textContent = scoring
+      ? "After you record, a speech-analysis service (Azure Pronunciation Assessment) checks each sound in your audio. If the recording isn't clear or complete enough, you get no score, only a request to try again." + (user ? " Results are saved to your progress." : " Sign in on the main page to save your progress.")
+      : "You can listen, repeat, record yourself and compare, and do the listening quizzes. Nella does not judge your pronunciation until real speech analysis is switched on, so you won't see any made-up scores. · لا توجد درجات للنطق حتى يُفعَّل التحليل الحقيقي للصوت.";
+    if (user) { const r = await sb.from("learner_pron_attempts").select("created_at,kind,item,sound,correct,judged,accuracy,fluency,prosody,problems").order("created_at", { ascending: false }).limit(3000); attempts = r.data || []; }
+    renderSounds(); renderStress(); renderSentences(); renderProgress();
+  }
+
+  // ---------- audio: model playback ----------
+  let cur = null;
+  function play(text, slow) {
+    if (cur) { cur.pause(); }
+    const a = new Audio("audio/pron/" + pronSlug(text) + ".mp3");
+    a.playbackRate = slow ? 0.72 : 1; a.preservesPitch = true; a.webkitPreservesPitch = true;
+    cur = a; return a.play().catch(() => {});
+  }
+
+  // ---------- audio: recording 16 kHz mono WAV ----------
+  let rec = null;
+  async function startRec(maxSec, onLevel, onAutoStop) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-mic");
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+    let heard = false, quietSince = 0, peak = 0; const t0 = performance.now();
+    proc.onaudioprocess = e => {
+      const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+      let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; const rms = Math.sqrt(s / d.length); peak = Math.max(peak, rms);
+      onLevel(Math.min(1, rms * 8));
+      const now = performance.now();
+      if (rms > 0.03) { heard = true; quietSince = 0; } else if (heard) { quietSince = quietSince || now; if (now - quietSince > 1300) onAutoStop(); }
+      if (now - t0 > maxSec * 1000) onAutoStop();
+    };
+    src.connect(proc); proc.connect(ctx.destination);
+    rec = { stream, ctx, proc, src, chunks, get peak() { return peak; }, get heard() { return heard; } };
+  }
+  function stopRec() {
+    if (!rec) return null; const r = rec; rec = null;
+    r.proc.disconnect(); r.src.disconnect(); r.stream.getTracks().forEach(t => t.stop());
+    const rate = r.ctx.sampleRate; r.ctx.close();
+    const len = r.chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(len); let o = 0; r.chunks.forEach(c => { all.set(c, o); o += c.length; });
+    // trim leading/trailing silence (keep a little margin), then resample to 16 kHz
+    const thr = 0.015; let a = 0, b = all.length - 1; while (a < b && Math.abs(all[a]) < thr) a++; while (b > a && Math.abs(all[b]) < thr) b--;
+    a = Math.max(0, a - rate * 0.25 | 0); b = Math.min(all.length, b + rate * 0.3 | 0);
+    const seg = all.subarray(a, b), ratio = rate / 16000, n = Math.floor(seg.length / ratio), pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const s0 = Math.floor(i * ratio), s1 = Math.min(seg.length, Math.floor((i + 1) * ratio)); let s = 0; for (let j = s0; j < s1; j++) s += seg[j]; const v = s / Math.max(1, s1 - s0); pcm[i] = Math.max(-1, Math.min(1, v)) * 32767; }
+    const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf); const w = (p, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(p + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, pcm.length * 2, true);
+    new Int16Array(buf, 44).set(pcm);
+    return { wav: new Blob([buf], { type: "audio/wav" }), seconds: pcm.length / 16000, peak: r.peak, heard: r.heard };
+  }
+  const b64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+
+  function micProblem(e) {
+    const w = $("micWarn"); w.hidden = false;
+    w.textContent = e && e.name === "NotAllowedError" ? "Microphone blocked. Allow the microphone for this site in your browser settings, then try again. · اسمح باستخدام الميكروفون." : "No microphone found on this device. You can still listen and do the quizzes. · لا يوجد ميكروفون.";
+  }
+
+  // ---------- one practice item: listen, slow, record, my recording, result ----------
+  function item(text, opt = {}) {
+    const box = el("div", "it" + (text.split(" ").length > 1 ? " sent" : ""));
+    box.append(el("div", "t", text));
+    const row = el("div", "row"), res = el("div", "res"), meter = el("div", "meter"); meter.append(el("i"));
+    const lb = el("button", "ib", "▶ Listen"), sb2 = el("button", "ib", "🐢 Slow"), rb = el("button", "ib rec", "🎙 Repeat"), mb = el("button", "ib", "▶ Me");
+    [lb, sb2, rb, mb].forEach(b => { b.type = "button"; }); mb.disabled = true;
+    lb.setAttribute("aria-label", "Listen to " + text); sb2.setAttribute("aria-label", "Listen slowly to " + text); rb.setAttribute("aria-label", "Record yourself saying " + text); mb.setAttribute("aria-label", "Play your recording");
+    lb.onclick = () => play(text); sb2.onclick = () => play(text, true);
+    if (!hasAudio(text)) { lb.disabled = sb2.disabled = true; lb.title = sb2.title = "Model recording not available yet"; }
+    let myUrl = null, busy = false;
+    mb.onclick = () => { if (myUrl) { if (cur) cur.pause(); cur = new Audio(myUrl); cur.play(); } };
+    const finish = async () => {
+      if (!box.classList.contains("recording")) return;
+      box.classList.remove("recording"); rb.classList.remove("on"); rb.textContent = "🎙 Repeat";
+      const r = stopRec(); if (!r) return;
+      if (myUrl) URL.revokeObjectURL(myUrl); myUrl = URL.createObjectURL(r.wav); mb.disabled = false;
+      res.innerHTML = "";
+      if (!r.heard || r.peak < 0.03 || r.seconds < 0.3) { res.append("We couldn't hear you. Speak a little louder or closer to the microphone, then try again. · لم نسمعك بوضوح."); return; }
+      if (!scoring) { res.append("Now press ▶ Me and compare your voice with ▶ Listen. (No score: pronunciation scoring isn't switched on.)"); return; }
+      busy = true; rb.disabled = true; res.append("Checking your pronunciation… · جارٍ التحقّق…");
+      try {
+        await session();
+        const { data, error } = await sb.functions.invoke("pron-assess", { body: { action: "assess", text, item: opt.item || text, sound: opt.sound || null, audio: await b64(r.wav) } });
+        res.innerHTML = "";
+        if (error) { let m = "Could not check this time. Please try again."; try { const j = await error.context.json(); if (j.error) m = j.error; } catch {} res.append(m); }
+        else showResult(res, data, text);
+        if (data && data.saved) attempts.unshift({ created_at: new Date().toISOString(), kind: "speak", item: opt.item || text, sound: opt.sound || null, judged: data.judged, accuracy: data.scores && data.scores.accuracy, fluency: data.scores && data.scores.fluency, prosody: data.scores && data.scores.prosody, problems: data.problems || [] });
+      } catch (e) { res.innerHTML = ""; res.append("Could not check this time. Please try again."); }
+      busy = false; rb.disabled = false;
+    };
+    rb.onclick = async () => {
+      if (busy) return;
+      if (box.classList.contains("recording")) return finish();
+      if (rec) return;   // another item is recording
+      try {
+        await startRec(text.split(" ").length > 1 ? 12 : 4, v => { meter.firstChild.style.width = (v * 100) + "%"; }, () => finish());
+        box.classList.add("recording"); rb.classList.add("on"); rb.textContent = "■ Stop"; res.innerHTML = ""; res.append("Speak now… · تكلّم الآن");
+      } catch (e) { micProblem(e); }
+    };
+    row.append(lb, sb2, rb, mb); box.append(row, meter, res);
+    return box;
+  }
+
+  const EX = { "i": "sheep", "iː": "sheep", "ɪ": "ship", "s": "sink", "θ": "think", "z": "zoo", "d": "day", "ð": "they", "t": "tin", "b": "bark", "p": "park", "f": "fan", "v": "van", "ɛ": "bed", "e": "bed", "æ": "bad", "ʌ": "cut", "ɑ": "cot", "ʃ": "share", "tʃ": "chair", "ɝ": "bird", "ə": "about", "u": "food", "ʊ": "book", "oʊ": "go", "eɪ": "day" };
+  const bandOf = a => a >= 85 ? ["good", "Clear", "واضح"] : a >= 70 ? ["ok", "Mostly clear", "واضح غالباً"] : ["work", "Needs practice", "يحتاج تدريب"];
+  function showResult(res, d, text) {
+    if (!d.judged) {
+      const why = { too_short: "The recording was too short.", no_speech: "No speech was found in the recording.", not_recognised: "The audio wasn't clear enough.", words_unclear: "Not every word could be heard clearly" + (d.heard ? " (heard: “" + d.heard + "”)" : "") + ".", low_confidence: "The audio wasn't clear enough." }[d.reason] || "The audio wasn't clear enough.";
+      res.append(why + " So there is no pronunciation feedback this time: say the whole " + (d.sentence ? "sentence" : "word") + " clearly and try again. · لا يوجد تقييم هذه المرة لأن التسجيل غير واضح.");
+      return;
+    }
+    const s = d.scores, [cls, en, ar] = bandOf(s.accuracy);
+    const top = el("div"); const b = el("span", "band " + cls, en + " · " + ar); top.append(b);
+    const nums = ["sound accuracy " + Math.round(s.accuracy)]; if (d.sentence && s.fluency != null) nums.push("fluency " + Math.round(s.fluency)); if (d.sentence && s.prosody != null) nums.push("rhythm & intonation " + Math.round(s.prosody));
+    top.append(el("span", "num", nums.join(" · ") + " (out of 100, Azure)")); res.append(top);
+    if (d.sentence && d.words) { const wl = el("div"); d.words.forEach(w => { if (typeof w.accuracy === "number") wl.append(el("span", "wd " + bandOf(w.accuracy)[0], w.word)); }); res.append(wl); }
+    if (d.problems && d.problems.length) {
+      const u = el("ul");
+      d.problems.slice(0, 4).forEach(p => {
+        const li = el("li"); let t = "The /" + p.phoneme + "/ sound in “" + p.word + "” was not clear";
+        if (p.heardAs) t += ": it sounded closer to /" + p.heardAs + "/" + (EX[p.heardAs] ? " (as in “" + EX[p.heardAs] + "”)" : "");
+        li.append(t + ". ");
+        const S = p.sound && soundById(p.sound);
+        if (S) { const a = el("a", null, "Practise " + S.title); a.href = "#sound=" + S.id; a.onclick = e => { e.preventDefault(); openTab("sounds"); openSound(S.id); }; li.append(a); }
+        u.append(li);
+      });
+      res.append(u);
+    } else res.append(el("div", "note", "No clearly weak sounds found in this recording."));
+  }
+
+  // ---------- sounds tab ----------
+  const listenStats = sid => { const a = attempts.filter(x => x.kind === "listen" && x.sound === sid); return a.length ? { n: a.length, ok: a.filter(x => x.correct).length } : null; };
+  function renderSounds() {
+    const g = $("sounds"); g.innerHTML = "";
+    SOUNDS.forEach(s => {
+      const b = el("button", "snd"); b.type = "button"; b.dataset.id = s.id; b.setAttribute("aria-pressed", "false");
+      b.append(el("b", null, s.title), el("span", "ipa", s.a + " · " + s.b), el("span", "ar", s.ar));
+      const st = listenStats(s.id); if (st && st.n >= 5) b.append(el("span", "stat", "Quiz: " + st.ok + "/" + st.n + " heard right"));
+      b.onclick = () => openSound(s.id); g.append(b);
+    });
+    const m = location.hash.match(/sound=([a-z-]+)/); if (m && soundById(m[1])) openSound(m[1]);
+  }
+  function openSound(id) {
+    const s = soundById(id); if (!s) return;
+    document.querySelectorAll(".snd").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"));
+    history.replaceState(null, "", "#sound=" + id);
+    const d = $("detail"); d.hidden = false; d.innerHTML = "";
+    const h = el("h2", "sec", s.title + " · " + s.a + " and " + s.b); h.append(el("span", "ar", s.ar)); d.append(h);
+    const tip = el("div", "tip", s.tip); tip.append(el("span", "ar", s.tipAr)); d.append(tip);
+    if (s.pairs.length) {
+      d.append(el("h3", null, "Minimal pairs: listen and repeat"));
+      const ps = el("div", "pairs");
+      s.pairs.forEach(([x, y]) => { const p = el("div", "pair"); const a = el("div"), b = el("div"); a.append(item(x, { sound: s.id, item: x })); b.append(item(y, { sound: s.id, item: y })); p.append(a, b); ps.append(p); });
+      d.append(ps);
+      d.append(el("h3", null, "Listening quiz: which word do you hear?"));
+      d.append(quiz(s));
+    }
+    d.append(el("h3", null, "Words"));
+    const ws = el("div", "words"); s.words.forEach(w => ws.append(item(w, { sound: s.id }))); d.append(ws);
+    d.append(el("h3", null, "Sentence"));
+    d.append(item(s.sentence, { sound: s.id }));
+    d.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function quiz(s) {
+    const q = el("div", "quiz"); const ROUNDS = 6; let round = 0, right = 0, target = null, answered = false;
+    const msg = el("div", "qmsg"), sc = el("div", "score"), qrow = el("div", "q"), playB = el("button", "ib", "▶ Play the word"), next = el("button", "ib", "Next →");
+    playB.type = next.type = "button";
+    const choices = el("div", "q");
+    const newRound = () => {
+      answered = false; next.hidden = true; msg.textContent = "Press play, then choose the word you heard. · اختر الكلمة التي سمعتها.";
+      const ok2 = s.pairs.filter(pp => hasAudio(pp[0]) && hasAudio(pp[1])); if (!ok2.length) { msg.textContent = "This quiz isn't available yet."; return; }
+      const pair = ok2[Math.floor(Math.random() * ok2.length)]; target = pair[Math.random() < .5 ? 0 : 1];
+      choices.innerHTML = "";
+      pair.forEach(wd => { const c = el("button", "choice", wd); c.type = "button"; c.onclick = () => answer(c, wd, pair); choices.append(c); });
+      sc.textContent = "Round " + (round + 1) + " of " + ROUNDS + " · " + right + " right";
+      play(target);
+    };
+    const answer = (c, wd, pair) => {
+      if (answered) return; answered = true; round++;
+      const ok = wd === target; if (ok) right++;
+      c.classList.add(ok ? "right" : "wrong"); if (!ok) [...choices.children].find(x => x.textContent === target).classList.add("right");
+      msg.textContent = ok ? "Right! It was “" + target + "”. · صحيح" : "It was “" + target + "”. Listen again to both. · الكلمة كانت " + target;
+      sc.textContent = "Round " + round + " of " + ROUNDS + " · " + right + " right";
+      if (user) sb.rpc("save_pron_practice", { p: { kind: "listen", item: target, sound: s.id, correct: ok } }).then(r => { if (!r.error) attempts.unshift({ created_at: new Date().toISOString(), kind: "listen", item: target, sound: s.id, correct: ok }); });
+      if (round >= ROUNDS) { next.textContent = "Play again ↻"; msg.textContent += "  Done: " + right + " of " + ROUNDS + "."; round = 0; right = 0; } else next.textContent = "Next →";
+      next.hidden = false;
+    };
+    playB.onclick = () => target ? play(target) : newRound();
+    next.onclick = newRound;
+    qrow.append(playB, next); next.hidden = true;
+    msg.textContent = "Press play to start. · اضغط تشغيل للبدء.";
+    q.append(qrow, choices, msg, sc);
+    if (!user) q.append(el("div", "note", "Sign in on the main page to save your quiz results."));
+    return q;
+  }
+
+  // ---------- stress tab ----------
+  function renderStress() {
+    const g = $("stress"); g.innerHTML = "";
+    window.PRON_STRESS.forEach(x => {
+      const c = el("div", "sw"); const syls = el("div", "syls"); const msg = el("div", "note", "Which part is strong?"); let done = false;
+      x.s.forEach((sy, i) => {
+        const b = el("button", "syl", sy); b.type = "button";
+        b.onclick = () => {
+          if (done) return; done = true; const ok = i === x.k;
+          b.classList.add(ok ? "right" : "wrong"); syls.children[x.k].classList.add("right");
+          msg.textContent = (ok ? "Right! " : "Not quite. ") + x.s.map((t, j) => j === x.k ? t.toUpperCase() : t).join("·") + " · " + (ok ? "صحيح" : "استمع وكرّر");
+          play(x.w);
+          if (user) sb.rpc("save_pron_practice", { p: { kind: "stress", item: x.w, sound: null, correct: ok } }).then(r => { if (!r.error) attempts.unshift({ created_at: new Date().toISOString(), kind: "stress", item: x.w, correct: ok }); });
+        };
+        syls.append(b);
+      });
+      const it = item(x.w, { item: x.w }); it.style.border = "0"; it.style.padding = "0"; it.querySelector(".t").remove();
+      c.append(el("div", "note", x.w), syls, msg, it); g.append(c);
+    });
+  }
+  function renderSentences() { const g = $("sentences"); g.innerHTML = ""; window.PRON_SENTENCES.forEach(t => g.append(item(t))); }
+
+  // ---------- progress (real data only) ----------
+  function renderProgress() {
+    const box = $("progress"); box.innerHTML = "";
+    if (!user) { const e = el("div", "empty"); e.append("Sign in to save and see your progress. · سجّل الدخول لترى تقدّمك. "); const a = el("a", null, "Sign in on the main page"); a.href = "index.html"; e.append(a); box.append(e); return; }
+    const listen = attempts.filter(x => x.kind === "listen"), stress = attempts.filter(x => x.kind === "stress"), speak = attempts.filter(x => x.kind === "speak"), judged = speak.filter(x => x.judged && x.accuracy != null);
+    const g = el("div", "prog");
+    const pb = (t, big, lines, note) => { const d = el("div", "pbox"); d.append(el("div", "note", t), el("b", "big", big)); if (lines && lines.length) { const u = el("ul"); lines.forEach(l => u.append(el("li", null, l))); d.append(u); } if (note) d.append(el("div", "note", note)); g.append(d); };
+    // hearing the difference (perception, not pronunciation)
+    if (listen.length) {
+      const by = SOUNDS.filter(s => s.pairs.length).map(s => { const a = listen.filter(x => x.sound === s.id); return a.length >= 5 ? s.title + ": " + a.filter(x => x.correct).length + "/" + a.length + " right" : null; }).filter(Boolean);
+      pb("Hearing the difference (listening quiz)", listen.filter(x => x.correct).length + " / " + listen.length, by, "This measures your listening, not your pronunciation. Sounds with 5+ answers are listed.");
+    } else pb("Hearing the difference (listening quiz)", "—", [], "Do a listening quiz in Sounds & pairs.");
+    if (stress.length) pb("Word stress quiz", stress.filter(x => x.correct).length + " / " + stress.length, [], "Your answers in the word stress tab.");
+    // speaking: only judged Azure results
+    if (!scoring && !judged.length) pb("Pronunciation scores", "Not measured", [], "Scores appear only when real pronunciation assessment is switched on and your recording is clear enough.");
+    else if (!judged.length) pb("Pronunciation scores", "—", [speak.length ? speak.length + " recordings were not clear enough to judge" : "No checked recordings yet"], "Record yourself in any tab to get checked results.");
+    else {
+      const avg = a => a.reduce((x, y) => x + Number(y.accuracy), 0) / a.length;
+      const lines = [judged.length + " judged recordings" + (speak.length > judged.length ? " (" + (speak.length - judged.length) + " too unclear to judge)" : "")];
+      if (judged.length >= 10) { const r = judged.slice(0, 5), o = judged.slice(5, 10); const d = avg(r) - avg(o); lines.push("Last 5: " + Math.round(avg(r)) + " · 5 before: " + Math.round(avg(o)) + (Math.abs(d) >= 5 ? (d > 0 ? " ▲ better" : " ▼ lower") : " · about the same")); }
+      else lines.push("A trend needs 10 judged recordings.");
+      pb("Sound accuracy (Azure, out of 100)", String(Math.round(avg(judged.slice(0, 10)))), lines, "Average of your latest " + Math.min(10, judged.length) + " judged recordings.");
+      const cnt = {}; judged.slice(0, 50).forEach(x => (x.problems || []).forEach(p => { const k = p.sound || ("/" + p.phoneme + "/"); cnt[k] = (cnt[k] || 0) + 1; }));
+      const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => (soundById(k) ? soundById(k).title : k) + ": weak in " + n + " recordings");
+      pb("Sounds to work on", top.length ? String(top.length) : "0", top.length ? top : ["No sound was clearly weak in your recent recordings."], "From your last 50 judged recordings.");
+    }
+    box.append(g);
+  }
+
+  // ---------- tabs ----------
+  const tabs = [...document.querySelectorAll(".tabs button")];
+  function openTab(t) { tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false")); ["sounds", "stress", "sentences", "progress"].forEach(k => $("tab-" + k).hidden = k !== t); if (t === "progress") renderProgress(); }
+  tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
+  init();
+}
+</script>
+</body>
+</html>
