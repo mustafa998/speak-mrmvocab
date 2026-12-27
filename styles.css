@@ -785,3 +785,17 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 @media (max-width:640px){#sLesson{margin:4px 12px 0}}
 #assess.pulse{animation:assessPulse 1.4s ease-in-out 4}
 @keyframes assessPulse{50%{box-shadow:0 0 0 6px rgba(199,220,60,.55)}}
+
+/* shared sign-in box (pronunciation, programs, dashboard) */
+.nauth{margin:0 0 14px}
+.nauth-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:100%;padding:11px 16px;border-radius:16px;border:1.5px dashed var(--line2);background:#fff;color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.nauth-open b{font:700 15px var(--head)}
+.nauth-open small{color:var(--muted);font-size:13.5px}
+.nauth-open:hover{border-color:var(--tealdk);background:#f6fbfa}
+.nauth-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 14px;border-radius:14px;background:#f2faf8;border:1px solid var(--line);font-size:14px}
+.nauth-who{font-weight:700;color:var(--tealdk)}
+.nauth-ar{color:var(--muted);flex:1 1 auto}
+.nauth-link{background:none;border:0;color:var(--tealdk);font:600 14px var(--body);cursor:pointer;padding:6px 4px;text-decoration:none;border-radius:8px}
+.nauth-link:hover{background:rgba(0,0,0,.05)}
+.nauth #signin{padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.nauth #signin .or{width:100%;text-align:center;color:var(--muted);font-size:13px;margin:2px 0}

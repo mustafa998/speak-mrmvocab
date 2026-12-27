@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261226c">
+<link rel="stylesheet" href="styles.css?v=20261228a">
 <style>
   .nav nav{display:flex;margin-left:auto}
   .nav .btn{margin-left:0}
@@ -132,6 +132,7 @@
 </section>
 
 <main class="w pg-main" id="top">
+  <div id="authbox"></div>
   <!-- program chooser -->
   <section class="card" id="chooser" aria-labelledby="chTitle">
     <div class="band"><span id="chTitle">Find your program</span><span class="ar">اختر برنامجك</span></div>
@@ -156,7 +157,7 @@
     <div class="pg-pad" id="viewBody"></div>
   </section>
 
-  <div class="signin-note" id="saveNote" hidden>Your progress is saved on this device. <a href="index.html">Sign in on the main page</a> to keep it on all your devices. · <span class="ar">تقدّمك محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك.</span></div>
+  <div class="signin-note" id="saveNote" hidden>Your progress is saved on this device. Sign in (above) to keep it on all your devices. · <span class="ar">تقدّمك محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك.</span></div>
 </main>
 
 <footer class="site">
@@ -169,6 +170,7 @@
 
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261226a"></script>
+<script src="auth.js?v=20261228a"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -183,6 +185,7 @@
   const rec = (p, l) => ((prog[p] = prog[p] || {})[l] = prog[p][l] || {});
   const sb = window.supabase ? window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY") : null;
   let user = null;
+  if (sb) { let first = true; NellaAuth.mount($("authbox"), sb, { onUser() { if (first) { first = false; return; } location.reload(); } }); }
   async function loadAccount() {
     if (!sb) return;
     try {

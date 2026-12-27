@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261226c">
+<link rel="stylesheet" href="styles.css?v=20261228a">
 <style>
   .nav nav{display:flex;margin-left:auto}
   .nav .btn{margin-left:0}
@@ -142,6 +142,7 @@
 </section>
 
 <main class="w db" id="main">
+  <div id="authbox"></div>
   <section class="card gate" id="gate"><h2>Loading your progress…</h2><p class="ar">جارٍ تحميل تقدّمك…</p></section>
   <div id="dash" hidden>
     <div class="kpis" id="kpis"></div>
@@ -213,6 +214,7 @@
 
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261226a"></script>
+<script src="auth.js?v=20261228a"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -234,8 +236,8 @@
 
   async function load() {
     const s = (await sb.auth.getSession()).data.session;
-    if (!s) return gate("Sign in to see your progress", "Your progress is saved only when you are signed in. · سجّل الدخول لترى تقدّمك.", ["Sign in on the main page", "index.html"]);
-    if (s.user.is_anonymous) return gate("You are talking as a guest", "Guest calls are not saved, so there is no progress to show. Sign in (free) to start saving it. · مكالمات الضيوف لا تُحفظ.", ["Sign in on the main page", "index.html"]);
+    if (!s) return gate("Sign in to see your progress", "Your progress is saved only when you are signed in. · سجّل الدخول لترى تقدّمك.");
+    if (s.user.is_anonymous) return gate("You are talking as a guest", "Guest calls are not saved, so there is no progress to show. Sign in (above, free) to start saving it. · مكالمات الضيوف لا تُحفظ.");
     const q = (t, sel, o) => { let r = sb.from(t).select(sel); if (o) r = r.order(o, { ascending: false }); return r.limit(1000); };
     const [prof, lv, ses, mk, voc, pp, pa] = await Promise.all([
       sb.from("learner_profiles").select("cefr_level,level_report,goals,updated_at").maybeSingle(),
@@ -540,7 +542,7 @@
   }
 
   load().catch(e => gate("Could not load your progress", String(e && e.message || e)));
-  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") location.reload(); });
+  { let first = true; NellaAuth.mount($("authbox"), sb, { onUser() { if (first) { first = false; return; } location.reload(); } }); }
 }
 </script>
 </body>
