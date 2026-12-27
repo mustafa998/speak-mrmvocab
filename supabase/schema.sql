@@ -565,3 +565,40 @@ begin
   delete from pron_usage          where user_id = uid;
   delete from learner_profiles    where user_id = uid;
 end $function$;
+
+-- ===== Challenges & gamification (applied as migration gamification_challenges) =====
+alter table public.learner_sessions add column if not exists challenge_ref text
+  check (challenge_ref is null or challenge_ref ~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|d30:[0-9]{1,2})$');
+alter table public.learner_profiles add column if not exists game jsonb not null default '{}';
+-- record_session also stores metrics.challenge in challenge_ref
+do $mig$
+declare d text := pg_get_functiondef('public.record_session(jsonb)'::regprocedure);
+begin
+  if position('challenge_ref' in d) = 0 then
+    d := replace(d, 'learner_words, learner_turns)', 'learner_words, learner_turns, challenge_ref)');
+    d := replace(d, 'then least((mt->>''turns'')::int, 10000) end);',
+      'then least((mt->>''turns'')::int, 10000) end,
+    case when mt->>''challenge'' ~ ''^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|d30:([1-9]|[12][0-9]|30))$'' then mt->>''challenge'' end);');
+    if position('challenge_ref)' in d) = 0 or position('mt->>''challenge''' in d) = 0 then raise exception 'record_session patch failed'; end if;
+    execute d;
+  end if;
+end $mig$;
+create or replace function public.save_game_settings(p jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g jsonb; k text;
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  if (select is_anonymous from auth.users where id = uid) then raise exception 'guests cannot save'; end if;
+  insert into learner_profiles(user_id) values (uid) on conflict do nothing;
+  select game into g from learner_profiles where user_id = uid;
+  g := coalesce(g, '{}');
+  if p ? 'weekly_goal_min' and (p->>'weekly_goal_min') ~ '^[0-9]{1,3}$' and (p->>'weekly_goal_min')::int between 5 and 300 then
+    g := g || jsonb_build_object('weekly_goal_min', (p->>'weekly_goal_min')::int); end if;
+  foreach k in array array['w7_start','d30_start'] loop
+    if p ? k and (p->>k) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$' then g := g || jsonb_build_object(k, p->>k); end if;
+  end loop;
+  update learner_profiles set game = g, updated_at = now() where user_id = uid;
+  return g;
+end $$;
+revoke all on function public.save_game_settings(jsonb) from public, anon;
+grant execute on function public.save_game_settings(jsonb) to authenticated;
