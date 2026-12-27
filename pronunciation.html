@@ -117,7 +117,6 @@
 </section>
 
 <main class="w pr" id="main">
-  <div id="authbox"></div>
   <section class="card honest" id="honest" aria-live="polite">
     <span class="dot" aria-hidden="true"></span>
     <div><b id="honestT">Checking pronunciation scoring…</b><p id="honestP"></p></div>
@@ -166,7 +165,6 @@
 
 <script src="supabase-2.120.0.js"></script>
 <script src="pron.js?v=20261228a"></script>
-<script src="auth.js?v=20261228a"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -194,14 +192,11 @@
     const h = $("honest"); h.classList.toggle("on", scoring);
     $("honestT").textContent = scoring ? "Pronunciation scoring is on" : "Practice mode: no pronunciation scores yet";
     $("honestP").textContent = scoring
-      ? "After you record, a speech-analysis service (Azure Pronunciation Assessment) checks each sound in your audio. If the recording isn't clear or complete enough, you get no score, only a request to try again." + (user ? " Results are saved to your progress." : " Sign in (above) to save your progress.")
+      ? "After you record, a speech-analysis service (Azure Pronunciation Assessment) checks each sound in your audio. If the recording isn't clear or complete enough, you get no score, only a request to try again." + (user ? " Results are saved to your progress." : " Sign in on the main page to save your progress.")
       : "You can listen, repeat, record yourself and compare, and do the listening quizzes. Nella does not judge your pronunciation until real speech analysis is switched on, so you won't see any made-up scores. · لا توجد درجات للنطق حتى يُفعَّل التحليل الحقيقي للصوت.";
     if (user) { const r = await sb.from("learner_pron_attempts").select("created_at,kind,item,sound,correct,judged,accuracy,fluency,prosody,problems").order("created_at", { ascending: false }).limit(3000); attempts = r.data || []; }
     renderSounds(); renderStress(); renderSentences(); renderProgress();
   }
-  // shared sign-in box: one sign-in for the whole site; reload the page data when the account changes
-  let firstUser = true;
-  NellaAuth.mount($("authbox"), sb, { onUser() { if (firstUser) { firstUser = false; return; } location.reload(); } });
 
   // ---------- audio: model playback ----------
   let cur = null;
