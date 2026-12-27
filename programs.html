@@ -132,7 +132,6 @@
 </section>
 
 <main class="w pg-main" id="top">
-  <div id="authbox"></div>
   <!-- program chooser -->
   <section class="card" id="chooser" aria-labelledby="chTitle">
     <div class="band"><span id="chTitle">Find your program</span><span class="ar">اختر برنامجك</span></div>
@@ -157,7 +156,7 @@
     <div class="pg-pad" id="viewBody"></div>
   </section>
 
-  <div class="signin-note" id="saveNote" hidden>Your progress is saved on this device. Sign in (above) to keep it on all your devices. · <span class="ar">تقدّمك محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك.</span></div>
+  <div class="signin-note" id="saveNote" hidden>Your progress is saved on this device. <a href="index.html">Sign in on the main page</a> to keep it on all your devices. · <span class="ar">تقدّمك محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك.</span></div>
 </main>
 
 <footer class="site">
@@ -170,7 +169,6 @@
 
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261226a"></script>
-<script src="auth.js?v=20261228a"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -185,7 +183,6 @@
   const rec = (p, l) => ((prog[p] = prog[p] || {})[l] = prog[p][l] || {});
   const sb = window.supabase ? window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY") : null;
   let user = null;
-  if (sb) { let first = true; NellaAuth.mount($("authbox"), sb, { onUser() { if (first) { first = false; return; } location.reload(); } }); }
   async function loadAccount() {
     if (!sb) return;
     try {
