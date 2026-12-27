@@ -127,7 +127,7 @@
   <div class="w">
     <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
     <nav aria-label="Sections">
-      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="pronunciation.html">Pronunciation</a><a href="dashboard.html" aria-current="page">Progress</a>
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="dashboard.html" aria-current="page">Progress</a>
     </nav>
     <a class="btn btn-primary" href="index.html">Talk with Nella</a>
   </div>
@@ -208,7 +208,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Your progress, from your own saved calls. A1 to C1.</p></div>
-    <div><p><a href="programs.html">Learning programs</a> · <a href="pronunciation.html">Pronunciation</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
   </div>
 </footer>
 
@@ -403,7 +403,6 @@
       pr.append(el("div", "src", "Source: Azure pronunciation assessment of your " + judged.length + " clear recordings (unclear ones are not scored)."));
     } else pr.append(el("p", "note", "No pronunciation score yet. Scores come only from real speech analysis of clear recordings in Pronunciation practice. · لا توجد درجة نطق بعد."));
     if (heard.length) pr.append(el("p", "note", "Listening quiz (hearing the difference, not pronunciation): " + heard.filter(x => x.correct).length + " of " + heard.length + " right."));
-    const pl = el("a", null, "Pronunciation practice →"); pl.href = "pronunciation.html"; const pp2 = el("p", "note"); pp2.append(pl); pr.append(pp2);
   }
 
   // ---------- mistakes ----------
