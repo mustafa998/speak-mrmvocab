@@ -164,7 +164,7 @@
 </footer>
 
 <script src="supabase-2.120.0.js"></script>
-<script src="pron.js?v=20261227a"></script>
+<script src="pron.js?v=20261228a"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -202,7 +202,7 @@
   let cur = null;
   function play(text, slow) {
     if (cur) { cur.pause(); }
-    const a = new Audio("audio/pron/" + pronSlug(text) + ".mp3");
+    const a = new Audio("audio/pron/" + pronSlug(text) + ".mp3?v=2");
     a.playbackRate = slow ? 0.72 : 1; a.preservesPitch = true; a.webkitPreservesPitch = true;
     cur = a; return a.play().catch(() => {});
   }
@@ -340,6 +340,7 @@
     const d = $("detail"); d.hidden = false; d.innerHTML = "";
     const h = el("h2", "sec", s.title + " · " + s.a + " and " + s.b); h.append(el("span", "ar", s.ar)); d.append(h);
     const tip = el("div", "tip", s.tip); tip.append(el("span", "ar", s.tipAr)); d.append(tip);
+    if (s.checkNote && scoring) { const w = el("div", "warn", "⚠️ " + s.checkNote); w.append(el("span", "ar", " " + s.checkNoteAr)); d.append(w); }
     if (s.pairs.length) {
       d.append(el("h3", null, "Minimal pairs: listen and repeat"));
       const ps = el("div", "pairs");

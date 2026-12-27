@@ -7,7 +7,7 @@
 //   POST { action: "assess", text, item, sound, audio(base64 WAV 16 kHz mono PCM16) }
 //        -> { judged, reason?, scores?, words?, problems?, saved }
 //
-// Secrets (Supabase -> Edge Functions -> Secrets): AZURE_SPEECH_KEY, AZURE_SPEECH_REGION (e.g. westeurope).
+// Secrets (Supabase -> Edge Functions -> Secrets): AZURE_SPEECH_KEY, AZURE_SPEECH_REGION (e.g. swedencentral).
 // Without them the function answers { available: false } and the page offers practice without scoring.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -49,10 +49,11 @@ export function judge(text: string, az: any, seconds: number) {
   if (missing.length || (scores.completeness ?? 0) < 80 || words.filter((w: any) => w.error !== "Insertion").length < expected)
     return { judged: false, reason: "words_unclear", heard: nb.Display || nb.Lexical || "" };
   if (typeof nb.Confidence === "number" && nb.Confidence < 0.4) return { judged: false, reason: "low_confidence", heard: nb.Display || "" };
-  // Problems: only clearly weak sounds (accuracy < 60) inside words that were found.
+  // Problems, only with clear evidence inside words that were found: a weak sound (accuracy < 60), or a sound
+  // that Azure heard as a different sound (its top guess differs) with accuracy below 90 (e.g. think -> "sink").
   const problems: any[] = [];
   for (const w of words) for (const p of w.phonemes)
-    if (typeof p.acc === "number" && p.acc < 60) problems.push({ word: w.word, phoneme: p.p, acc: Math.round(p.acc), heardAs: p.heardAs, sound: SOUND_OF[p.p] || (p.heardAs && SOUND_OF[p.heardAs]) || null });
+    if (typeof p.acc === "number" && (p.acc < 60 || (p.heardAs && p.acc < 90))) problems.push({ word: w.word, phoneme: p.p, acc: Math.round(p.acc), heardAs: p.heardAs, sound: SOUND_OF[p.p] || (p.heardAs && SOUND_OF[p.heardAs]) || null });
   return { judged: true, scores, words, problems };
 }
 
@@ -99,8 +100,19 @@ Deno.serve(async (req) => {
       "Pronunciation-Assessment": btoa(JSON.stringify(p)) },
     body: audio as BodyInit,
   });
-  let r = await call(params);
-  if (r.status === 400 && sentence) { delete params.EnableProsodyAssessment; r = await call(params); }
+  // The free Azure tier (F0) runs one assessment at a time: when busy (429), wait briefly and retry.
+  const callRetry = async (p: Record<string, unknown>) => {
+    let res = await call(p);
+    for (const wait of [350, 700, 1200, 2000]) {
+      if (res.status !== 429) break;
+      await new Promise(ok => setTimeout(ok, wait + Math.random() * 300));
+      res = await call(p);
+    }
+    return res;
+  };
+  let r = await callRetry(params);
+  if (r.status === 400 && sentence) { delete params.EnableProsodyAssessment; r = await callRetry(params); }
+  if (r.status === 429) return json({ error: "Many learners are practising right now. Please try again in a few seconds." }, 503, origin);
   if (!r.ok) { console.error("azure", r.status, (await r.text()).slice(0, 300)); return json({ error: "The pronunciation service did not answer. Please try again." }, 502, origin); }
   const result = judge(text, await r.json(), wavSeconds(audio)) as any;
 
