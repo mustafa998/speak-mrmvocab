@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenges · Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261228b">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  @media (max-width:700px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .ch-hero{background:radial-gradient(900px 380px at 90% -10%,rgba(249,115,22,.22),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(199,220,60,.16),transparent 60%),var(--night);color:#fff;padding:34px 0 84px}
+  .ch-hero h1{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 6px}
+  .ch-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px;letter-spacing:0}
+  .ch-hero p{color:rgba(255,255,255,.75);margin:0;max-width:680px}
+  .ch{margin-top:-60px;position:relative;display:grid;gap:18px;padding-bottom:40px}
+  .pad{padding:18px 20px}
+  h2.sec{font:800 19px var(--head);margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  h2.sec .ar{font:500 14px var(--body);color:var(--muted)}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh-1);display:flex;gap:12px;align-items:center}
+  .stat .ic{font-size:30px;line-height:1;flex:none}
+  .stat .k{font:700 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stat .k .ar{text-transform:none;letter-spacing:0;font-weight:500;margin-left:4px}
+  .stat .v{font:800 26px/1.1 var(--head);color:var(--ink)}
+  .stat .v small{font:600 13px var(--body);color:var(--muted);margin-left:3px}
+  .stat .s{font-size:12.5px;color:var(--muted)}
+  .today{display:grid;grid-template-columns:auto 1fr auto;gap:14px 18px;align-items:center;padding:20px;border-radius:var(--r);background:linear-gradient(135deg,#fff7ed,#fefce8);border:1.5px solid #fdba74;box-shadow:var(--sh-1)}
+  .today .big{font-size:54px;line-height:1}
+  .today .lab{font:700 12px var(--body);color:#c2410c;text-transform:uppercase;letter-spacing:.05em}
+  .today h3{font:800 22px var(--head);margin:2px 0}
+  .today h3 .ar{font:500 15px var(--body);color:var(--muted);margin-left:8px}
+  .today p{margin:4px 0 0;color:var(--ink)}
+  .today .done{font:700 15px var(--body);color:#15803d;background:#dcfce7;border-radius:999px;padding:8px 14px;white-space:nowrap}
+  .btn-go{min-height:48px;white-space:nowrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .bar{height:14px;border-radius:999px;background:#eef2f6;overflow:hidden;margin:10px 0 6px}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--lime))}
+  .goalpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .goalpick button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line2);background:#fff;font:600 13.5px var(--body);cursor:pointer;color:var(--ink)}
+  .goalpick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0}
+  .step{border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:#fff;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px;align-items:center}
+  .step .si{font-size:24px;filter:grayscale(1);opacity:.55}
+  .step b{font:700 12.5px var(--head);color:var(--ink)}
+  .step.ok{border-color:#86efac;background:#f0fdf4}.step.ok .si{filter:none;opacity:1}
+  .step.now{border-color:var(--orange,#f97316);box-shadow:0 0 0 3px rgba(249,115,22,.15)}.step.now .si{filter:none;opacity:1}
+  .days{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:12px 0}
+  .dd{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);display:grid;place-items:center;font:700 13px var(--head);color:var(--muted);background:#fff;position:relative}
+  .dd.ok{background:linear-gradient(135deg,var(--teal),#0f9f8c);border-color:transparent;color:#fff}
+  .dd.now{border-color:#f97316;color:#c2410c;box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+  .nextbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px solid var(--line)}
+  .nextbox .ni{font-size:28px}
+  .nextbox div{flex:1 1 220px}
+  .nextbox b{font:700 15px var(--head)}
+  .nextbox small{display:block;color:var(--muted)}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .bdg{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:3px;align-items:center}
+  .bdg .bi{font-size:32px;line-height:1.1}
+  .bdg b{font:700 13.5px var(--head)}
+  .bdg .ar{font-size:12.5px;color:var(--muted)}
+  .bdg small{font-size:12px;color:var(--muted)}
+  .bdg.lock .bi{filter:grayscale(1);opacity:.4}
+  .bdg.got{border-color:#fcd34d;background:linear-gradient(180deg,#fffbeb,#fff)}
+  .mini{height:6px;width:80%;border-radius:999px;background:#eef2f6;overflow:hidden;margin-top:4px}.mini i{display:block;height:100%;background:var(--teal)}
+  table.pts{width:100%;border-collapse:collapse;font-size:14px}
+  table.pts td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  table.pts td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+  .rules{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+  .guest{padding:14px 16px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;font-size:14px}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+  @media (max-width:640px){.today{grid-template-columns:auto 1fr}.today .act{grid-column:1/-1}.today .big{font-size:42px}.steps{grid-template-columns:repeat(4,1fr)}.days{grid-template-columns:repeat(6,1fr)}.pad{padding:14px}.stat .v{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="challenges.html" aria-current="page">Challenges</a><a href="dashboard.html">Progress</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html">Talk with Nella</a>
+  </div>
+</header>
+<section class="ch-hero">
+  <div class="w">
+    <span class="eyebrow">🔥 Daily speaking challenges</span>
+    <h1>Challenges<span class="ar">التحدّيات</span></h1>
+    <p>Speak a little every day. Complete challenges, keep your streak and collect badges. Points come only from practice you really did. · تكلّم كل يوم، واجمع النقاط من تدريبك الحقيقي.</p>
+  </div>
+</section>
+
+<main class="w ch" id="main">
+  <div id="authbox"></div>
+  <div class="stats" id="stats"></div>
+  <section id="today" aria-label="Today's challenge"></section>
+  <div class="grid2">
+    <section class="card pad" aria-labelledby="goalH"><h2 class="sec" id="goalH">Weekly speaking goal<span class="ar">هدف الأسبوع</span></h2><div id="goal"></div></section>
+    <section class="card pad" aria-labelledby="ptsH"><h2 class="sec" id="ptsH">Your points<span class="ar">نقاطك</span></h2><div id="pts"></div></section>
+  </div>
+  <section class="card pad" aria-labelledby="w7H"><h2 class="sec" id="w7H">7-day learning challenge<span class="ar">تحدّي ٧ أيام</span></h2>
+    <p class="sub">Try a different way of learning with Nella each day for a week. One step a day.</p><div id="w7"></div></section>
+  <section class="card pad" aria-labelledby="d30H"><h2 class="sec" id="d30H">30-day speaking challenge<span class="ar">تحدّي ٣٠ يوماً</span></h2>
+    <p class="sub">A new speaking topic every day. Speak for at least 1 minute to complete a day. One new day opens each day.</p><div id="d30"></div></section>
+  <section class="card pad" aria-labelledby="bdH"><h2 class="sec" id="bdH">Badges<span class="ar">الأوسمة</span></h2><p class="sub" id="bdSub"></p><div class="badges" id="badges"></div></section>
+</main>
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>Daily speaking challenges, streaks and badges, from your real practice.</p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+  </div>
+</footer>
+<script src="supabase-2.120.0.js"></script>
+<script src="auth.js?v=20261228a"></script>
+<script src="game.js?v=20261228a"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
+  const G = window.NellaGame;
+  const mins = s => Math.floor(s / 60);
+  let D = null, R = null;
+
+  function stat(icon, k, ar, v, s) {
+    const d = el("div", "stat"); d.append(el("div", "ic", icon));
+    const b = el("div"); const kk = el("div", "k", k); kk.append(el("span", "ar", ar)); b.append(kk);
+    const vv = el("div", "v"); vv.innerHTML = v; b.append(vv); if (s) b.append(el("div", "s", s)); d.append(b); return d;
+  }
+  function render() {
+    const signed = !!D;
+    // stats
+    const S = $("stats"); S.innerHTML = "";
+    if (signed) {
+      S.append(stat("⭐", "Points", "النقاط", R.points.toLocaleString("en"), "From completed activities"),
+        stat("🔥", "Streak", "أيام متتالية", R.streak.cur + "<small>" + (R.streak.cur === 1 ? "day" : "days") + "</small>", R.streak.cur && !R.streak.today ? "Practise today to keep it!" : "Best: " + R.streak.best + " days"),
+        stat("🎯", "This week", "هذا الأسبوع", mins(R.weekSec) + "<small>/ " + R.goalMin + " min</small>", R.weekPct >= 100 ? "Goal reached 🎉" : "Speaking time"),
+        stat("🏅", "Badges", "الأوسمة", R.badges.filter(b => b.earned).length + "<small>/ " + R.badges.length + "</small>", "Earned so far"));
+    } else {
+      const g = el("div", "guest"); g.style.gridColumn = "1/-1";
+      g.textContent = "You can try today's challenge as a guest, but points, streaks and badges are saved only when you sign in (free). · سجّل الدخول لحفظ نقاطك وأوسمتك.";
+      S.append(g);
+    }
+    // today's challenge
+    const dly = G.daily(); const T = $("today"); T.innerHTML = ""; const card = el("div", "today");
+    card.append(el("div", "big", dly.icon));
+    const mid = el("div"); mid.append(el("div", "lab", "Today's challenge · تحدّي اليوم"));
+    const h = el("h3", null, dly.t); h.append(el("span", "ar", dly.ar)); mid.append(h, el("p", null, dly.task + " Speak for at least 1 minute."));
+    card.append(mid);
+    const act = el("div", "act");
+    if (signed && R.dailyToday) act.append(el("span", "done", "✓ Done today · +20"));
+    else { const a = el("a", "btn btn-primary btn-go", "Start with Nella →"); a.href = "index.html?challenge=daily"; act.append(a); }
+    card.append(act); T.append(card);
+    // weekly goal
+    const W = $("goal"); W.innerHTML = "";
+    W.append(el("p", "sub", "Minutes you speak with Nella this week (Monday to Sunday). Only your own speaking time counts, measured by the microphone."));
+    if (signed) {
+      const top = el("div"); top.innerHTML = "<b style='font:800 26px var(--head)'>" + mins(R.weekSec) + "</b> <span style='color:var(--muted)'>of " + R.goalMin + " minutes</span>";
+      const bar = el("div", "bar"); const i = el("i"); i.style.width = R.weekPct + "%"; bar.append(i);
+      W.append(top, bar, el("div", "sub", R.weekPct >= 100 ? "🎉 Goal reached this week! +50 points" : "Reach your goal to earn 50 points. · حقّق هدفك لتربح ٥٠ نقطة."));
+      const pk = el("div", "goalpick"); pk.setAttribute("role", "group"); pk.setAttribute("aria-label", "Choose your weekly goal");
+      pk.append(el("span", "sub", "My goal:"));
+      [10, 15, 20, 30, 45, 60].forEach(n => { const b = el("button", null, n + " min"); b.type = "button"; b.setAttribute("aria-pressed", n === R.goalMin ? "true" : "false");
+        b.onclick = async () => { b.disabled = true; const r = await G.saveSettings(sb, { weekly_goal_min: n }); if (!r.error) { D.game = r.data || D.game; R = G.compute(D); render(); } else b.disabled = false; }; pk.append(b); });
+      W.append(pk);
+    } else W.append(el("p", "sub", "Sign in to set a weekly goal."));
+    // points
+    const P = $("pts"); P.innerHTML = "";
+    if (signed) {
+      const names = { call: "Calls with 1+ minute of speaking (max 5 a day)", level: "Level checks", lesson: "Lessons passed", program: "Programs finished", daily: "Daily challenges", w7: "7-day challenge days", w7done: "7-day challenge finished", d30: "30-day challenge days", d30done: "30-day challenge finished", goal: "Weekly goals reached", streak: "Streak milestones (3, 7, 14, 30 days)" };
+      const t = el("table", "pts"); const ks = Object.keys(names).filter(k => R.breakdown[k]);
+      if (!ks.length) P.append(el("p", "sub", "No points yet. Finish your first call (speak for 1 minute) to earn 10 points."));
+      ks.forEach(k => { const tr = el("tr"); tr.append(el("td", null, names[k] + " × " + R.breakdown[k].n), el("td", null, "+" + R.breakdown[k].pts)); t.append(tr); });
+      if (ks.length) { const tr = el("tr"); tr.append(el("td", null, "Total"), el("td", null, R.points.toLocaleString("en"))); tr.style.fontWeight = "800"; t.append(tr); P.append(t); }
+    }
+    P.append(el("p", "rules", "How to earn: a call where you speak 1+ minute +10 · daily challenge +20 · lesson passed +30 · level check +20 · weekly goal +50 · challenge days +15/+20. Points are for practice you completed, not for scores or fewer mistakes."));
+    // 7-day
+    const w = $("w7"); w.innerHTML = "";
+    const st = el("div", "steps");
+    G.W7.forEach((x, i) => { const n = i + 1, ok = signed && R.w7.done >= n, now = signed && R.w7.started && R.w7.next === n;
+      const c = el("div", "step" + (ok ? " ok" : now ? " now" : "")); c.append(el("span", "si", ok ? "✅" : x.icon), el("span", null, "Day " + n), el("b", null, x.t)); st.append(c); });
+    w.append(st); w.append(seqBox("w7"));
+    // 30-day
+    const dd = $("d30"); dd.innerHTML = "";
+    const g = el("div", "days"); g.setAttribute("aria-label", "30 days");
+    G.D30.forEach(x => { const ok = signed && R.d30.done >= x.day, now = signed && R.d30.started && R.d30.next === x.day;
+      const c = el("div", "dd" + (ok ? " ok" : now ? " now" : ""), ok ? "✓" : String(x.day)); c.title = "Day " + x.day + ": " + x.t; c.setAttribute("aria-label", "Day " + x.day + ", " + x.t + (ok ? ", done" : "")); g.append(c); });
+    dd.append(g, seqBox("d30"));
+    // badges
+    const B = $("badges"); B.innerHTML = "";
+    $("bdSub").textContent = signed ? "Earn badges by practising. Grey badges are still locked: the bar shows your progress." : "Sign in to collect badges.";
+    (R ? R.badges : G.compute({ sessions: [], levels: [], progress: [], game: {}, words: 0 }).badges).forEach(b => {
+      const c = el("div", "bdg " + (b.earned ? "got" : "lock")); c.append(el("div", "bi", b.icon), el("b", null, b.t), el("span", "ar", b.ar), el("small", null, b.how));
+      if (!b.earned && signed && b.n > 1) { const m = el("div", "mini"); const i = el("i"); i.style.width = Math.round(b.v / b.n * 100) + "%"; m.append(i); c.append(m, el("small", null, b.v + " / " + b.n)); }
+      B.append(c); });
+  }
+  function seqBox(kind) {
+    const box = el("div", "nextbox"), signed = !!D, Q = signed ? R[kind] : null, list = kind === "w7" ? G.W7 : G.D30, total = list.length;
+    const startBtn = (label) => { const b = el("button", "btn btn-primary", label); b.type = "button";
+      b.onclick = async () => { if (!signed) return; b.disabled = true; const p = {}; p[kind + "_start"] = new Date().toISOString(); const r = await G.saveSettings(sb, p); if (!r.error) { D.game = r.data || D.game; R = G.compute(D); render(); } else { b.disabled = false; alert("Could not start: " + r.error.message); } }; return b; };
+    if (!signed) { box.append(el("div", null, "Sign in to start this challenge. · سجّل الدخول لبدء التحدّي.")); return box; }
+    if (!Q.started) { const t = el("div"); t.append(el("b", null, "Ready to start?"), el("small", null, kind === "w7" ? "7 steps, one a day. Finish it for +100 bonus points." : "30 topics, one a day. Finish it for +200 bonus points.")); box.append(el("span", "ni", kind === "w7" ? "🗓️" : "🏆"), t, startBtn("Start the challenge")); return box; }
+    if (Q.finished) { const t = el("div"); t.append(el("b", null, "Challenge complete! 🎉"), el("small", null, "You finished all " + total + " days. Start again whenever you like.")); box.append(el("span", "ni", "🏆"), t, startBtn("Start again")); return box; }
+    const x = list[Q.next - 1]; const t = el("div");
+    t.append(el("b", null, "Day " + Q.next + " of " + total + ": " + x.t + " · " + x.ar), el("small", null, kind === "w7" ? x.how : x.task));
+    box.append(el("span", "ni", x.icon), t);
+    if (Q.waitTomorrow) box.append(el("span", "done", "✓ Today's step done. Come back tomorrow!"));
+    else { const a = el("a", "btn btn-primary btn-go", "Start day " + Q.next + " →"); a.href = kind === "w7" ? x.href : "index.html?challenge=d30." + Q.next; box.append(a); }
+    return box;
+  }
+  async function load() {
+    try { D = await G.load(sb); } catch (e) { D = null; console.warn(e); }
+    R = D ? G.compute(D) : null;
+    render();
+    if (D) G.celebrate(G.newMilestones(D.uid, R));
+  }
+  { let first = true; NellaAuth.mount($("authbox"), sb, { onUser() { if (first) { first = false; return; } location.reload(); } }); }
+  load();
+}
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228a">
+<link rel="stylesheet" href="styles.css?v=20261228b">
 </head>
 <body>
 <header class="nav">
@@ -32,7 +32,7 @@
     <div id="acct" hidden></div>
   </section>
     <nav aria-label="Sections">
-      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a>
+      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a>
     </nav>
     <a class="navprog" href="programs.html">📚 Programs<small>البرامج</small></a>
     <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
@@ -267,13 +267,14 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
 
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261226a"></script>
+<script src="game.js?v=20261228a"></script>
 <script type="module" src="nella-gemini.js?v=20261226f"></script>
 <script>
 {
@@ -471,6 +472,15 @@
   if (!SCENES[sel.scene]) sel.scene = "restaurant";
   if (!CHALLENGES[sel.challenge]) sel.challenge = "surprise";
   if (!KIDTOPICS[sel.kid]) sel.kid = "animals";
+  { const qm = new URLSearchParams(location.search).get("mode"); if (qm && MODES[qm] && qm !== "kids") { sel.mode = qm; try { localStorage.setItem(MKEY, JSON.stringify(sel)); } catch {} } }
+  // a challenge from challenges.html: index.html?challenge=daily  or  ?challenge=d30.N
+  const CH = (() => {
+    const G = window.NellaGame, q = new URLSearchParams(location.search).get("challenge") || "";
+    if (!G || !q) return null;
+    if (q === "daily") { const d = G.daily(); return { ref: d.ref, kind: "daily", title: "Daily challenge: " + d.t, ar: d.ar, icon: d.icon, task: d.task }; }
+    const m = q.match(/^d30\.(\d{1,2})$/); const t = m && G.D30[+m[1] - 1];
+    return t ? { ref: "d30:" + t.day, kind: "d30", title: "30-day challenge · Day " + t.day + ": " + t.t, ar: t.ar, icon: t.icon, task: t.task } : null;
+  })();
   let pmode = sel.mode, scene = null, chal = null, kid = null;   // what the current call uses
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function chip(key, o, on, group) {
@@ -515,6 +525,7 @@
       const k = sel.challenge === "surprise" ? pick(Object.keys(CHALLENGES).filter(x => x !== "surprise")) : sel.challenge;
       const c = CHALLENGES[k]; chal = { key: k, en: c.en, goal: !!c.goal, task: pick(easyLevel() ? c.easy : c.hard) };
     }
+    if (CH) { pmode = "challenge"; scene = kid = null; chal = { key: CH.kind, en: CH.kind === "daily" ? "Daily challenge" : "30-day challenge", goal: true, task: CH.task + " Try to speak for at least one minute." }; }
   }
   function modeOpener() {
     if (pmode === "teacher") return "Hello! I'm Nella. Today I'm your teacher, so we'll focus on correct grammar, good words and clear sentences. What do you want to talk about?";
@@ -556,6 +567,14 @@
     const t = el("div", null, "lbt"); t.append(el("span", LESSON.p.icon, "lbi"), el("b", LESSON.l.final ? "Final assessment" : "Lesson " + LESSON.n + ": " + LESSON.l.t), el("small", LESSON.p.title + " · " + LESSON.l.ar));
     const a = el("a", "← Program · البرنامج"); a.href = "programs.html#program=" + LESSON.p.id + "&lesson=" + LESSON.l.id;
     b.append(t, el("p", "Tap Nella to start. She will lead the lesson step by step. · اضغط على نيلا لبدء الدرس.", "lbn"), a);
+    $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
+  }
+  if (CH && !LESSON) {
+    const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+    const b = $("lessonBar"); b.hidden = false;
+    const t = el("div", null, "lbt"); t.append(el("span", CH.icon, "lbi"), el("b", CH.title), el("small", CH.ar + " · " + CH.task));
+    const a = el("a", "← Challenges · التحدّيات"); a.href = "challenges.html";
+    b.append(t, el("p", "Tap Nella to start. Speak for at least 1 minute to complete it. · تكلّم دقيقة على الأقل لإنجاز التحدّي.", "lbn"), a);
     $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
   }
   function saveLessonResult(r) {
@@ -680,12 +699,26 @@
   function callMetrics(extra) {
     const kind = mode === "assess" ? "level_check" : pmode === "lesson" ? "lesson" : pmode === "final" ? "final" : "practice";
     return Object.assign({ kind, mode: mode === "assess" ? "assess" : pmode, lesson: LESSON && (kind === "lesson" || kind === "final") ? LESSON.key : undefined,
+      challenge: CH && kind === "practice" && pmode === "challenge" ? CH.ref : undefined,
       duration_sec: callT0 ? Math.round((Date.now() - callT0) / 1000) : 0, talk_sec: Math.round(talkMs / 1000), words: learnerWords, turns: userTurns }, extra || {});
   }
   function recordCall(summary, extra) {
     if (!user || pmode === "kids" || recorded) return Promise.resolve({ error: null, skipped: true });
     recorded = true;
-    return sb.rpc("record_session", { s: Object.assign({}, summary || {}, { metrics: callMetrics(extra) }) }).then(r => { if (r.error) console.warn("call not recorded:", r.error.message); return r; });
+    const mt = callMetrics(extra);
+    return sb.rpc("record_session", { s: Object.assign({}, summary || {}, { metrics: mt }) }).then(r => { if (r.error) console.warn("call not recorded:", r.error.message); else afterRecord(mt); return r; });
+  }
+  // after a saved call: show new badges, streak days and completed challenges
+  function afterRecord(mt) {
+    const G = window.NellaGame; if (!G || !sb) return;
+    if (mt.challenge && mt.talk_sec < G.SPEAK_GOAL) {
+      const n = document.createElement("p"); n.className = "rnote chnote";
+      n.textContent = "Challenge not complete yet: you spoke for " + mt.talk_sec + " seconds. Speak for at least 1 minute to complete it. · تكلّم دقيقة على الأقل لإنجاز التحدّي.";
+      const sm = $("summary"); if (!sm.querySelector(".chnote")) sm.append(n); sm.hidden = false;
+    }
+    setTimeout(async () => {
+      try { const D = await G.load(sb); if (!D) return; const R = G.compute(D); G.celebrate(G.newMilestones(D.uid, R)); } catch (e) { console.warn("challenges", e.message); }
+    }, 1200);
   }
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 
@@ -865,7 +898,7 @@
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
     gotSummary = false; userTurns = 0; ending = false;
     clearInterval(talkIv); talkIv = 0; callT0 = 0; talkMs = 0; learnerWords = 0; recorded = false;
-    if (LESSON) $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
+    if (LESSON || CH) $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
   }
   let asked = false, greeted = false, ctxSent = false;
   // runs once the session object exists (the library can fire callbacks before startSession resolves)
