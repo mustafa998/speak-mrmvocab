@@ -10,8 +10,9 @@
 //   PADDLE_WEBHOOK_SECRET  the notification destination's secret key
 //   PADDLE_API_KEY         server API key (permissions: customer portal sessions write, customers read,
 //                          subscriptions read, transactions read, prices read)
-//   PADDLE_ENV             "sandbox" (default) or "live". In sandbox only accounts listed in voice_plan_emails
-//                          can subscribe (test cards are free).
+//   PADDLE_ENV             "live" (default) or "sandbox": which Paddle API the portal uses.
+// While app_settings.payments_enabled is false (and always in sandbox, where test cards are free),
+// only the owner's accounts listed in voice_plan_emails can be given a subscription.
 // Deploy with "Verify JWT" OFF: the webhook has no user JWT; the portal action checks the user itself.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -24,7 +25,7 @@ const cors = (o: string | null) => ({
 });
 const json = (b: unknown, s: number, o: string | null) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors(o), "Content-Type": "application/json" } });
-const API = () => (Deno.env.get("PADDLE_ENV") === "live" ? "https://api.paddle.com" : "https://sandbox-api.paddle.com");
+const API = () => (Deno.env.get("PADDLE_ENV") === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com");
 
 async function hmacHex(secret: string, body: string) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -87,12 +88,13 @@ Deno.serve(async (req) => {
     if (!uid) { console.warn("billing: no user for", s.id, type); return json({ ok: true, unmatched: true }, 200, origin); }
     await admin.from("billing_events").update({ user_id: uid }).eq("event_id", ev.event_id);
 
-    // sandbox: test cards are free, so only the owner's own accounts (voice_plan_emails) may subscribe
-    if (Deno.env.get("PADDLE_ENV") !== "live") {
+    // until payments are opened (and always in sandbox), only the owner's own accounts may subscribe
+    const { data: open } = await admin.from("app_settings").select("value").eq("key", "payments_enabled").maybeSingle();
+    if (Deno.env.get("PADDLE_ENV") === "sandbox" || open?.value !== true) {
       const { data: au } = await admin.auth.admin.getUserById(uid);
       const email = (au?.user?.email || "").toLowerCase();
       const { data: tester } = email ? await admin.from("voice_plan_emails").select("email").eq("email", email).maybeSingle() : { data: null };
-      if (!tester) { console.warn("billing: sandbox event for a non-tester ignored", s.id); return json({ ok: true, ignored: "sandbox_non_tester" }, 200, origin); }
+      if (!tester) { console.warn("billing: sandbox event for a non-tester ignored", s.id); return json({ ok: true, ignored: "not_open_non_tester" }, 200, origin); }
     }
 
     // ignore an event older than the one already applied

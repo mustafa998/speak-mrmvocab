@@ -130,9 +130,9 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
   const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  // Paddle (sandbox while testing). The client-side token and price ids are public by design.
-  const PADDLE = { env: "sandbox", token: "test_35bdab4db286ada890e4d6e8331",
-    monthly: "pri_01mayvdan02ctw7a8akqmztqwf", yearly: "pri_01mayvr3s0pc6py6v3s6azz8dr" };
+  // Paddle (live account). The client-side token and price ids are public by design.
+  const PADDLE = { env: "live", token: "live_54b59b076121a5a089c25e253e2",
+    monthly: "pri_01maz1jaszgztyzcas0cj1gd71", yearly: "pri_01maz1jaxd9yq8k6dfn3hz64za" };
   let paddleReady = false, plan = null, session = null;
   try {
     if (window.Paddle) {
