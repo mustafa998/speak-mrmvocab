@@ -116,7 +116,7 @@
   <div class="w">
     <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
     <nav aria-label="Sections">
-      <a href="index.html">Practise</a><a href="programs.html" aria-current="page">Programs</a><a href="challenges.html">Challenges</a><a href="dashboard.html">Progress</a>
+      <a href="index.html">Practise</a><a href="programs.html" aria-current="page">Programs</a><a href="challenges.html">Challenges</a><a href="dashboard.html">Progress</a><a href="plans.html">Plans</a>
     </nav>
     <a class="btn btn-primary" href="index.html">Talk with Nella</a>
   </div>
@@ -163,7 +163,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Structured programs and free conversation practice, with kind corrections and short Arabic hints. A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="plans.html">Plans</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">Speaking lessons run in a voice call with Nella. Your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
@@ -206,7 +206,9 @@
   }
   function saveExercise(p, l, score) {
     const x = rec(p, l); x.ex = Math.max(x.ex || 0, score); saveLocal();
-    if (user) sb.rpc("save_lesson_progress", { p: { program: p, lesson: l, kind: "exercise", score } }).then(({ error }) => { if (error) console.warn("progress not saved:", error.message); });
+    if (user) sb.rpc("save_lesson_progress", { p: { program: p, lesson: l, kind: "exercise", score } }).then(({ error }) => { if (!error) return; console.warn("progress not saved:", error.message);
+      if (/premium_required/.test(error.message) && !document.getElementById("premNote")) { const n = document.createElement("p"); n.id = "premNote"; n.className = "card"; n.style.cssText = "padding:12px 16px;margin:10px 0;font-size:14px";
+        n.innerHTML = 'Saving lesson results is a Premium feature. <a href="plans.html">See plans</a> · حفظ نتائج الدروس من مزايا بريميوم.'; (document.getElementById("main") || document.body).prepend(n); } });
   }
   const done = (p, l) => !!(prog[p] && prog[p][l] && prog[p][l].passed);
   const pct = p => Math.round(100 * p.lessons.filter(l => done(p.id, l.id)).length / p.lessons.length);

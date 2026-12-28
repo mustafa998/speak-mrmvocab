@@ -32,7 +32,7 @@
     <div id="acct" hidden></div>
   </section>
     <nav aria-label="Sections">
-      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a>
+      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a><a href="plans.html">Plans</a>
     </nav>
     <a class="navprog" href="programs.html">📚 Programs<small>البرامج</small></a>
     <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
@@ -269,7 +269,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="plans.html">Plans</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
@@ -671,7 +671,8 @@
       if (!user) { $("sNote").textContent = "Saved on this device. Sign in to keep your progress on all devices. / محفوظ على هذا الجهاز. سجّل الدخول لحفظه على كل أجهزتك."; return "Result shown on screen and saved on this device."; }
       const { error } = await sb.rpc("save_lesson_progress", { p: { program: LESSON.p.id, lesson: LESSON.l.id, kind: "speaking", score, passed, did_well: p.did_well || [], to_improve: p.to_improve || [] } });
       recordCall({ did_well: p.did_well, corrections: p.corrections, new_vocabulary: p.new_vocabulary, practice_goal: p.practice_goal }, { score });
-      $("sNote").textContent = error ? "Could not save to your account. It is saved on this device. / تعذّر الحفظ في حسابك." : "Saved to your progress. / تم حفظ تقدّمك.";
+      $("sNote").textContent = error && /premium_required/.test(error.message) ? "Saving lesson results is a Premium feature (see Plans). / حفظ نتائج الدروس من مزايا بريميوم."
+        : error ? "Could not save to your account. It is saved on this device. / تعذّر الحفظ في حسابك." : "Saved to your progress. / تم حفظ تقدّمك.";
       return error ? "Result shown on screen; saving to the account failed." : "Result shown on screen and saved to the learner's progress.";
     },
     save_session_summary: async p => {
@@ -948,7 +949,7 @@
     b.append(el("b", msg[0]), el("p", msg[1]), el("p", msg[2], "ar"));
     const row = el("div", null, "mb-row");
     if (r === "guest_used") { const si = el("button", "Sign up free · سجّل مجاناً", "btn btn-primary"); si.type = "button"; si.onclick = () => { showSignin(); syncMe(); }; row.append(si); }
-    if (r !== "sub_used") row.append(el("span", "⭐ Subscription (20 min a day) is coming soon · الاشتراك قريباً", "mb-soon"));
+    if (r !== "sub_used") { const a = el("a", "⭐ Premium: 20 min a day, coming soon · الاشتراك قريباً", "mb-soon"); a.href = "plans.html"; row.append(a); }
     b.append(row);
   }
   async function refreshMins() {

@@ -696,3 +696,12 @@ revoke all on public.voice_plan_emails from anon, authenticated;
 -- voice_plans.unlimited / voice_plan_emails.unlimited = true -> plan 'unlimited' (remaining 86400 s; each token still lasts at most 20 min, then the call reconnects).
 alter table public.voice_plan_emails add column if not exists unlimited boolean not null default false;
 alter table public.voice_plans add column if not exists unlimited boolean not null default false;
+
+-- ===== Free / Premium plans (applied as migration plans_free_premium) =====
+-- app_settings: premium_gating (false until payments go live), payments_enabled (false).
+-- voice_plans gains status/provider/provider ids (written by the billing webhook).
+-- plan_tier(uid) -> free | premium | owner ; premium_access(uid) = gating off OR premium/owner.
+-- my_plan() -> what the page shows. get_learner_context() (memory) and save_lesson_progress() (programs)
+-- return null / raise 'premium_required' without premium access. Restrictive select policy
+-- "free plan: 14 days" on learner_sessions, learner_level_history, learner_pron_attempts.
+-- The full SQL is in the migration history of the Supabase project.

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans · Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229a">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  @media (max-width:700px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .pl-hero{background:radial-gradient(900px 380px at 90% -10%,rgba(249,115,22,.22),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(199,220,60,.16),transparent 60%),var(--night);color:#fff;padding:34px 0 84px}
+  .pl-hero h1{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 6px}
+  .pl-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px}
+  .pl-hero p{color:rgba(255,255,255,.75);margin:0;max-width:680px}
+  .pl{margin-top:-60px;position:relative;display:grid;gap:18px;padding-bottom:40px}
+  .mine{padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px}
+  .mine b{font:800 16px var(--head)}
+  .mine .ar{direction:rtl;color:var(--muted);font-size:14px}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.plans{grid-template-columns:1fr}}
+  .plan{padding:22px;display:flex;flex-direction:column;gap:12px;position:relative}
+  .plan.prem{border:2px solid var(--orange,#f97316);box-shadow:0 18px 40px -22px rgba(249,115,22,.55)}
+  .plan h2{font:800 24px var(--head);margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .plan h2 .ar{font:600 15px var(--body);color:var(--muted)}
+  .plan .price{font:800 30px var(--head)}
+  .plan .price small{font:500 14px var(--body);color:var(--muted)}
+  .plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .plan li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px;line-height:1.4}
+  .plan li .ar{grid-column:2;direction:rtl;text-align:right;color:var(--muted);font-size:13.5px}
+  .plan li i{font-style:normal}
+  .plan .soon{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#eef2ff;color:#3730a3;font-size:11.5px;font-weight:700}
+  .plan .cur{position:absolute;top:14px;right:14px;padding:3px 10px;border-radius:99px;background:var(--lime,#c7dc3c);color:#1a2e05;font:700 12px var(--body)}
+  .plan .btn{margin-top:auto;justify-content:center}
+  .plan .btn-ghost{color:var(--ink);background:#eef2f7;box-shadow:inset 0 0 0 1.5px #d5dde8}
+  .plan .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .note{padding:16px 18px;font-size:14px;color:var(--muted)}
+  .note p{margin:4px 0}.note .ar{direction:rtl;text-align:right}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="challenges.html">Challenges</a><a href="dashboard.html">Progress</a><a href="plans.html" aria-current="page">Plans</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html">Talk with Nella</a>
+  </div>
+</header>
+<section class="pl-hero">
+  <div class="w">
+    <span class="eyebrow">⭐ Plans</span>
+    <h1>Choose your plan<span class="ar">اختر خطتك</span></h1>
+    <p>Start free. Go Premium for more speaking time and a teacher who remembers you. · ابدأ مجاناً، واشترك لوقت تحدّث أطول ومعلّمة تتذكّرك.</p>
+  </div>
+</section>
+
+<main class="w pl" id="main">
+  <div id="authbox"></div>
+  <div class="card mine" id="mine" hidden></div>
+  <div class="plans">
+    <section class="card plan" id="pFree" aria-labelledby="hFree">
+      <h2 id="hFree">Free<span class="ar">مجاني</span></h2>
+      <div class="price">$0</div>
+      <ul>
+        <li><i>⏱️</i><span>5 minutes to try as a guest. With a free account: 10 welcome minutes, then 3 minutes every day</span><span class="ar">٥ دقائق للزائر · بحساب مجاني: ١٠ دقائق ترحيب ثم ٣ دقائق يومياً</span></li>
+        <li><i>💬</i><span>All conversation modes: free talk, teacher, role play, challenge, English only, kids</span><span class="ar">كل أوضاع المحادثة</span></li>
+        <li><i>✏️</i><span>Kind mistake correction during the call</span><span class="ar">تصحيح الأخطاء أثناء المكالمة</span></li>
+        <li><i>📈</i><span>Level check and your last 14 days of history</span><span class="ar">تحديد المستوى وسجلّ آخر ١٤ يوماً</span></li>
+      </ul>
+      <a class="btn btn-ghost" href="index.html">Start free · ابدأ مجاناً</a>
+    </section>
+    <section class="card plan prem" id="pPrem" aria-labelledby="hPrem">
+      <h2 id="hPrem">Premium<span class="ar">بريميوم</span></h2>
+      <div class="price">Soon<small> · price to be announced · السعر يُعلن قريباً</small></div>
+      <ul>
+        <li><i>⏱️</i><span><b>20 minutes every day</b>, shared across talk, programs and challenges. Up to 5 unused minutes move to the next day</span><span class="ar">٢٠ دقيقة يومياً لكل الخدمات، وتُرحَّل حتى ٥ دقائق غير مستخدمة</span></li>
+        <li><i>💬</i><span>All conversation modes</span><span class="ar">كل أوضاع المحادثة</span></li>
+        <li><i>🧠</i><span>Personal learning memory: Nella remembers your mistakes, words and goals</span><span class="ar">ذاكرة تعلّم شخصية: نيلا تتذكّر أخطاءك وكلماتك وأهدافك</span></li>
+        <li><i>📊</i><span>Advanced progress reports and your full learning history</span><span class="ar">تقارير تقدّم متقدّمة وسجلّك الكامل</span></li>
+        <li><i>📚</i><span>Structured learning programs with saved lesson results</span><span class="ar">برامج تعلّم منظّمة مع حفظ نتائج الدروس</span></li>
+        <li><i>🔁</i><span>Vocabulary revision<span class="soon">soon</span></span><span class="ar">مراجعة المفردات (قريباً)</span></li>
+        <li><i>🎯</i><span>Personalized speaking challenges<span class="soon">soon</span></span><span class="ar">تحدّيات تحدّث مخصّصة لك (قريباً)</span></li>
+      </ul>
+      <button type="button" class="btn btn-primary" id="buy" disabled>Coming soon · قريباً</button>
+    </section>
+  </div>
+  <div class="card note">
+    <p>Payments are not open yet. Until then every feature stays open for everyone; only the daily minutes apply.</p>
+    <p class="ar">الدفع غير مفتوح بعد. حتى ذلك الوقت كل المزايا مفتوحة للجميع، وتنطبق فقط قواعد الدقائق اليومية.</p>
+  </div>
+</main>
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>Free and Premium plans for speaking practice with Nella.</p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+  </div>
+</footer>
+
+<script src="supabase-2.120.0.js"></script>
+<script src="auth.js?v=20261228a"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
+  const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  let seq = 0;
+  async function load() {
+    const my = ++seq, m = $("mine");
+    const s = (await sb.auth.getSession()).data.session;
+    const { data, error } = s ? await sb.rpc("my_plan") : { data: null };
+    if (my !== seq) return;                       // a newer load() is running
+    m.hidden = true; m.innerHTML = ""; document.querySelectorAll(".plan .cur").forEach(x => x.remove());
+    if (error || !data) return;
+    const name = { free: "Free", premium: "Premium", owner: "Owner · unlimited" }[data.tier] || "Free";
+    const mins = data.minutes || {};
+    m.hidden = false;
+    m.append(el("b", null, "Your plan: " + name));
+    m.append(el("span", null, mins.plan === "unlimited" ? "∞ Unlimited minutes" : "⏱️ " + fmt(mins.remaining_sec || 0) + " min left today"));
+    if (data.active_until) m.append(el("span", null, "Renews or ends: " + new Date(data.active_until).toLocaleDateString()));
+    m.append(el("span", "ar", "خطتك: " + ({ free: "مجانية", premium: "بريميوم", owner: "المالك · بلا حد" }[data.tier] || "مجانية")));
+    const card = data.tier === "free" ? $("pFree") : $("pPrem");
+    card.append(el("span", "cur", "Your plan · خطتك"));
+    $("buy").disabled = !data.payments_enabled || data.tier !== "free";
+  }
+  $("buy").onclick = async () => {
+    const b = $("buy"); b.disabled = true;
+    const { data, error } = await sb.functions.invoke("billing", { body: { action: "checkout" } });
+    if (data && data.url) location.href = data.url; else { b.textContent = "Payments are not open yet · الدفع غير مفتوح بعد"; }
+  };
+  NellaAuth.mount($("authbox"), sb, { onUser() { load(); } });
+  load();
+}
+</script>
+</body>
+</html>
