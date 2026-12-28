@@ -677,3 +677,17 @@ begin
 end $$;
 revoke all on function public.voice_status(uuid, boolean) from public, anon, authenticated;
 revoke all on function public._call_sec(public.voice_calls) from public, anon;
+
+-- ===== Subscriptions by email (applied as migration voice_plan_emails) =====
+-- A confirmed account whose email is listed here counts as a subscriber, even if it signs up later.
+create table if not exists public.voice_plan_emails (
+  email text primary key check (email = lower(email)),
+  active_until timestamptz,
+  note text,
+  updated_at timestamptz not null default now()
+);
+alter table public.voice_plan_emails enable row level security;
+revoke all on public.voice_plan_emails from anon, authenticated;
+-- voice_status also checks: exists (voice_plan_emails e join auth.users u on lower(u.email) = e.email
+--   where u.id = uid and u.email_confirmed_at is not null and (e.active_until is null or e.active_until > now()))
+-- The owner's email is added in the dashboard (Table editor -> voice_plan_emails), not in this file.
