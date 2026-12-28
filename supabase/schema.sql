@@ -691,3 +691,8 @@ revoke all on public.voice_plan_emails from anon, authenticated;
 -- voice_status also checks: exists (voice_plan_emails e join auth.users u on lower(u.email) = e.email
 --   where u.id = uid and u.email_confirmed_at is not null and (e.active_until is null or e.active_until > now()))
 -- The owner's email is added in the dashboard (Table editor -> voice_plan_emails), not in this file.
+
+-- ===== Unlimited minutes (applied as migration voice_unlimited) =====
+-- voice_plans.unlimited / voice_plan_emails.unlimited = true -> plan 'unlimited' (remaining 86400 s; each token still lasts at most 20 min, then the call reconnects).
+alter table public.voice_plan_emails add column if not exists unlimited boolean not null default false;
+alter table public.voice_plans add column if not exists unlimited boolean not null default false;

@@ -933,6 +933,7 @@
     minsInfo = info || minsInfo; const m = $("mins");
     if (!minsInfo) { m.hidden = true; return; }
     m.hidden = false; m.innerHTML = "";
+    if (minsInfo.plan === "unlimited") { m.append(el("b", "∞ Unlimited minutes"), el("small", "دقائق بلا حد")); return; }
     m.append(el("b", "⏱️ " + fmtMS(minsInfo.remaining_sec) + " min left today"), el("small", (PLAN_NAME[minsInfo.plan] || "") + " · " + "دقائقك المتبقية اليوم"));
   }
   function noMinutes(info) {
