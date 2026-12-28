@@ -46,6 +46,10 @@
   .plan .btn{margin-top:auto;justify-content:center}
   .plan .btn-ghost{color:var(--ink);background:#eef2f7;box-shadow:inset 0 0 0 1.5px #d5dde8}
   .plan .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .buyrow{margin-top:auto;display:grid;gap:10px}
+  .buyrow .btn{margin-top:0}
+  .buymsg{margin:0;font-size:14px;color:var(--muted)}
+  .testbadge{display:inline-block;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;font:700 11.5px var(--body)}
   .note{padding:16px 18px;font-size:14px;color:var(--muted)}
   .note p{margin:4px 0}.note .ar{direction:rtl;text-align:right}
 </style>
@@ -96,7 +100,12 @@
         <li><i>🔁</i><span>Vocabulary revision<span class="soon">soon</span></span><span class="ar">مراجعة المفردات (قريباً)</span></li>
         <li><i>🎯</i><span>Personalized speaking challenges<span class="soon">soon</span></span><span class="ar">تحدّيات تحدّث مخصّصة لك (قريباً)</span></li>
       </ul>
-      <button type="button" class="btn btn-primary" id="buy" disabled>Coming soon · قريباً</button>
+      <div class="buyrow" id="buyrow">
+        <button type="button" class="btn btn-primary" id="buyM" disabled>Coming soon · قريباً</button>
+        <button type="button" class="btn btn-ghost" id="buyY" hidden>Yearly · $155</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="manage" hidden>Manage subscription · إدارة الاشتراك</button>
+      <p class="buymsg" id="buymsg" hidden></p>
     </section>
   </div>
   <div class="card note">
@@ -114,36 +123,98 @@
 
 <script src="supabase-2.120.0.js"></script>
 <script src="auth.js?v=20261228a"></script>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
   const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  // Paddle (sandbox while testing). The client-side token and price ids are public by design.
+  const PADDLE = { env: "sandbox", token: "test_35bdab4db286ada890e4d6e8331",
+    monthly: "pri_01mayvdan02ctw7a8akqmztqwf", yearly: "pri_01mayvr3s0pc6py6v3s6azz8dr" };
+  let paddleReady = false, plan = null, session = null;
+  try {
+    if (window.Paddle) {
+      if (PADDLE.env === "sandbox") Paddle.Environment.set("sandbox");
+      Paddle.Initialize({ token: PADDLE.token, eventCallback: e => { if (e && e.name === "checkout.completed") waitForPremium(); } });
+      paddleReady = true;
+    }
+  } catch (e) { console.warn("paddle", e); }
+  const msg = t => { const m = $("buymsg"); m.hidden = !t; m.textContent = t || ""; };
+
   let seq = 0;
   async function load() {
     const my = ++seq, m = $("mine");
     const s = (await sb.auth.getSession()).data.session;
     const { data, error } = s ? await sb.rpc("my_plan") : { data: null };
     if (my !== seq) return;                       // a newer load() is running
+    session = s; plan = error ? null : data;
     m.hidden = true; m.innerHTML = ""; document.querySelectorAll(".plan .cur").forEach(x => x.remove());
-    if (error || !data) return;
-    const name = { free: "Free", premium: "Premium", owner: "Owner · unlimited" }[data.tier] || "Free";
-    const mins = data.minutes || {};
+    renderBuy();
+    if (!plan) return;
+    const data2 = plan;
+    const name = { free: "Free", premium: "Premium", owner: "Owner · unlimited" }[data2.tier] || "Free";
+    const mins = data2.minutes || {};
     m.hidden = false;
     m.append(el("b", null, "Your plan: " + name));
     m.append(el("span", null, mins.plan === "unlimited" ? "∞ Unlimited minutes" : "⏱️ " + fmt(mins.remaining_sec || 0) + " min left today"));
-    if (data.active_until) m.append(el("span", null, "Renews or ends: " + new Date(data.active_until).toLocaleDateString()));
-    m.append(el("span", "ar", "خطتك: " + ({ free: "مجانية", premium: "بريميوم", owner: "المالك · بلا حد" }[data.tier] || "مجانية")));
-    const card = data.tier === "free" ? $("pFree") : $("pPrem");
+    if (data2.status && data2.can_manage) {
+      const per = data2.interval === "year" ? "yearly" : data2.interval === "month" ? "monthly" : "";
+      m.append(el("span", null, "Subscription: " + data2.status + (per ? " · " + per : "")));
+    }
+    if (data2.cancel_at) m.append(el("span", null, "Ends on " + new Date(data2.cancel_at).toLocaleDateString()));
+    else if (data2.active_until && data2.can_manage) m.append(el("span", null, "Renews by " + new Date(data2.active_until).toLocaleDateString()));
+    m.append(el("span", "ar", "خطتك: " + ({ free: "مجانية", premium: "بريميوم", owner: "المالك · بلا حد" }[data2.tier] || "مجانية")));
+    const card = data2.tier === "free" ? $("pFree") : $("pPrem");
     card.append(el("span", "cur", "Your plan · خطتك"));
-    $("buy").disabled = !data.payments_enabled || data.tier !== "free";
   }
-  $("buy").onclick = async () => {
-    const b = $("buy"); b.disabled = true;
-    const { data, error } = await sb.functions.invoke("billing", { body: { action: "checkout" } });
-    if (data && data.url) location.href = data.url; else { b.textContent = "Payments are not open yet · الدفع غير مفتوح بعد"; }
+  function renderBuy() {
+    const M = $("buyM"), Y = $("buyY"), G = $("manage");
+    const email = session && !session.user.is_anonymous && session.user.email;
+    // while testing (sandbox, payments not open) only the owner's accounts can open the checkout
+    const open = paddleReady && plan && (plan.payments_enabled || plan.tier === "owner");
+    G.hidden = !(plan && plan.can_manage);
+    if (plan && plan.can_manage && plan.status !== "canceled") { M.parentElement.hidden = true; return; }
+    M.parentElement.hidden = false;
+    if (!open) { M.disabled = true; M.textContent = "Coming soon · قريباً"; Y.hidden = true; return; }
+    if (!email) { M.disabled = false; M.textContent = "Sign in to subscribe · سجّل الدخول للاشتراك"; Y.hidden = true;
+      M.onclick = () => { $("authbox").scrollIntoView({ behavior: "smooth", block: "center" }); const b = $("authbox").querySelector("button"); if (b) b.focus(); }; return; }
+    M.disabled = false; Y.hidden = false;
+    M.innerHTML = ""; M.append("Monthly · $16.99 ");
+    if (PADDLE.env === "sandbox") M.append(el("span", "testbadge", "TEST"));
+    Y.textContent = "Yearly · $155 (save 24%)";
+    M.onclick = () => checkout(PADDLE.monthly);
+    Y.onclick = () => checkout(PADDLE.yearly);
+  }
+  function checkout(priceId) {
+    msg("");
+    Paddle.Checkout.open({
+      items: [{ priceId, quantity: 1 }],
+      customer: { email: session.user.email },
+      customData: { user_id: session.user.id },
+      settings: { displayMode: "overlay", theme: "light", allowLogout: false,
+        successUrl: location.origin + location.pathname + "?paid=1" }
+    });
+  }
+  // after paying, Paddle tells our server; wait until the account shows the subscription
+  async function waitForPremium() {
+    msg("Payment received. Activating your subscription… · تم الدفع، جارٍ تفعيل اشتراكك…");
+    for (let i = 0; i < 20; i++) {
+      await new Promise(r => setTimeout(r, 3000));
+      const { data } = await sb.rpc("my_plan");
+      if (data && data.can_manage && data.status !== "canceled") { await load(); msg("Your subscription is active. Thank you! · اشتراكك مفعّل. شكراً لك!"); return; }
+    }
+    msg("Payment received, but activation is taking longer than usual. Refresh this page in a minute. · تم الدفع، والتفعيل يتأخّر قليلاً. حدّث الصفحة بعد دقيقة.");
+  }
+  $("manage").onclick = async () => {
+    const b = $("manage"); b.disabled = true; msg("");
+    const { data } = await sb.functions.invoke("billing", { body: { action: "portal" } });
+    b.disabled = false;
+    if (data && data.url) location.href = data.url;
+    else msg("Could not open subscription settings right now. Please try again later. · تعذّر فتح إعدادات الاشتراك الآن.");
   };
+  if (new URLSearchParams(location.search).get("paid") === "1") { history.replaceState(null, "", location.pathname); waitForPremium(); }
   NellaAuth.mount($("authbox"), sb, { onUser() { load(); } });
   load();
 }

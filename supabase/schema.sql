@@ -705,3 +705,8 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- return null / raise 'premium_required' without premium access. Restrictive select policy
 -- "free plan: 14 days" on learner_sessions, learner_level_history, learner_pron_attempts.
 -- The full SQL is in the migration history of the Supabase project.
+
+-- ===== Paddle billing (applied as migration paddle_billing) =====
+-- voice_plans: status adds 'paused'; new columns provider_event_at, billing_interval, cancel_at.
+-- billing_events(event_id pk, event_type, received_at, user_id, payload): each Paddle event applied once.
+-- my_plan() also returns status, interval, cancel_at, can_manage.
