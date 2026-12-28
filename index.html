@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228b">
+<link rel="stylesheet" href="styles.css?v=20261229a">
 </head>
 <body>
 <header class="nav">
@@ -82,6 +82,8 @@
     </button>
       <div id="status" aria-live="polite">Ready<small>جاهز</small></div>
       <div id="timer" hidden></div>
+      <div id="mins" aria-live="polite" hidden></div>
+      <div id="minsBox" role="alert" hidden></div>
       <button id="soundBtn" type="button" hidden>🔊 Tap to hear Nella<small>اضغط لتسمع صوت نيلا</small></button>
       <p id="hearTip" hidden>Can't hear Nella? Press the volume-up button during the call, switch off silent mode, and check that sound is allowed for this site in your browser.<span class="ar">لا تسمع نيلا؟ ارفع الصوت أثناء المكالمة، وأوقف الوضع الصامت، وتأكد أن الصوت مسموح لهذا الموقع في المتصفح.</span></p>
       <div class="ctrls">
@@ -275,7 +277,7 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261226a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20261226f"></script>
+<script type="module" src="nella-gemini.js?v=20261229a"></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -874,7 +876,7 @@
     renderAcct();
     sb.auth.onAuthStateChange((_ev, session) => {
       const was = user && user.id; user = session && !session.user.is_anonymous ? session.user : null;
-      renderAcct();
+      renderAcct(); if (!convo) refreshMins();
       if (!user) { history = null; $("mydata").hidden = true; return; }
       if (was === user.id) return;
       // after sign-in: show the saved level; move a level found on this device into the account
@@ -887,6 +889,7 @@
   }
 
   function idle() {
+    clearInterval(minsIv); minsIv = 0; if (minsDeadline) { minsDeadline = 0; setTimeout(refreshMins, 1500); }
     enAn = null; enPeak = 0.05; energy = 0; buddy.style.setProperty("--e", 0); buddy.style.setProperty("--tilt", 0);
     convo = null; live = false; modeSeen = false; textTalkUntil = 0; cancelAnimationFrame(raf);
     orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
@@ -919,6 +922,52 @@
       asked = true;   // the opener already started the level check; tell Nella silently
       convo.sendContextualUpdate("[App message – private] The learner pressed \"Check my level\". Your first line started the level check; continue it with their answer.");
     }
+  }
+
+  // ---------- voice minutes ----------
+  // guest: 5 minutes once · email account: 10 welcome minutes, then 3 a day · subscriber: 20 a day (+ up to 5 left from yesterday)
+  let minsInfo = null, minsDeadline = 0, minsIv = 0, minsWarned = false;
+  const fmtMS = sec => Math.floor(sec / 60) + ":" + String(Math.max(0, Math.floor(sec % 60))).padStart(2, "0");
+  const PLAN_NAME = { guest: "Guest", welcome: "Welcome minutes", free: "Free daily minutes", subscriber: "Subscription" };
+  function showMins(info) {
+    minsInfo = info || minsInfo; const m = $("mins");
+    if (!minsInfo) { m.hidden = true; return; }
+    m.hidden = false; m.innerHTML = "";
+    m.append(el("b", "⏱️ " + fmtMS(minsInfo.remaining_sec) + " min left today"), el("small", (PLAN_NAME[minsInfo.plan] || "") + " · " + "دقائقك المتبقية اليوم"));
+  }
+  function noMinutes(info) {
+    const b = $("minsBox"); b.innerHTML = ""; b.hidden = false;
+    const r = (info && info.reason) || (info && info.plan === "guest" ? "guest_used" : "daily_used");
+    const msg = {
+      guest_used: ["You have used your 5 free guest minutes.", "Sign up free with your email to get 10 minutes now and 3 free minutes every day. Or subscribe to enjoy 20 minutes every day.", "انتهت دقائق الزائر الخمس. سجّل مجاناً ببريدك لتحصل على ١٠ دقائق الآن و٣ دقائق مجانية كل يوم، أو اشترك لتستمتع بـ٢٠ دقيقة يومياً."],
+      welcome_used: ["You have used your 10 welcome minutes.", "Your 3 free minutes a day start tomorrow. Subscribe to enjoy 20 minutes every day.", "انتهت دقائق الترحيب العشر. تبدأ دقائقك المجانية (٣ دقائق يومياً) من الغد، أو اشترك لتستمتع بـ٢٠ دقيقة يومياً."],
+      daily_used: ["You have used today's 3 free minutes.", "Come back tomorrow for 3 more, or subscribe to enjoy 20 minutes every day.", "انتهت دقائقك المجانية لليوم. ارجع غداً لـ٣ دقائق جديدة، أو اشترك لتستمتع بـ٢٠ دقيقة يومياً."],
+      sub_used: ["You have used today's minutes.", "Your minutes start again tomorrow. Unused minutes (up to 5) move to the next day.", "انتهت دقائق اليوم. تتجدّد دقائقك غداً، وتُرحَّل الدقائق غير المستخدمة (حتى ٥ دقائق) لليوم التالي."]
+    }[r] || ["No minutes left today.", "Please come back tomorrow.", "لا توجد دقائق متبقية اليوم."];
+    b.append(el("b", msg[0]), el("p", msg[1]), el("p", msg[2], "ar"));
+    const row = el("div", null, "mb-row");
+    if (r === "guest_used") { const si = el("button", "Sign up free · سجّل مجاناً", "btn btn-primary"); si.type = "button"; si.onclick = () => { showSignin(); syncMe(); }; row.append(si); }
+    if (r !== "sub_used") row.append(el("span", "⭐ Subscription (20 min a day) is coming soon · الاشتراك قريباً", "mb-soon"));
+    b.append(row);
+  }
+  async function refreshMins() {
+    if (!sb) return;
+    try {
+      const s = (await sb.auth.getSession()).data.session;
+      if (!s) { minsInfo = null; const m = $("mins"); m.hidden = false; m.innerHTML = ""; m.append(el("b", "⏱️ 5 free minutes to try Nella"), el("small", "Sign up free for 10 minutes + 3 a day · سجّل مجاناً لتحصل على ١٠ دقائق + ٣ يومياً")); return; }
+      const { data } = await sb.functions.invoke("gemini-token", { body: { action: "status" } });
+      if (data && typeof data.remaining_sec === "number") { showMins(data); if (data.remaining_sec < 10) noMinutes(data); else $("minsBox").hidden = true; }
+    } catch (e) { console.warn("minutes", e); }
+  }
+  function minsTick() {
+    if (!minsDeadline || !convo) return;
+    const left = Math.max(0, Math.round((minsDeadline - Date.now()) / 1000));
+    showMins(Object.assign({}, minsInfo, { remaining_sec: left }));
+    if (left <= 45 && !minsWarned) {
+      minsWarned = true;
+      convo.sendUserMessage("(App message: the learner's minutes for today end in less than a minute. Finish now: give the short end-of-session summary or result with the right tool, then say a warm, very short goodbye.)");
+    }
+    if (left <= 0) { clearInterval(minsIv); minsIv = 0; convo && convo.endSession(); setTimeout(refreshMins, 1500); }
   }
 
   // A Supabase session for the Gemini token: the signed-in learner's, or a guest one (nothing is saved for guests).
@@ -973,6 +1022,7 @@
         // a call that ended without a summary (hung up early) still counts its real time
         onDisconnect: () => { if (callT0 && Date.now() - callT0 >= 30000 && userTurns > 0) recordCall(null); idle(); say("Call ended", "انتهت المكالمة"); },
         onError: m => { showErr("Something went wrong: " + m); },
+        onMinutes: m => { minsDeadline = m.deadline; showMins(m); if (!minsIv) minsIv = setInterval(minsTick, 1000); },
         onModeChange: ({ mode }) => {
           if (orb.dataset.state === "idle") return;
           modeSeen = true;
@@ -998,6 +1048,9 @@
         return;
       }
       if (!window.NellaGemini) throw new Error("voice engine not loaded, please reload the page");
+      const mi = await NellaGemini.minutes(gsess.access_token);
+      if (mi && typeof mi.remaining_sec === "number") { showMins(mi); if (mi.remaining_sec < 10) { idle(); say("No minutes left today", "لا توجد دقائق متبقية اليوم"); noMinutes(mi); return; } }
+      $("minsBox").hidden = true; minsWarned = false;
       convo = await NellaGemini.startSession({ ...opts, accessToken: gsess.access_token,
         promptMode: mode === "assess" ? "assess" : pmode, hasHistory: pmode !== "kids" && !!historyText(history),
         lessonPlan: LESSON && (pmode === "lesson" || pmode === "final") ? LESSON.plan : undefined });
@@ -1005,7 +1058,9 @@
       ready();
       checkSound(); setTimeout(checkSound, 1500); setTimeout(checkSound, 4000);
     } catch (e) {
-      idle(); say("Could not connect", "تعذّر الاتصال");
+      idle();
+      if (e && e.message === "no_minutes") { say("No minutes left today", "لا توجد دقائق متبقية اليوم"); noMinutes(e.minutes); showMins(e.minutes); return; }
+      say("Could not connect", "تعذّر الاتصال");
       showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
     }
   }

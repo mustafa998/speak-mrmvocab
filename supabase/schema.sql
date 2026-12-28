@@ -602,3 +602,78 @@ begin
 end $$;
 revoke all on function public.save_game_settings(jsonb) from public, anon;
 grant execute on function public.save_game_settings(jsonb) to authenticated;
+
+-- ===== Voice minutes (applied as migration voice_minutes) =====
+-- guest: 5 min once · email account: 10 welcome min, then 3 min a day from the next day
+-- subscriber (row in voice_plans): 20 min a day + unused minutes from yesterday (max 5). Day = Africa/Khartoum.
+-- The gemini-token function checks voice_status before giving a token; the token expires when the minutes end.
+create table if not exists public.voice_calls (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  ended_at timestamptz,
+  guest boolean not null default false,
+  ip_hash text
+);
+create index if not exists voice_calls_user on public.voice_calls(user_id, started_at desc);
+create index if not exists voice_calls_ip on public.voice_calls(ip_hash, started_at desc) where ip_hash is not null;
+alter table public.voice_calls enable row level security;
+drop policy if exists "own calls" on public.voice_calls;
+create policy "own calls" on public.voice_calls for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.voice_calls from anon, authenticated;
+create table if not exists public.voice_plans (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  plan text not null default 'subscriber' check (plan in ('subscriber')),
+  active_until timestamptz,
+  note text,
+  updated_at timestamptz not null default now()
+);
+alter table public.voice_plans enable row level security;
+drop policy if exists "own plan" on public.voice_plans;
+create policy "own plan" on public.voice_plans for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.voice_plans from anon, authenticated;
+create or replace function public._call_sec(c public.voice_calls)
+returns int language sql immutable as $$
+  select greatest(0, floor(extract(epoch from (least(coalesce(c.ended_at, now()), c.expires_at) - c.started_at))))::int
+$$;
+create or replace function public.voice_status(uid uuid, is_guest boolean)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  tz constant text := 'Africa/Khartoum';
+  today date := (now() at time zone tz)::date;
+  t0 timestamptz := (today::timestamp at time zone tz);
+  used_today int; used_before int; used_yday int; total int; rem int; plan text; reason text := null;
+  sub boolean;
+begin
+  select coalesce(sum(public._call_sec(c)) filter (where c.started_at >= t0), 0),
+         coalesce(sum(public._call_sec(c)) filter (where c.started_at < t0), 0),
+         coalesce(sum(public._call_sec(c)) filter (where c.started_at >= t0 - interval '1 day' and c.started_at < t0), 0)
+    into used_today, used_before, used_yday
+    from voice_calls c where c.user_id = uid;
+  total := used_today + used_before;
+  sub := exists (select 1 from voice_plans p where p.user_id = uid and (p.active_until is null or p.active_until > now()));
+  if sub and not is_guest then
+    plan := 'subscriber';
+    rem := 1200 + least(300, greatest(0, 1200 - used_yday)) - used_today;
+    if rem <= 0 then reason := 'sub_used'; end if;
+  elsif is_guest then
+    plan := 'guest';
+    rem := 300 - total;
+    if rem <= 0 then reason := 'guest_used'; end if;
+  else
+    plan := 'free';
+    if used_before + used_today < 600 then
+      plan := 'welcome'; rem := 600 - total;
+    elsif used_before < 600 then
+      rem := 0; reason := 'welcome_used';
+    else
+      rem := 180 - used_today;
+      if rem <= 0 then reason := 'daily_used'; end if;
+    end if;
+  end if;
+  return jsonb_build_object('plan', plan, 'remaining_sec', greatest(0, rem), 'used_today_sec', used_today,
+    'reason', reason, 'tz', tz, 'next_reset', (t0 + interval '1 day'));
+end $$;
+revoke all on function public.voice_status(uuid, boolean) from public, anon, authenticated;
+revoke all on function public._call_sec(public.voice_calls) from public, anon;

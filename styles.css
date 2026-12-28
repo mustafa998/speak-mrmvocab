@@ -817,3 +817,16 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 @keyframes ngbounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 .today .done,.nextbox .done{font:700 14px var(--body);color:#15803d;background:#dcfce7;border-radius:999px;padding:8px 14px}
 .chnote{margin:0 16px 14px;padding:10px 12px;border-radius:12px;background:#fff7ed;color:#9a3412}
+
+/* voice minutes */
+#mins{text-align:center;font-size:14px;color:var(--muted)}
+#mins b{display:block;font:700 15px var(--head);color:var(--ink);font-variant-numeric:tabular-nums}
+#mins small{font-size:12.5px}
+.nella-center #mins b{color:#fff}.nella-center #mins{color:rgba(255,255,255,.7)}
+#minsBox{max-width:460px;margin:6px auto 0;padding:14px 16px;border-radius:16px;background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12;text-align:left}
+#minsBox b{display:block;font:800 16px var(--head);color:#7c2d12}
+#minsBox p{margin:6px 0 0;font-size:14px;color:#7c2d12}
+#minsBox p.ar{direction:rtl;text-align:right}
+#minsBox .mb-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+#minsBox .btn{min-height:42px}
+#minsBox .mb-soon{font-size:13px;font-weight:600;color:#9a3412}

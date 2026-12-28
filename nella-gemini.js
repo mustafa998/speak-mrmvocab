@@ -436,11 +436,21 @@ function b64(buf) { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i
 function unb64(str) { const s = atob(str); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
 function rms(an, arr) { if (!an) return 0; an.getFloatTimeDomainData(arr); let t = 0; for (let i = 0; i < arr.length; i++) t += arr[i] * arr[i]; return Math.min(1, Math.sqrt(t / arr.length) * 4); }
 
-async function getToken(accessToken) {
-  const r = await fetch(TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken, "apikey": ANON_KEY }, body: JSON.stringify({ action: "token", model: MODEL }) });
+// voice minutes: every connection gets a token that stops working when the learner's minutes run out
+async function tokenCall(accessToken, body, keepalive) {
+  const r = await fetch(TOKEN_URL, { method: "POST", keepalive: !!keepalive, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken, "apikey": ANON_KEY }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.token) throw new Error(j.error || j.message || ("token " + r.status));
-  return j.token;
+  return { ok: r.ok, status: r.status, j };
+}
+async function getToken(accessToken) {
+  const { ok, status, j } = await tokenCall(accessToken, { action: "token", model: MODEL });
+  if (status === 402) { const e = new Error("no_minutes"); e.minutes = j; throw e; }
+  if (!ok || !j.token) throw new Error(j.error || j.message || ("token " + status));
+  return j;
+}
+async function minutes(accessToken) {
+  const { ok, j } = await tokenCall(accessToken, { action: "status" });
+  return ok ? j : null;
 }
 
 async function startSession(opts) {
@@ -500,7 +510,7 @@ async function startSession(opts) {
     // the instructions, and LESSON_RULES tell her to go on from where the conversation is, never restart.
     contextWindowCompression: kind === "lesson" || kind === "final"
       ? { triggerTokens: 7000, slidingWindow: { targetTokens: 4500 } }
-      : { triggerTokens: 20000, slidingWindow: { targetTokens: 12000 } },
+      : { triggerTokens: 9000, slidingWindow: { targetTokens: 5500 } },
     sessionResumption: resumeHandle ? { handle: resumeHandle } : {}
   });
 
@@ -531,9 +541,15 @@ async function startSession(opts) {
     if (sc.turnComplete || sc.generationComplete) flushAgent();
     if (sc.turnComplete) { muteRest = false; pendingText = null; }
   }
+  let callId = null, deadline = 0;
+  const endPart = (keepalive) => { const id = callId; callId = null; if (id) return tokenCall(opts.accessToken, { action: "end", call: id }, keepalive).catch(() => {}); };
+  const onHide = () => endPart(true);
   async function connect() {
-    const token = await getToken(opts.accessToken);
-    const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
+    await endPart(false);              // a reconnect: the previous part ends before the next one starts
+    const tk = await getToken(opts.accessToken);
+    callId = tk.call; deadline = Date.now() + tk.remaining_sec * 1000;
+    cb("onMinutes")({ remaining_sec: tk.remaining_sec, plan: tk.plan, deadline });
+    const ai = new GoogleGenAI({ apiKey: tk.token, httpOptions: { apiVersion: "v1alpha" } });
     let ready; const setup = new Promise((res, rej) => { ready = { res, rej }; });
     setup.catch(() => {});
     const id = ++activeId; // messages from an older connection are ignored
@@ -568,6 +584,7 @@ async function startSession(opts) {
   }
   function finish() {
     if (closed) return; closed = true;
+    endPart(true); window.removeEventListener("pagehide", onHide);
     try { session && session.close(); } catch {}
     stopPlayback(); flushUser(); flushAgent();
     mic.getTracks().forEach(t => t.stop());
@@ -576,7 +593,8 @@ async function startSession(opts) {
   }
 
   try { await connect(); }
-  catch (e) { closed = true; mic.getTracks().forEach(t => t.stop()); try { inCtx.close(); outCtx.close(); } catch {} throw e; }
+  catch (e) { closed = true; endPart(true); mic.getTracks().forEach(t => t.stop()); try { inCtx.close(); outCtx.close(); } catch {} throw e; }
+  window.addEventListener("pagehide", onHide);
 
   micNode.port.onmessage = ev => {
     if (closed || micMuted || reconnecting || !session) return;
@@ -603,4 +621,4 @@ async function startSession(opts) {
   return api;
 }
 
-window.NellaGemini = { startSession, model: MODEL, buildPrompt, toolsFor };
+window.NellaGemini = { startSession, minutes, model: MODEL, buildPrompt, toolsFor };

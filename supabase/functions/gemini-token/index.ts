@@ -3,7 +3,10 @@
 // The real Gemini API key stays here, in the function's secrets (GEMINI_API_KEY).
 //
 //   POST { "action": "models" }                 -> { models: [{ name, displayName }] }
-//   POST { "action": "token", "model": "..." }  -> { token, model, expires }
+//   POST { "action": "token", "model": "..." }  -> { token, model, expires, call, remaining_sec, plan }
+//        402 { error: "no_minutes", plan, reason } when today's minutes are used up
+//   POST { "action": "status" }                 -> { plan, remaining_sec, used_today_sec, reason, next_reset }
+//   POST { "action": "end", "call": id }        -> status (the page reports the end of a call)
 //
 // Deploy: Supabase dashboard -> Edge Functions -> Deploy a new function -> name "gemini-token",
 // paste this file, keep "Verify JWT" ON. Then Edge Functions -> Secrets -> add GEMINI_API_KEY.
@@ -42,8 +45,25 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return json({ error: "GEMINI_API_KEY is not set in the function's secrets." }, 500, origin);
 
-  let body: { action?: string; model?: string } = {};
+  let body: { action?: string; model?: string; call?: string } = {};
   try { body = await req.json(); } catch { /* empty body */ }
+
+  // ---- voice minutes (see the voice_minutes migration for the rules) ----
+  const user = userData.user;
+  const guest = !!user.is_anonymous || !user.email;
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const ipHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nella-ip:" + ip))))
+    .map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  const status = async () => {
+    const { data, error } = await admin.rpc("voice_status", { uid: user.id, is_guest: guest });
+    if (error) throw new Error("minutes: " + error.message);
+    return data as { plan: string; remaining_sec: number; used_today_sec: number; reason: string | null; next_reset: string };
+  };
+  const endOpen = async (callId: string | null) => {
+    if (!callId || !/^[0-9a-f-]{36}$/.test(callId)) return;
+    await admin.from("voice_calls").update({ ended_at: new Date().toISOString() }).eq("user_id", user.id).eq("id", callId).is("ended_at", null).gt("expires_at", new Date().toISOString());
+  };
 
   try {
     const ai = new GoogleGenAI({ apiKey });
@@ -65,47 +85,46 @@ Deno.serve(async (req) => {
       return json({ models, total }, 200, origin);
     }
 
-    if (body.action === "probe") {
-      // Google does not list Live models, so try to open a Live session with each candidate.
-      const candidates = [
-        "gemini-live-1", "gemini-4-live", "gemini-4-live-preview", "gemini-3.8-live", "gemini-3.8-live-preview",
-        "gemini-3.1-flash-live-preview", "gemini-3.1-flash-live", "gemini-live-2.5-flash-native-audio",
-        "gemini-2.5-flash-native-audio-preview-12-2025",
-      ];
-      const tryModel = (model: string) => new Promise<{ model: string; ok: boolean; reason?: string }>((resolve) => {
-        let done = false; let sess: { close: () => void } | null = null;
-        const finish = (r: { model: string; ok: boolean; reason?: string }) => { if (done) return; done = true; try { sess?.close(); } catch { /* */ } resolve(r); };
-        const timer = setTimeout(() => finish({ model, ok: false, reason: "timeout" }), 9000);
-        ai.live.connect({
-          model,
-          config: { responseModalities: [Modality.AUDIO] },
-          callbacks: {
-            onmessage: (m: { setupComplete?: unknown }) => { if (m.setupComplete) { clearTimeout(timer); finish({ model, ok: true }); } },
-            onerror: (e: { message?: string }) => { clearTimeout(timer); finish({ model, ok: false, reason: String(e?.message || "error").slice(0, 160) }); },
-            onclose: (e: { code?: number; reason?: string }) => { clearTimeout(timer); finish({ model, ok: false, reason: (e?.code || "") + " " + String(e?.reason || "").slice(0, 160) }); },
-          },
-        }).then((x) => { sess = x; if (done) try { x.close(); } catch { /* */ } }).catch((e) => { clearTimeout(timer); finish({ model, ok: false, reason: String(e?.message || e).slice(0, 160) }); });
-      });
-      const results = await Promise.all(candidates.map(tryModel));
-      console.log("probe: " + results.map((r) => r.model + "=" + (r.ok ? "OK" : "no(" + r.reason + ")")).join(" | "));
-      return json({ results }, 200, origin);
+    if (body.action === "status") return json(await status(), 200, origin);
+
+    if (body.action === "end") {
+      // the page reports that the call (or this part of it) ended
+      await endOpen(typeof body.call === "string" ? body.call : null);
+      return json(await status(), 200, origin);
     }
 
     if (body.action === "token") {
       const model = String(body.model || "");
       if (!/^models\/[\w.\-]+$/.test(model)) return json({ error: "Choose a model." }, 400, origin);
+      // the page ends its previous part first (action "end"); a call still open elsewhere keeps its time reserved
+      const st = await status();
+      const { data: open } = await admin.from("voice_calls").select("expires_at").eq("user_id", user.id).is("ended_at", null).gt("expires_at", new Date().toISOString());
+      st.remaining_sec = Math.max(0, st.remaining_sec - Math.round((open || []).reduce((a, c) => a + (Date.parse(c.expires_at) - Date.now()) / 1000, 0)));
+      if (st.remaining_sec < 10) return json({ ...st, error: "no_minutes" }, 402, origin);
+      if (guest) {
+        // guests: at most 15 minutes a day from one network, so new guest accounts cannot go on forever
+        const since = new Date(Date.now() - 864e5).toISOString();
+        const { data: rows } = await admin.from("voice_calls").select("started_at,expires_at,ended_at").eq("ip_hash", ipHash).gte("started_at", since).limit(500);
+        const ipSec = (rows || []).reduce((a, c) => a + Math.max(0, (Math.min(c.ended_at ? Date.parse(c.ended_at) : Date.now(), Date.parse(c.expires_at)) - Date.parse(c.started_at)) / 1000), 0);
+        if (ipSec >= 900) return json({ ...st, remaining_sec: 0, reason: "guest_used", error: "no_minutes" }, 402, origin);
+      }
       const now = Date.now();
+      const lifeMs = Math.min(st.remaining_sec + 15, 20 * 60) * 1000;   // the token stops working when the minutes run out
+      const { data: call, error: ce } = await admin.from("voice_calls")
+        .insert({ user_id: user.id, expires_at: new Date(now + lifeMs).toISOString(), guest, ip_hash: guest ? ipHash : null }).select("id").single();
+      if (ce) return json({ error: "Could not start the call: " + ce.message }, 500, origin);
+      const release = () => admin.from("voice_calls").update({ ended_at: new Date().toISOString() }).eq("id", call.id);
       const token = await ai.authTokens.create({
         config: {
           uses: 1,                                                  // one Live session per token
-          expireTime: new Date(now + 20 * 60 * 1000).toISOString(), // session may last up to 20 min
+          expireTime: new Date(now + lifeMs).toISOString(),         // stops when the learner's minutes run out
           newSessionExpireTime: new Date(now + 60 * 1000).toISOString(), // must connect within 1 min
           liveConnectConstraints: { model, config: { responseModalities: [Modality.AUDIO] } },
           lockAdditionalFields: [],                                 // only model + audio are locked; the page sends Nella's instructions
           httpOptions: { apiVersion: "v1alpha" },
         },
-      });
-      return json({ token: token.name, model, expires: now + 20 * 60 * 1000 }, 200, origin);
+      }).catch(async (e) => { await release(); throw e; });
+      return json({ token: token.name, model, expires: now + lifeMs, call: call.id, remaining_sec: st.remaining_sec, plan: st.plan }, 200, origin);
     }
 
     return json({ error: "Unknown action" }, 400, origin);
