@@ -745,3 +745,4 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- Subscriber emails (lifecycle-email): trigger nella_on_plan_active on voice_plans -> thank-you email once per
 -- Paddle subscription (email_log kind premium:<sub>); the hourly job also sends a renewal reminder 7 days before
 -- a yearly plan renews, unless set to cancel (_renewal_candidates; kind renewal:<sub>:<period start>).
+-- owner_stats(): totals for stats.html (counts and sums only), raises 'forbidden' unless plan_tier = 'owner'.
