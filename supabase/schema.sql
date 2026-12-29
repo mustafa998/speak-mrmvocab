@@ -729,3 +729,4 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- Replies: trigger support_messages_reply_notify calls support-notify with kind "reply" when the owner saves a
 -- reply; it emails the learner (if they gave an email) and sets reply_emailed_at. Owner recipients come from
 -- _support_owner_emails() (unlimited accounts). Sender: Nella <nella@mail.mrmvocab.com> (domain verified in Resend).
+-- public_settings(): payments_enabled / premium_gating, readable without sign-in (plans page for visitors).

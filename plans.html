@@ -176,13 +176,13 @@
   } catch (e) { console.warn("paddle", e); }
   const msg = t => { const m = $("buymsg"); m.hidden = !t; m.textContent = t || ""; };
 
-  let seq = 0;
+  let seq = 0, pubOpen = false;
   async function load() {
     const my = ++seq, m = $("mine");
     const s = (await sb.auth.getSession()).data.session;
-    const { data, error } = s ? await sb.rpc("my_plan") : { data: null };
+    const [{ data, error }, pub] = await Promise.all([s ? sb.rpc("my_plan") : Promise.resolve({ data: null }), sb.rpc("public_settings")]);
     if (my !== seq) return;                       // a newer load() is running
-    session = s; plan = error ? null : data;
+    session = s; plan = error ? null : data; pubOpen = !!(pub && pub.data && pub.data.payments_enabled);
     m.hidden = true; m.innerHTML = ""; document.querySelectorAll(".plan .cur").forEach(x => x.remove());
     renderBuy();
     if (!plan) return;
@@ -206,7 +206,7 @@
     const M = $("buyM"), Y = $("buyY"), G = $("manage");
     const email = session && !session.user.is_anonymous && session.user.email;
     // while testing (sandbox, payments not open) only the owner's accounts can open the checkout
-    const open = paddleReady && plan && (plan.payments_enabled || plan.tier === "owner");
+    const open = paddleReady && (pubOpen || (plan && (plan.payments_enabled || plan.tier === "owner")));
     G.hidden = !(plan && plan.can_manage);
     const R = $("refund");
     R.hidden = !(plan && plan.refund_until);
