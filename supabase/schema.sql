@@ -723,3 +723,6 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 --   5 messages a day per learner, 10 a day per connection (hashed). my_support_messages(): own messages + reply.
 -- support_inbox(status) / support_update(id, status, reply): owner accounts only (plan_tier = 'owner').
 -- ---------------------------------------------------------------------------
+-- Email to the owner on each new message: trigger support_messages_notify (pg_net) calls the
+-- support-notify Edge Function with the message id; it emails through Resend and sets notified_at.
+-- Secrets: RESEND_API_KEY, NOTIFY_EMAIL (optional NOTIFY_FROM).
