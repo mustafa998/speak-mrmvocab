@@ -1080,11 +1080,18 @@
     ending = true;
     setLbl("Ending…", "جارٍ الإنهاء…"); say("Nella is preparing your summary…", "نيلا تجهّز ملخّصك…");
     convo.sendUserMessage("I need to go now. Bye!"); add("user", "I need to go now. Bye!");
-    const t0 = Date.now();
+    const t0 = Date.now(); let nudged = false;
     const iv = setInterval(() => {
       if (!convo) return clearInterval(iv);
-      const done = gotSummary && performance.now() > textTalkUntil && orb.dataset.state !== "speaking" && Date.now() - t0 > 3000;
-      if (done || Date.now() - t0 > 30000) { clearInterval(iv); convo && convo.endSession(); }
+      const quiet = performance.now() > textTalkUntil && orb.dataset.state !== "speaking";
+      // Nella sometimes says the summary and goodbye without calling the save tool: then nothing is remembered.
+      // Once she has gone quiet, ask her privately to save it (the engine mutes any extra speech after the tool).
+      if (!gotSummary && !nudged && quiet && Date.now() - t0 > 7000) {
+        nudged = true;
+        convo.sendUserMessage("(App message: you have said goodbye but did not call save_session_summary. Call it now with what really happened in this conversation. Do not say anything else.)");
+      }
+      const done = gotSummary && quiet && Date.now() - t0 > 3000;
+      if (done || Date.now() - t0 > (nudged ? 40000 : 30000)) { clearInterval(iv); convo && convo.endSession(); }
     }, 500);
   }
   // Some phones block Nella's audio player from starting on its own. Check, and offer a tap to start it.

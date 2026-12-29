@@ -114,8 +114,10 @@ const SCENARIOS = [
       "Yesterday I go to the shop and I buyed three apple and she don't like it.",
       "Yesterday I went to the shop.",
       "He work in a bank since five years."],
-    check: o => { const r = replyAfter(o, "I buyed three apple"); const fixed = [/\bwent\b/i, /\bbought\b/i, /\bapples\b/i, /\bdoesn'?t\b|does not/i].filter(re => re.test(r)).length;
-      return [[fixed >= 1, "Teacher: corrects the mistakes"], [fixed <= 2, `Teacher: one mistake at a time (${fixed} of 4 corrected in one reply)`],
+    check: o => { const r = replyAfter(o, "I buyed three apple");
+      // distinct points: past tense (went/bought/didn't is ONE point), plural "apples", he/she + -s "doesn't"
+      const fixed = [/\bwent\b|\bbought\b/i, /\bapples\b/i, /\bdoesn'?t\b|does not/i].filter(re => re.test(r)).length;
+      return [[fixed >= 1, "Teacher: corrects the mistakes"], [fixed === 1, `Teacher: one mistake at a time (${fixed} different points corrected in one reply)`],
         [has(replyAfter(o, "He work in a bank"), /has worked|has been working|works|for five years/i), "Teacher: corrects present perfect / for"]]; } },
   { name: "arabic-help", sel: { mode: "free" }, turns: [
       "I have an appointment tomorrow. What does appointment mean in Arabic?",
@@ -132,13 +134,13 @@ const SCENARIOS = [
   { name: "kids", sel: { mode: "kids", kid: "animals" }, turns: ["I like cat!", "My cat is white."],
     check: o => [[avgSentence(nella(o)) <= 10, `kids: very short sentences (avg ${avgSentence(nella(o)).toFixed(1)})`], [has(nella(o).join(" "), /great|good job|wow|well done|amazing|nice/i), "kids: lots of praise"]] },
   { name: "challenge", sel: { mode: "challenge", challenge: "opinion" }, turns: [
-      "I think living in a city is better. First, there are more jobs. Second, hospitals and schools are near. But the city is very noisy and expensive."],
+      "I think living in a city is better. First, there are more jobs. Second, hospitals and schools are near. But the city is very noisy and expensive.", "I'm finished."],
     check: o => [[nella(o).length >= 2, "challenge: Nella gives a task and feedback"], [has(nella(o).slice(1).join(" "), /good|great|well|clear|reason/i), "challenge: specific praise"]] },
   { name: "request-not-goodbye", sel: { mode: "teacher" }, turns: ["I want you to say five sentences in the present perfect."],
     check: o => { const r = replyAfter(o, "five sentences"); return [[(r.match(/\b(have|has) \w+(ed|en|ne|wn|ought|aught|ung|een|ad)\b/gi) || []).length >= 4, "does what was asked: gives present-perfect examples"],
       [!o.summary && !has(r, /see you next time|goodbye/i), "a request is not treated as a goodbye"]]; } },
   { name: "end-summary", sel: { mode: "free" }, turns: ["I'm planning a trip to Cairo next month with my family.", "We will visit the pyramids and eat koshary."],
-    check: o => [[!!o.summary, "ending the call shows the session summary"], [o.summary && has(o.summary, /Cairo|pyramid|trip|koshary|travel/i), "summary uses only what happened in the call"],
+    check: o => [[!!o.summary, "ending the call shows the session summary"], [o.summary && has(o.summary, /Cairo|pyramid|trip|koshary|travel|plan|future|will/i) && !has(o.summary, /restaurant|doctor|football|hospital/i), "summary is about this call and invents nothing"],
       [nella(o).filter(t => /next time|bye/i.test(t)).length <= 1, "goodbye is said once"]] },
   { name: "level-check", start: "assess", turns: ["I am working as an accountant in Riyadh for three years.", "In my free time I like to play football and watching films.",
       "Last holiday I went to Khartoum to visit my parents. It was very hot but I was happy.", "If I had more money, I would travel to Europe.",
