@@ -32,7 +32,7 @@
     <div id="acct" hidden></div>
   </section>
     <nav aria-label="Sections">
-      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a><a href="plans.html">Plans</a>
+      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a><a href="plans.html">Plans</a><a href="contact.html">Help</a>
     </nav>
     <a class="navprog" href="programs.html">📚 Programs<small>البرامج</small></a>
     <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
@@ -269,7 +269,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="plans.html">Plans</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="plans.html">Plans</a> · <a href="contact.html">Contact &amp; help</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
@@ -291,6 +291,8 @@
   const say = (en, ar) => { status.innerHTML = ""; status.append(en); const s = document.createElement("small"); s.textContent = ar; status.append(s); };
   const setLbl = (en, ar) => { lbl.innerHTML = ""; lbl.append(en); const s = document.createElement("small"); s.textContent = ar; lbl.append(s); };
   const showErr = t => { $("err").textContent = t; $("err").hidden = !t; };
+  // after a failed call: a link to report it (the contact page opens on "Technical problem")
+  const reportLink = () => { const a = document.createElement("a"); a.href = "contact.html?c=bug"; a.textContent = "Report this problem · أبلغ عن المشكلة"; $("err").append(" ", a); };
 
   function add(role, text) {
     if (role === "user") { userTurns++; learnerWords += String(text).split(/\s+/).filter(w => /\w/.test(w)).length; }
@@ -1067,9 +1069,11 @@
       if (/spending cap|quota|exhausted|resource_exhausted|billing|overloaded|unavailable|\b(1011|1013|429|503)\b/i.test(String(e?.message || e))) {
         say("Nella is not available right now", "نيلا غير متاحة الآن");
         showErr("Nella can't take calls right now. Please try again later. · نيلا لا تستقبل مكالمات الآن. حاول لاحقاً.");
+        reportLink();
         return;
       }
       showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
+      reportLink();
     }
   }
 

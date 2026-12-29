@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact & help · Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<meta name="description" content="Report a problem, suggest an idea, or get help with payments and your account in Nella.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229a">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  @media (max-width:700px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .ct-hero{background:radial-gradient(900px 380px at 90% -10%,rgba(249,115,22,.22),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(199,220,60,.16),transparent 60%),var(--night);color:#fff;padding:34px 0 84px}
+  .ct-hero h1{color:#fff;margin:10px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.1}
+  .ct-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px}
+  .ct-hero p{color:rgba(255,255,255,.8);max-width:640px;margin:0}
+  .ct{margin-top:-60px;position:relative;display:grid;gap:18px;padding-bottom:40px}
+  .ct .card{padding:22px}
+  .ct h2{margin:0 0 4px;font-size:22px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .ct h2 .ar{font:600 15px var(--body);color:var(--muted)}
+  .ar{font-family:"Noto Sans Arabic",var(--body)}
+  .rtl{direction:rtl;text-align:right}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px}
+  .cat{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid #e2dccf;background:#fff;cursor:pointer;font:600 15px var(--body);color:var(--ink)}
+  .cat .ci{font-size:22px;line-height:1}
+  .cat small{display:block;font:500 13px "Noto Sans Arabic",var(--body);color:var(--muted)}
+  .cat[aria-checked=true]{border-color:var(--orange,#f97316);background:#fff7ed;box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+  .cat:focus-visible{outline:3px solid var(--orange,#f97316);outline-offset:2px}
+  .hint{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:#f4f8dc;font-size:14px;color:var(--muted)}
+  .hint p{margin:2px 0}
+  form.send{display:grid;gap:14px;margin-top:16px}
+  label{display:grid;gap:6px;font:600 14.5px var(--body);color:var(--ink)}
+  label small{font-weight:500;color:var(--muted)}
+  input[type=text],input[type=email],textarea,select{font:15px var(--body);padding:11px 12px;border-radius:12px;border:1.5px solid #d6cfc4;background:#fff;color:var(--ink);width:100%;box-sizing:border-box}
+  textarea{min-height:150px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--orange,#f97316);box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+  .count{justify-self:end;font-size:12.5px;color:var(--muted);margin-top:-8px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--muted)}
+  .check input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--orange,#f97316)}
+  .who{font-size:14px;color:var(--muted);margin:0}
+  .msg{margin:0;padding:12px 14px;border-radius:12px;font-size:14.5px}
+  .msg.ok{background:#ecfdf5;color:#065f46}.msg.err{background:#fef2f2;color:#991b1b}
+  .send .btn{justify-self:start;margin-top:0}
+  .list{display:grid;gap:10px;margin-top:12px}
+  .item{border:1px solid #e6dfd2;border-radius:14px;padding:12px 14px;background:#fff}
+  .item .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px;color:var(--muted)}
+  .item .top b{color:var(--ink);font-size:14.5px}
+  .item p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+  .item .reply{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f0fdfa;border-left:3px solid var(--tealdk,#2f7d71)}
+  .item .reply b{display:block;font-size:13px;color:var(--tealdk,#2f7d71)}
+  .tag{display:inline-block;padding:2px 9px;border-radius:99px;font:700 11.5px var(--body)}
+  .tag.new{background:#fef3c7;color:#92400e}.tag.in_progress{background:#dbeafe;color:#1e40af}.tag.resolved{background:#dcfce7;color:#166534}
+  .meta{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+  .ownerbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{padding:7px 12px;border-radius:99px;border:1.5px solid #e2dccf;background:#fff;font:600 13.5px var(--body);cursor:pointer;color:var(--ink)}
+  .chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+  .item textarea{min-height:80px;margin-top:10px}
+  .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:center}
+  .acts .btn{margin-top:0;padding:0 16px;min-height:40px;font-size:14px}
+  .linkbtn{background:none;border:0;padding:0;font:600 14px var(--body);color:var(--ink);text-decoration:underline;cursor:pointer}
+  .other{font-size:14.5px;color:var(--muted)}
+  .other p{margin:4px 0}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="programs.html">Programs</a><a href="challenges.html">Challenges</a><a href="dashboard.html">Progress</a><a href="plans.html">Plans</a><a href="contact.html" aria-current="page">Help</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html">Talk with Nella</a>
+  </div>
+</header>
+<section class="ct-hero">
+  <div class="w">
+    <span class="eyebrow">💬 Contact & help</span>
+    <h1>How can we help?<span class="ar">كيف نساعدك؟</span></h1>
+    <p>Report a problem, suggest an idea, or ask about a payment or your account. We read every message. · أبلغ عن مشكلة، أو اقترح فكرة، أو اسأل عن الدفع أو حسابك. نقرأ كل رسالة.</p>
+  </div>
+</section>
+
+<main class="w ct" id="main">
+  <div id="authbox"></div>
+
+  <section class="card" aria-labelledby="hSend">
+    <h2 id="hSend">Send us a message<span class="ar">أرسل لنا رسالة</span></h2>
+    <div class="cats" id="cats" role="radiogroup" aria-label="What is it about?">
+      <button type="button" class="cat" role="radio" data-c="bug"><span class="ci" aria-hidden="true">🐞</span><span>Technical problem<small>مشكلة تقنية</small></span></button>
+      <button type="button" class="cat" role="radio" data-c="suggestion"><span class="ci" aria-hidden="true">💡</span><span>Suggestion<small>اقتراح</small></span></button>
+      <button type="button" class="cat" role="radio" data-c="payment"><span class="ci" aria-hidden="true">💳</span><span>Payment<small>الدفع والاشتراك</small></span></button>
+      <button type="button" class="cat" role="radio" data-c="account"><span class="ci" aria-hidden="true">👤</span><span>Account<small>الحساب والدخول</small></span></button>
+      <button type="button" class="cat" role="radio" data-c="other"><span class="ci" aria-hidden="true">✉️</span><span>Something else<small>أخرى</small></span></button>
+    </div>
+    <div class="hint" id="hint" hidden></div>
+
+    <form class="send" id="msgForm" novalidate>
+      <label id="orderRow" hidden>Order or subscription number <small>Optional. It is in your Paddle receipt email and starts with txn_ or sub_ · رقم العملية من إيصال Paddle (اختياري)</small>
+        <input type="text" id="order" maxlength="80" autocomplete="off" placeholder="txn_… or sub_…">
+      </label>
+      <label>Subject <small>Optional · العنوان (اختياري)</small>
+        <input type="text" id="subject" maxlength="150" autocomplete="off">
+      </label>
+      <label for="message">Your message <small id="msgHelp">What happened? What did you expect? On which page or device? · ماذا حدث؟ وأين؟</small>
+        <textarea id="message" maxlength="4000" required aria-describedby="msgHelp"></textarea>
+      </label>
+      <div class="count" id="count" aria-live="polite">0 / 4000</div>
+      <label id="emailRow">Your email, so we can reply <small>Required if you are not signed in · بريدك لنرد عليك</small>
+        <input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <p class="who" id="who" hidden></p>
+      <label class="check"><input type="checkbox" id="tech" checked> <span>Add technical details to help us fix it: browser, screen size and the page you came from. No recordings or passwords. · أضف معلومات تقنية (المتصفح وحجم الشاشة) لتساعدنا.</span></label>
+      <p class="msg" id="out" role="status" hidden></p>
+      <button class="btn btn-primary" type="submit" id="go">Send message · إرسال</button>
+    </form>
+  </section>
+
+  <section class="card" id="mineBox" aria-labelledby="hMine" hidden>
+    <h2 id="hMine">My messages<span class="ar">رسائلي</span></h2>
+    <p class="who">You can see the status here, and our reply when there is one. · تجد هنا حالة رسالتك وردّنا عليها.</p>
+    <div class="list" id="mine"></div>
+  </section>
+
+  <section class="card" id="inboxBox" aria-labelledby="hInbox" hidden>
+    <h2 id="hInbox">Inbox (owner)<span class="ar">صندوق الرسائل (للمالك)</span></h2>
+    <p class="who">Only owner accounts see this. A reply you save here appears in the learner's "My messages". To answer by email too, use their email link. · الرد يظهر للمتعلم في صفحته.</p>
+    <div class="ownerbar" id="filters">
+      <button type="button" class="chip" data-s="new" aria-pressed="true">New</button>
+      <button type="button" class="chip" data-s="in_progress" aria-pressed="false">In progress</button>
+      <button type="button" class="chip" data-s="resolved" aria-pressed="false">Resolved</button>
+      <button type="button" class="chip" data-s="" aria-pressed="false">All</button>
+    </div>
+    <div class="list" id="inbox"></div>
+  </section>
+
+  <section class="card other" aria-labelledby="hOther">
+    <h2 id="hOther">Quick answers<span class="ar">إجابات سريعة</span></h2>
+    <p><b>Refund in the first 10 days:</b> use "Get my money back" on the <a href="plans.html">Plans page</a>. Rules: <a href="refund.html">Refunds</a>.</p>
+    <p><b>Cancel or change your card:</b> "Manage subscription" on the <a href="plans.html">Plans page</a>, or the link in your Paddle receipt. Paddle also helps at <a href="https://paddle.net" rel="noopener">paddle.net</a>.</p>
+    <p><b>Delete your data or account:</b> "My learning data" on the <a href="index.html">main page</a>.</p>
+    <p class="rtl ar">استرجاع المبلغ خلال ١٠ أيام من <a href="plans.html">صفحة الخطط</a>، وإلغاء الاشتراك من «إدارة الاشتراك»، وحذف بياناتك من «بيانات التعلّم».</p>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>Help, problem reports and suggestions.</p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">My progress</a> · <a href="plans.html">Plans</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy policy</a></p></div>
+  </div>
+</footer>
+
+<script src="supabase-2.120.0.js"></script>
+<script src="auth.js?v=20261228a"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
+  const CATS = {
+    bug: { en: "Technical problem", ar: "مشكلة تقنية", hint: ["Tell us what you did, what happened, and on which device and browser. If Nella did not connect, say the time it happened.", "اكتب ماذا فعلت، وماذا حدث، وعلى أي جهاز ومتصفح."] },
+    suggestion: { en: "Suggestion", ar: "اقتراح", hint: ["We love ideas: a new topic, a lesson, a feature, or something to make Nella better.", "نحب أفكارك: موضوع جديد، درس، أو ميزة."] },
+    payment: { en: "Payment", ar: "الدفع", hint: ["Charged twice, Premium not active after paying, a refund, or a card problem. Add the order number from your Paddle receipt if you have it. For a refund in the first 10 days, the button on the Plans page is instant.", "دفعت ولم يُفعَّل الاشتراك، أو خُصم مرتين، أو تريد استرجاعاً. أضف رقم العملية من إيصال Paddle إن وجد."] },
+    account: { en: "Account", ar: "الحساب", hint: ["Can't sign in, the sign-in email does not arrive, progress missing, or you want to change your email. If you can't sign in, write the email of your account below.", "لا تستطيع الدخول، أو لا يصلك رابط الدخول، أو تقدّمك اختفى. اكتب بريد حسابك بالأسفل."] },
+    other: { en: "Other", ar: "أخرى", hint: null }
+  };
+  const ST = { new: ["Received", "تم الاستلام"], in_progress: ["We're on it", "قيد المتابعة"], resolved: ["Answered", "تم الحل"] };
+  const ERR = {
+    too_short: "Please write a little more (at least 10 letters). · اكتب رسالة أطول قليلاً.",
+    too_long: "The message is too long (4000 letters at most). · الرسالة طويلة جداً.",
+    email_required: "Please write your email so we can reply. · اكتب بريدك لنرد عليك.",
+    bad_email: "Please check your email address. · تحقّق من بريدك.",
+    too_many: "You have sent many messages today. Please wait and try tomorrow. · أرسلت رسائل كثيرة اليوم، حاول غداً.",
+    bad_category: "Please choose what your message is about. · اختر نوع الرسالة.",
+    no_category: "Please choose what your message is about. · اختر نوع الرسالة."
+  };
+  let cat = null, user = null, session = null;
+  const q = new URLSearchParams(location.search);
+  const from = (() => { try { const r = document.referrer && new URL(document.referrer); return r && r.origin === location.origin ? r.pathname + r.search : ""; } catch { return ""; } })() || q.get("from") || "";
+
+  function pick(c) {
+    cat = c;
+    document.querySelectorAll(".cat").forEach(b => b.setAttribute("aria-checked", b.dataset.c === c ? "true" : "false"));
+    const h = CATS[c].hint, hint = $("hint"); hint.hidden = !h; hint.innerHTML = "";
+    if (h) { const a = document.createElement("p"); a.textContent = h[0]; const b = document.createElement("p"); b.className = "rtl ar"; b.textContent = h[1]; hint.append(a, b); }
+    $("orderRow").hidden = c !== "payment";
+  }
+  document.querySelectorAll(".cat").forEach(b => b.addEventListener("click", () => pick(b.dataset.c)));
+  $("cats").addEventListener("keydown", e => {
+    if (!/^Arrow/.test(e.key)) return;
+    const bs = [...document.querySelectorAll(".cat")], i = bs.indexOf(document.activeElement); if (i < 0) return;
+    const n = bs[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length];
+    e.preventDefault(); n.focus(); pick(n.dataset.c);
+  });
+  if (CATS[q.get("c")]) pick(q.get("c"));
+  $("message").addEventListener("input", () => { $("count").textContent = $("message").value.length + " / 4000"; });
+
+  const show = (t, ok) => { const o = $("out"); o.textContent = t; o.className = "msg " + (ok ? "ok" : "err"); o.hidden = false; };
+  const fmt = d => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  function renderUser() {
+    const signed = !!user;
+    $("emailRow").hidden = signed; $("who").hidden = !signed;
+    if (signed) $("who").textContent = "We will reply to " + (user.email || "your account") + " and here on this page. · سنرد على بريدك وفي هذه الصفحة.";
+  }
+
+  $("msgForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!cat) { show(ERR.no_category, false); $("cats").querySelector(".cat").focus(); return; }
+    const message = $("message").value.trim();
+    if (message.length < 10) { show(ERR.too_short, false); $("message").focus(); return; }
+    const email = $("email").value.trim();
+    if (!user && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show(ERR.email_required, false); $("email").focus(); return; }
+    $("go").disabled = true; show("Sending… · جارٍ الإرسال…", true);
+    try {
+      // not signed in: send as a guest (the same guest the voice page uses), with the email typed above
+      if (!session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; session = r.data.session; }
+      const tech = $("tech").checked;
+      const { data, error } = await sb.rpc("send_support_message", { p: {
+        category: cat, subject: $("subject").value, message, email: user ? null : email,
+        order_ref: cat === "payment" ? $("order").value : null, page: tech ? from : null,
+        context: tech ? { browser: navigator.userAgent, screen: innerWidth + "x" + innerHeight, lang: navigator.language } : {} } });
+      if (error) throw error;
+      show("Thank you! Your message #" + data.id + " was received. We will reply by email" + (user ? " and on this page" : "") + ". · شكراً! وصلتنا رسالتك وسنرد عليك.", true);
+      $("message").value = ""; $("subject").value = ""; $("order").value = ""; $("count").textContent = "0 / 4000";
+      loadMine();
+    } catch (err) {
+      const m = String(err && err.message || err); const k = Object.keys(ERR).find(x => m.includes(x));
+      show(k ? ERR[k] : "Could not send your message. Please check your internet and try again. · تعذّر الإرسال، حاول مرة أخرى. (" + m + ")", false);
+    } finally { $("go").disabled = false; }
+  });
+
+  async function loadMine() {
+    if (!session) { $("mineBox").hidden = true; return; }
+    const { data, error } = await sb.rpc("my_support_messages");
+    const list = $("mine"); list.innerHTML = "";
+    if (error || !data || !data.length) { $("mineBox").hidden = true; return; }
+    $("mineBox").hidden = false;
+    for (const m of data) {
+      const it = el("div", "item"), top = el("div", "top");
+      top.append(el("b", null, (CATS[m.category] || CATS.other).en + (m.subject ? ": " + m.subject : "")), el("span", null, fmt(m.created_at)), el("span", "tag " + m.status, ST[m.status][0] + " · " + ST[m.status][1]));
+      it.append(top, el("p", null, m.message));
+      if (m.order_ref) it.append(el("div", "meta", "Order: " + m.order_ref));
+      if (m.reply) { const r = el("div", "reply"); r.append(el("b", null, "Our reply · ردّنا" + (m.replied_at ? " · " + fmt(m.replied_at) : "")), el("p", null, m.reply)); it.append(r); }
+      list.append(it);
+    }
+  }
+
+  // ---- owner inbox ----
+  let filter = "new";
+  async function loadInbox() {
+    const { data, error } = await sb.rpc("support_inbox", { p_status: filter || null });
+    if (error) { $("inboxBox").hidden = true; return; }
+    $("inboxBox").hidden = false;
+    const list = $("inbox"); list.innerHTML = "";
+    if (!data.length) { list.append(el("p", "who", "No messages here. · لا توجد رسائل.")); return; }
+    for (const m of data) {
+      const it = el("div", "item"), top = el("div", "top");
+      top.append(el("b", null, "#" + m.id + " · " + (CATS[m.category] || CATS.other).en + (m.subject ? ": " + m.subject : "")), el("span", null, fmt(m.created_at)), el("span", "tag " + m.status, ST[m.status][0]));
+      it.append(top, el("p", null, m.message));
+      const meta = el("div", "meta");
+      if (m.email) { const a = el("a", null, m.email); a.href = "mailto:" + encodeURIComponent(m.email) + "?subject=" + encodeURIComponent("Re: your message to Nella (#" + m.id + ")"); meta.append("From: ", a, m.is_guest ? " (guest)" : ""); }
+      else meta.append("From: " + (m.is_guest ? "guest without email" : "account without email"));
+      const c = m.context || {};
+      meta.append(el("br"), [m.order_ref && "Order: " + m.order_ref, "Plan: " + (c.plan || "?"), m.page && "Page: " + m.page, c.screen && "Screen: " + c.screen, c.browser && "Browser: " + c.browser].filter(Boolean).join(" · "));
+      it.append(meta);
+      if (m.reply) { const r = el("div", "reply"); r.append(el("b", null, "Your reply" + (m.replied_at ? " · " + fmt(m.replied_at) : "")), el("p", null, m.reply)); it.append(r); }
+      const ta = el("textarea"); ta.placeholder = "Write a reply (shown to the learner) · اكتب ردك"; ta.setAttribute("aria-label", "Reply to message " + m.id); ta.maxLength = 4000;
+      const acts = el("div", "acts"), res = el("button", "btn btn-primary", "Save reply & mark answered"), prog = el("button", "btn btn-ghost", "Mark in progress"), back = el("button", "linkbtn", "Reopen"), msg = el("span", "meta");
+      [res, prog, back].forEach(b => b.type = "button");
+      const upd = async (status, reply) => { [res, prog, back].forEach(b => b.disabled = true);
+        const { error } = await sb.rpc("support_update", { p_id: m.id, p_status: status, p_reply: reply || null });
+        if (error) { msg.textContent = "Could not save: " + error.message; [res, prog, back].forEach(b => b.disabled = false); } else loadInbox(); };
+      res.onclick = () => upd("resolved", ta.value.trim()); prog.onclick = () => upd("in_progress", ta.value.trim()); back.onclick = () => upd("new");
+      acts.append(res); if (m.status !== "in_progress") acts.append(prog); if (m.status !== "new") acts.append(back); acts.append(msg);
+      it.append(ta, acts); list.append(it);
+    }
+  }
+  document.querySelectorAll("#filters .chip").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.s; document.querySelectorAll("#filters .chip").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); loadInbox();
+  }));
+
+  async function refresh() {
+    session = (await sb.auth.getSession()).data.session;
+    renderUser(); loadMine();
+    if (user) { const { data } = await sb.rpc("my_plan"); if (data && data.tier === "owner") loadInbox(); else $("inboxBox").hidden = true; }
+    else $("inboxBox").hidden = true;
+  }
+  NellaAuth.mount($("authbox"), sb, { onUser(u) { user = u; refresh(); } });
+  sb.auth.getSession().then(r => { const s = r.data.session; user = s && !s.user.is_anonymous ? s.user : null; refresh(); });
+})();
+</script>
+</body>
+</html>

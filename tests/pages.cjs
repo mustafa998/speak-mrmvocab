@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const U = "https://yqzcvngbpsqzplowzvvk.supabase.co", K = "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY";
-const PAGES = ["index.html", "programs.html", "dashboard.html", "challenges.html", "plans.html", "pronunciation.html", "privacy.html", "terms.html", "refund.html"];
+const PAGES = ["index.html", "programs.html", "dashboard.html", "challenges.html", "plans.html", "pronunciation.html", "privacy.html", "terms.html", "refund.html", "contact.html"];
 const WIDTHS = [360, 390, 768, 1280];
 let pass = 0, fail = 0; const failed = [];
 const ok = (c, m) => { if (c) { pass++; console.log("PASS " + m); } else { fail++; failed.push(m); console.log("FAIL " + m); } };

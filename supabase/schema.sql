@@ -715,3 +715,11 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- voice_plans.period_started_at (start of the paid period, from Paddle).
 -- billing_refunds: one self-service refund per learner (transaction_id unique); no client access.
 -- my_plan() returns refund_until = period start + 10 days while the learner has no refund yet.
+
+-- ---------------------------------------------------------------------------
+-- Contact & help (contact.html): problem reports, suggestions, payment and account questions.
+-- Table public.support_messages (RLS on, no direct client access; deleted with the account).
+-- send_support_message(p jsonb): signed-in learners and guests (guests must give an email);
+--   5 messages a day per learner, 10 a day per connection (hashed). my_support_messages(): own messages + reply.
+-- support_inbox(status) / support_update(id, status, reply): owner accounts only (plan_tier = 'owner').
+-- ---------------------------------------------------------------------------
