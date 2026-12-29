@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /test-gemini.html
+Disallow: /stats.html
+Disallow: /unsubscribed.html
+
+Sitemap: https://speak.mrmvocab.com/sitemap.xml

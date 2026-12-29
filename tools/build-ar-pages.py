@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Builds the Arabic landing pages in /ar/ (for Arabic search).  Run:  python3 tools/build-ar-pages.py
+Every fact here must match the real site: free minutes, prices, modes, programs. Change it here, then rebuild."""
+import json, html, pathlib
+
+SITE = "https://speak.mrmvocab.com"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "ar"
+
+FACTS_FREE = "٥ دقائق تجربة كضيف بدون تسجيل، ثم ١٠ دقائق ترحيب عند التسجيل بالإيميل، وبعدها ٣ دقائق مجانية كل يوم."
+FACTS_PREMIUM = "اشتراك بريميوم: ٢٠ دقيقة يومياً (وتُرحَّل حتى ٥ دقائق غير مستخدمة)، مع ذاكرة شخصية وحفظ نتائج الدروس، بسعر 16.99 دولاراً شهرياً أو 155 دولاراً سنوياً، مع إمكانية استرجاع المبلغ كاملاً خلال ١٠ أيام."
+
+COMMON_FAQ = [
+    ("هل نيلا مجانية؟", FACTS_FREE + " وللمزيد يوجد " + FACTS_PREMIUM),
+    ("هل أحتاج تطبيقاً؟", "لا. نيلا تعمل من المتصفح مباشرة على الجوال أو الكمبيوتر (Chrome أو Edge أو Safari). تحتاج فقط ميكروفوناً، ويُفضَّل استخدام سماعات."),
+    ("ماذا لو لم أفهم أو علقت؟", "قل ذلك بالعربي، مثل «ما فهمت» أو «كيف أقول تعبان؟». نيلا تشرح بجملة عربية قصيرة ثم تكمل معك بالإنجليزية."),
+    ("لأي مستوى تصلح؟", "لكل المستويات من A1 إلى C1. نيلا تلاحظ مستواك من أول الكلام وتعدّل كلماتها وسرعتها، ويمكنك أيضاً عمل «تحديد المستوى» في حوالي ٥ دقائق."),
+]
+
+PAGES = [
+  {
+    "file": "index.html",
+    "title": "تعلّم المحادثة الإنجليزية مع نيلا: معلمة ذكاء اصطناعي تتكلم معك صوتياً",
+    "desc": "تكلّم الإنجليزية صوتياً مع نيلا، معلمة ذكاء اصطناعي تصحّح أخطاءك بلطف خطأً واحداً كل مرة، وتشرح بالعربي عند الحاجة. جرّبها مجاناً من المتصفح.",
+    "h1": "تعلّم المحادثة الإنجليزية بالكلام، لا بالحفظ",
+    "lead": "نيلا معلمة إنجليزي بالذكاء الاصطناعي تتكلم معك بصوتها. تحكي لها عن يومك أو عملك أو أي موضوع، وهي تردّ عليك وتصحّح أخطاءك بلطف، وتشرح لك بالعربي إذا علقت.",
+    "cta": ("ابدأ المحادثة مجاناً", "../index.html"),
+    "sections": [
+      ("لماذا المحادثة الصوتية؟", [
+        "أغلب المتعلمين العرب يفهمون الإنجليزية ويقرؤونها، لكن يتوقفون عند الكلام. السبب غالباً قلة التدريب، والخوف من الخطأ أمام الناس.",
+        "مع نيلا تتدرب على الكلام نفسه، في أي وقت، بدون إحراج. تتكلم وتسمع وتصحّح، وتكرر حتى تصبح الجملة طبيعية على لسانك.",
+      ]),
+      ("كيف تصحّح نيلا أخطاءك؟", [
+        "تصحّح خطأً واحداً مهماً في كل مرة، حتى لا تتشتت: تشجّعك، ثم تقول لك الجزء الصحيح، ثم السبب بكلمات قليلة، ثم تطلب منك أن تقوله.",
+        "مثال: إذا قلت «<bdi lang=\"en\" dir=\"ltr\">My brother work in hospital</bdi>»، ترد نيلا: «<bdi lang=\"en\" dir=\"ltr\">Nice! One thing: my brother works. With he or she, we add -s. Can you say it?</bdi>»",
+      ]),
+    ],
+    "bullets_title": "ماذا يمكنك أن تفعل مع نيلا؟",
+    "bullets": [
+      "💬 <b>محادثة حرة</b> عن أي موضوع تحبه.",
+      "✏️ <b>وضع المعلّم</b> للتركيز على القواعد والدقة.",
+      "🎭 <b>تمثيل أدوار</b>: مطعم، مطار، فندق، عند الطبيب، مقابلة عمل، اجتماع، وغيرها.",
+      "📚 <b>خمسة برامج تعلّم منظّمة</b> من الصفر حتى المستوى المتوسط، كل برنامج ٨ دروس مع اختبار نهائي.",
+      "🏆 <b>تحديات يومية</b> وتحدّي ٧ أيام و٣٠ يوماً، مع نقاط وسلسلة أيام متتالية.",
+      "📈 <b>صفحة تقدّم</b> فيها وقت كلامك الحقيقي وأخطاؤك وكلماتك الجديدة.",
+    ],
+    "faq": COMMON_FAQ,
+  },
+  {
+    "file": "english-conversation-practice.html",
+    "title": "ممارسة المحادثة الإنجليزية صوتياً مع الذكاء الاصطناعي | نيلا",
+    "desc": "تدرّب على التحدث بالإنجليزية في أي وقت: محادثة حرة، مواقف حقيقية مثل المطعم والمطار والطبيب، وتصحيح لطيف لأخطائك. ابدأ مجاناً بدون تطبيق.",
+    "h1": "مارِس المحادثة الإنجليزية كل يوم، ولو ٥ دقائق",
+    "lead": "الطلاقة تأتي من الكلام المتكرر. مع نيلا تتكلم الإنجليزية في أي وقت، عن مواضيع حقيقية، وتتلقى تصحيحاً لطيفاً بدون إحراج.",
+    "cta": ("ابدأ محادثة حرة", "../index.html?mode=free"),
+    "sections": [
+      ("محادثة حرة عن أي موضوع", [
+        "تكلّم عن عملك، عائلتك، سفرك، أو أي شيء يهمك. نيلا تسألك أسئلة متابعة وتتفاعل مع كلامك، فتتكلم أكثر وتتعود على التفكير بالإنجليزية.",
+        "إذا لم تعرف عن ماذا تتكلم، اطلب منها أن تقترح عليك مواضيع.",
+      ]),
+      ("مواقف من الحياة الحقيقية", [
+        "في وضع <b>تمثيل الأدوار</b> تختار موقفاً وتلعب نيلا الدور الآخر: نادل في مطعم، موظف في المطار أو الفندق، طبيب أو صيدلي، بائع في السوق، أو زميل في العمل.",
+        "هكذا تتدرب على الجمل التي ستحتاجها فعلاً قبل أن تحتاجها.",
+      ]),
+      ("للمستوى المتقدم: إنجليزي فقط", [
+        "إذا أردت تحدياً أكبر، اختر وضع <b>إنجليزي فقط</b>: بدون أي عربي، ومحادثة طبيعية أقرب إلى الكلام مع متحدث أصلي.",
+      ]),
+    ],
+    "bullets_title": "نصائح لتستفيد أكثر",
+    "bullets": [
+      "🎧 استخدم سماعات، وتكلّم في مكان هادئ.",
+      "⏱️ ٥ إلى ١٠ دقائق يومياً أفضل من ساعة مرة في الأسبوع.",
+      "🔁 عندما تصحّح لك نيلا جملة، قلها مرة أو مرتين بصوت عالٍ.",
+      "🗣️ لا تخف من الخطأ: الهدف أن تتكلم، والتصحيح يأتي معك خطوة بخطوة.",
+    ],
+    "faq": COMMON_FAQ[:2] + [
+      ("هل تفهم نيلا لهجتي العربية؟", "نعم، يمكنك أن تسأل بالعربي بلهجتك، مثل «كيف أقول…؟» أو «ما فهمت». نيلا ترد بجملة عربية قصيرة، ثم تعيدك إلى الإنجليزية."),
+    ],
+  },
+  {
+    "file": "english-for-beginners.html",
+    "title": "تعلّم الإنجليزية من الصفر بالمحادثة | برنامج المبتدئين مع نيلا",
+    "desc": "برنامج «الإنجليزية من الصفر» للمستوى A1–A2: ٨ دروس للتعريف بنفسك، الأرقام والوقت، العائلة، يومك، الطعام، الاتجاهات والماضي، مع معلمة تتكلم معك وتشرح بالعربي.",
+    "h1": "تعلّم الإنجليزية من الصفر، وأنت تتكلم من أول درس",
+    "lead": "لا تحتاج أن تعرف قواعد كثيرة لتبدأ. في برنامج «الإنجليزية من الصفر» تتعلم الجمل الأساسية وتقولها بصوتك مع نيلا، وهي تتكلم ببطء وبكلمات سهلة، وتشرح لك بالعربي عند الحاجة.",
+    "cta": ("افتح برنامج المبتدئين", "../programs.html#program=zero"),
+    "sections": [
+      ("كيف يعمل البرنامج؟", [
+        "كل درس فيه هدف واضح، وكلمات جديدة مع معناها بالعربي، ثم <b>درس محادثة صوتي</b> مع نيلا تطبّق فيه ما تعلمته، وتمرين قصير مكتوب.",
+        "في نهاية البرنامج يوجد اختبار نهائي بالمحادثة وتمرين كتابي، لتعرف أين وصلت.",
+      ]),
+    ],
+    "bullets_title": "دروس البرنامج الثمانية",
+    "bullets": [
+      "١. مرحباً! عرّف بنفسك",
+      "٢. الأرقام والأيام والوقت",
+      "٣. عائلتي",
+      "٤. يومي",
+      "٥. الطعام والمشروبات",
+      "٦. الأماكن والاتجاهات",
+      "٧. أمس والعطلة الماضية",
+      "٨. التقييم النهائي",
+    ],
+    "after": [
+      ("بعد هذا البرنامج", [
+        "انتقل إلى <a href=\"../programs.html#program=daily\">الإنجليزية اليومية</a> (A2–B1): الروتين، التسوّق، السفر، المطاعم، والأحاديث الاجتماعية.",
+      ]),
+    ],
+    "faq": [
+      ("أنا مبتدئ تماماً، هل أستطيع البدء؟", "نعم. البرنامج مصمَّم لمستوى A1. نيلا تستخدم جملاً قصيرة جداً وكلمات شائعة، وتسألك أسئلة بسيطة بنعم أو لا، وتشرح بالعربي إذا لم تفهم."),
+      ("هل البرامج مجانية؟", "يمكنك فتح البرامج والتدرب عليها بدقائقك المجانية. حفظ نتائج الدروس في حسابك من مزايا اشتراك بريميوم."),
+    ] + COMMON_FAQ[1:2],
+  },
+  {
+    "file": "english-for-work.html",
+    "title": "الإنجليزية للعمل ومقابلات العمل بالمحادثة | نيلا",
+    "desc": "تدرّب على إنجليزية العمل: الاجتماعات، المكالمات، شرح المهام، ومشكلات العمل، واستعد لمقابلة العمل بالإنجليزية مع مقابلة تجريبية صوتية وأسئلة الموارد البشرية الشائعة.",
+    "h1": "إنجليزية العمل والمقابلات، تدرّب عليها قبل أن تحتاجها",
+    "lead": "الاجتماع بالإنجليزية أو مقابلة العمل لا يُتعلَّم من كتاب. تحتاج أن تقول الجمل بصوتك وتسمع الأسئلة وتجيب عنها. مع نيلا تتدرب على ذلك قبل الموقف الحقيقي.",
+    "cta": ("افتح برنامج الإنجليزية للعمل", "../programs.html#program=work"),
+    "sections": [
+      ("برنامج الإنجليزية للعمل (A2–B2)", [
+        "ثمانية دروس: التعارف المهني، التواصل اليومي في العمل، الاجتماعات، شرح المهام والإجراءات، مشكلات العمل، المكالمات والبريد الإلكتروني، المفردات المهنية والحديث القصير، ثم تقييم نهائي.",
+      ]),
+      ("برنامج الإنجليزية للمقابلات (A2–B2)", [
+        "حدّثنا عن نفسك، التعليم، الخبرة العملية، نقاط القوة والضعف، أسئلة الموارد البشرية الشائعة، أسئلة المواقف بطريقة STAR، أسئلتك وختام المقابلة، ثم <b>مقابلة تجريبية كاملة</b> مع نيلا.",
+        "<a href=\"../programs.html#program=interview\">افتح برنامج الإنجليزية للمقابلات</a>",
+      ]),
+      ("تمثيل أدوار للعمل", [
+        "في وضع تمثيل الأدوار يمكنك اختيار <b>مقابلة عمل</b> أو <b>اجتماع عمل</b> مباشرة، وتلعب نيلا دور المدير أو المحاوِر.",
+      ]),
+    ],
+    "bullets_title": "أمثلة على ما ستتدرب عليه",
+    "bullets": [
+      "🗣️ «<bdi lang=\"en\" dir=\"ltr\">Tell me about yourself</bdi>» في دقيقة واحدة، ثم تحسينها مع ملاحظات نيلا.",
+      "📅 طلب إجازة، وشرح مهمة خطوة بخطوة لزميل جديد.",
+      "☎️ بداية مكالمة عمل وختامها بأسلوب مهذب.",
+      "💡 الإجابة عن «<bdi lang=\"en\" dir=\"ltr\">Why are you interested in this job?</bdi>» و«<bdi lang=\"en\" dir=\"ltr\">What is your weakness?</bdi>».",
+    ],
+    "faq": [
+      ("هل يكفي هذا للاستعداد لمقابلة حقيقية؟", "هو تدريب على الكلام والإجابة بثقة، وليس بديلاً عن تحضير معلومات الشركة والوظيفة. الأفضل أن تحضّر إجاباتك ثم تتدرب على قولها مع نيلا أكثر من مرة."),
+    ] + COMMON_FAQ[:1] + COMMON_FAQ[3:],
+  },
+]
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def page(p, all_pages):
+    url = f"{SITE}/ar/{'' if p['file'] == 'index.html' else p['file']}"
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}
+    app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Nella · Speak English", "alternateName": "نيلا",
+              "url": SITE + "/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web browser", "inLanguage": ["en", "ar"],
+              "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free"},
+                         {"@type": "Offer", "price": "16.99", "priceCurrency": "USD", "name": "Premium (monthly)"}]}
+    secs = "".join(f"<section class=\"blk\"><h2>{h}</h2>" + "".join(f"<p>{t}</p>" for t in ps) + "</section>" for h, ps in p["sections"])
+    after = "".join(f"<section class=\"blk\"><h2>{h}</h2>" + "".join(f"<p>{t}</p>" for t in ps) + "</section>" for h, ps in p.get("after", []))
+    bullets = "".join(f"<li>{b}</li>" for b in p["bullets"])
+    faq = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in p["faq"])
+    others = "".join(f"<li><a href=\"{o['file'] if o['file'] != 'index.html' else './'}\">{esc(o['h1'])}</a></li>" for o in all_pages if o is not p)
+    cta_t, cta_u = p["cta"]
+    hreflang = (f'<link rel="alternate" hreflang="ar" href="{SITE}/ar/">\n<link rel="alternate" hreflang="en" href="{SITE}/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/">\n'
+                if p["file"] == "index.html" else "")
+    return f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(p['title'])}</title>
+<meta name="description" content="{esc(p['desc'])}">
+<link rel="canonical" href="{url}">
+{hreflang}<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="Nella · نيلا">
+<meta property="og:title" content="{esc(p['title'])}">
+<meta property="og:description" content="{esc(p['desc'])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a1222">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=20261229a">
+<style>
+  body{{font-family:var(--arab);direction:rtl}}
+  .nav nav{{display:flex;margin-left:0;margin-right:auto}}
+  @media (max-width:760px){{.nav nav{{display:none}}.nav .btn{{margin-right:auto}}}}
+  .nav .btn{{margin-left:0}}
+  .ar-hero{{background:radial-gradient(900px 360px at 15% -10%,rgba(199,220,60,.16),transparent 60%),radial-gradient(800px 360px at 100% 0%,rgba(33,184,163,.2),transparent 60%),var(--night);color:#fff;padding:44px 0 56px}}
+  .ar-hero h1{{color:#fff;font:800 clamp(28px,4.4vw,44px)/1.3 var(--arab);margin:12px 0 12px;max-width:820px}}
+  .ar-hero p{{color:rgba(255,255,255,.8);font-size:18px;line-height:1.9;max-width:760px;margin:0 0 22px}}
+  .ar-hero .btn{{min-height:52px;font:700 17px var(--arab);padding:0 26px}}
+  .ar-hero .free{{display:block;margin-top:12px;color:rgba(255,255,255,.7);font-size:14.5px}}
+  .ar-main{{display:grid;gap:18px;padding:28px 20px 40px}}
+  .blk,.lst,.faq,.more{{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--sh-1)}}
+  .ar-main h2{{font:800 22px/1.5 var(--arab);color:var(--ink);margin:0 0 10px}}
+  .ar-main p,.ar-main li{{font-size:16.5px;line-height:1.95;color:var(--text)}}
+  .ar-main p{{margin:0 0 10px}}
+  .lst ul,.more ul{{margin:0;padding:0 20px 0 0}}
+  .lst li{{margin:4px 0}}
+  .faq details{{border-top:1px solid var(--line);padding:12px 0}}
+  .faq details:first-of-type{{border-top:0}}
+  .faq summary{{cursor:pointer;font:700 17px var(--arab);color:var(--ink)}}
+  .faq details p{{margin:8px 0 0}}
+  .ar-cta{{text-align:center;background:var(--tealbg);border-radius:var(--r-lg);padding:26px 20px}}
+  .ar-cta .btn{{min-height:50px;font:700 17px var(--arab);padding:0 26px}}
+  .ar-cta p{{margin:10px 0 0;color:var(--muted);font-size:14.5px}}
+  footer.site p{{font-family:var(--arab)}}
+</style>
+<script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="./" aria-label="نيلا، الصفحة العربية"><img src="../icon-192.png" alt="" width="38" height="38"><span>Nella<small>نيلا · تكلّم إنجليزي</small></span></a>
+    <nav aria-label="الأقسام"><a href="../programs.html">البرامج</a><a href="../challenges.html">التحديات</a><a href="../plans.html">الخطط</a><a href="../" lang="en" hreflang="en">English</a></nav>
+    <a class="btn btn-primary" href="{cta_u}">تحدّث مع نيلا</a>
+  </div>
+</header>
+<section class="ar-hero">
+  <div class="w">
+    <span class="eyebrow">🎙️ معلمة إنجليزي بالذكاء الاصطناعي</span>
+    <h1>{p['h1']}</h1>
+    <p>{p['lead']}</p>
+    <a class="btn btn-primary" href="{cta_u}">{cta_t}</a>
+    <span class="free">{FACTS_FREE}</span>
+  </div>
+</section>
+<main class="w ar-main">
+{secs}
+<section class="lst"><h2>{p['bullets_title']}</h2><ul>{bullets}</ul></section>
+{after}
+<section class="faq"><h2>أسئلة شائعة</h2>{faq}</section>
+<section class="ar-cta"><a class="btn btn-primary" href="{cta_u}">{cta_t}</a><p>بدون تطبيق، من المتصفح مباشرة. وللتدريب أكثر: <a href="../plans.html">اشتراك بريميوم</a> بـ ٢٠ دقيقة يومياً.</p></section>
+<section class="more"><h2>صفحات أخرى قد تهمك</h2><ul>{others}</ul></section>
+</main>
+<footer class="site">
+  <div class="w">
+    <div><p><b>نيلا · Nella</b></p><p>معلمة محادثة إنجليزية بالذكاء الاصطناعي، لكل المستويات من A1 إلى C1.</p></div>
+    <div><p><a href="../programs.html">البرامج</a> · <a href="../challenges.html">التحديات</a> · <a href="../plans.html">الخطط والأسعار</a> · <a href="../contact.html">التواصل والمساعدة</a> · <a href="../privacy.html">الخصوصية</a> · <a href="../terms.html">الشروط</a> · <a href="../refund.html">الاسترجاع</a></p></div>
+    <p class="legal">عند بدء مكالمة، يُعالَج صوتك والمحادثة بواسطة Google (Gemini) لتشغيل الخدمة.</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    for p in PAGES:
+        (OUT / p["file"]).write_text(page(p, PAGES), encoding="utf-8")
+    public = ["", "programs.html", "contact.html", "privacy.html", "terms.html", "refund.html"]
+    urls = [f"{SITE}/{u}" for u in public] + [f"{SITE}/ar/{'' if p['file'] == 'index.html' else p['file']}" for p in PAGES]
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    print("built", len(PAGES), "pages,", len(urls), "sitemap urls")
+
+
+if __name__ == "__main__":
+    main()
