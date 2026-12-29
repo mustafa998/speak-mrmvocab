@@ -5,11 +5,14 @@
 //        learner's row in voice_plans; each event is applied once (billing_events).
 //   POST { "action": "portal" }    signed in -> { url } of Paddle's customer portal (cancel, change card,
 //        invoices). Needs PADDLE_API_KEY.
+//   POST { "action": "refund", "reason" } signed in -> full refund of the latest payment and immediate
+//        cancellation, within 10 days of that payment, once per learner (10-day money-back guarantee).
+//        The API key also needs: adjustments write, subscriptions write.
 //
 // Secrets (Supabase -> Edge Functions -> Secrets), never in the page or the repository:
 //   PADDLE_WEBHOOK_SECRET  the notification destination's secret key
 //   PADDLE_API_KEY         server API key (permissions: customer portal sessions write, customers read,
-//                          subscriptions read, transactions read, prices read)
+//                          subscriptions read+write, transactions read, prices read, adjustments write)
 //   PADDLE_ENV             "live" (default) or "sandbox": which Paddle API the portal uses.
 // While app_settings.payments_enabled is false (and always in sandbox, where test cards are free),
 // only the owner's accounts listed in voice_plan_emails can be given a subscription.
@@ -51,7 +54,7 @@ async function paddleSignatureOk(header: string, raw: string, secret: string) {
 type PaddleSub = {
   id: string; status: string; customer_id?: string;
   custom_data?: { user_id?: string } | null;
-  current_billing_period?: { ends_at?: string } | null;
+  current_billing_period?: { starts_at?: string; ends_at?: string } | null;
   scheduled_change?: { action?: string; effective_at?: string } | null;
   items?: { price?: { billing_cycle?: { interval?: string } } }[];
 };
@@ -94,7 +97,7 @@ Deno.serve(async (req) => {
       const { data: au } = await admin.auth.admin.getUserById(uid);
       const email = (au?.user?.email || "").toLowerCase();
       const { data: tester } = email ? await admin.from("voice_plan_emails").select("email").eq("email", email).maybeSingle() : { data: null };
-      if (!tester) { console.warn("billing: sandbox event for a non-tester ignored", s.id); return json({ ok: true, ignored: "not_open_non_tester" }, 200, origin); }
+      if (!tester) { console.warn("billing: event for a non-tester ignored (payments closed)", s.id); return json({ ok: true, ignored: "not_open_non_tester" }, 200, origin); }
     }
 
     // ignore an event older than the one already applied
@@ -113,6 +116,7 @@ Deno.serve(async (req) => {
       billing_interval: s.items?.[0]?.price?.billing_cycle?.interval || null,
       provider: "paddle", provider_customer_id: s.customer_id || null, provider_subscription_id: s.id,
       provider_event_at: at, unlimited: cur?.unlimited ?? false,
+      period_started_at: s.current_billing_period?.starts_at || null,
       note: "paddle " + type, updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (error) {                                                      // Paddle retries on 5xx: let the retry apply it
@@ -127,7 +131,7 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u } = await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!).auth.getUser(jwt);
   if (!u?.user) return json({ error: "Please sign in first." }, 401, origin);
-  let body: { action?: string } = {};
+  let body: { action?: string; reason?: string } = {};
   try { body = await req.json(); } catch { /* empty */ }
 
   if (body.action === "portal") {
@@ -143,6 +147,48 @@ Deno.serve(async (req) => {
     const link = j?.data?.urls?.general?.overview;
     if (!r.ok || !link) { console.warn("portal", r.status, JSON.stringify(j).slice(0, 300)); return json({ error: "portal_failed" }, 502, origin); }
     return json({ url: link }, 200, origin);
+  }
+
+  if (body.action === "refund") {
+    const key = Deno.env.get("PADDLE_API_KEY");
+    if (!key) return json({ error: "refund_not_ready" }, 503, origin);
+    const H = { "Authorization": "Bearer " + key, "Content-Type": "application/json" };
+    const { data: vp } = await admin.from("voice_plans").select("provider, status, provider_subscription_id").eq("user_id", u.user.id).maybeSingle();
+    if (!vp || vp.provider !== "paddle" || !vp.provider_subscription_id || !["active", "trialing", "past_due"].includes(vp.status))
+      return json({ error: "no_subscription" }, 404, origin);
+    const { data: used } = await admin.from("billing_refunds").select("id").eq("user_id", u.user.id).limit(1);
+    if (used && used.length) return json({ error: "refund_used" }, 409, origin);
+
+    // the latest completed payment of this subscription, checked at Paddle (not trusted from the page)
+    const q = new URLSearchParams({ subscription_id: vp.provider_subscription_id, status: "completed", order_by: "billed_at[DESC]", per_page: "1" });
+    const tr = await fetch(`${API()}/transactions?${q}`, { headers: H });
+    const tj = await tr.json().catch(() => ({}));
+    const txn = tj?.data?.[0];
+    if (!tr.ok || !txn?.id) { console.warn("refund: no transaction", tr.status, JSON.stringify(tj).slice(0, 300)); return json({ error: "refund_failed" }, 502, origin); }
+    const paidAt = Date.parse(txn.billed_at || txn.created_at || "");
+    if (!paidAt || Date.now() - paidAt > 10 * 864e5) return json({ error: "refund_window_closed" }, 403, origin);
+
+    const reason = String(body.reason || "").replace(/\s+/g, " ").trim().slice(0, 300) || "not given";
+    // reserve first, so a double click cannot refund twice (transaction_id is unique)
+    const { error: resErr } = await admin.from("billing_refunds").insert({ user_id: u.user.id, transaction_id: txn.id, subscription_id: vp.provider_subscription_id, reason });
+    if (resErr) return json({ error: "refund_used" }, 409, origin);
+
+    const ar = await fetch(`${API()}/adjustments`, { method: "POST", headers: H,
+      body: JSON.stringify({ action: "refund", type: "full", transaction_id: txn.id, reason: "10-day money-back guarantee (self-service). Learner's reason: " + reason }) });
+    const aj = await ar.json().catch(() => ({}));
+    if (!ar.ok || !aj?.data?.id) {
+      console.warn("refund: adjustment failed", ar.status, JSON.stringify(aj).slice(0, 300));
+      await admin.from("billing_refunds").delete().eq("transaction_id", txn.id);
+      return json({ error: "refund_failed" }, 502, origin);
+    }
+    const cr = await fetch(`${API()}/subscriptions/${encodeURIComponent(vp.provider_subscription_id)}/cancel`, { method: "POST", headers: H,
+      body: JSON.stringify({ effective_from: "immediately" }) });
+    if (!cr.ok) console.warn("refund: cancel failed", cr.status, (await cr.text()).slice(0, 300));
+    await admin.from("billing_refunds").update({ adjustment_id: aj.data.id, amount: aj.data.totals?.total || null,
+      currency: aj.data.currency_code || null, status: cr.ok ? "refunded" : "refunded_cancel_failed" }).eq("transaction_id", txn.id);
+    await admin.from("voice_plans").update({ status: "canceled", active_until: new Date().toISOString(), updated_at: new Date().toISOString(),
+      note: "self-service refund" }).eq("user_id", u.user.id);
+    return json({ ok: true, refund_status: aj.data.status, canceled: cr.ok }, 200, origin);
   }
 
   return json({ error: "Unknown action" }, 400, origin);

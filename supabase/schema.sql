@@ -710,3 +710,8 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- voice_plans: status adds 'paused'; new columns provider_event_at, billing_interval, cancel_at.
 -- billing_events(event_id pk, event_type, received_at, user_id, payload): each Paddle event applied once.
 -- my_plan() also returns status, interval, cancel_at, can_manage.
+
+-- ===== Self-service refund (applied as migration paddle_refund_button) =====
+-- voice_plans.period_started_at (start of the paid period, from Paddle).
+-- billing_refunds: one self-service refund per learner (transaction_id unique); no client access.
+-- my_plan() returns refund_until = period start + 10 days while the learner has no refund yet.

@@ -49,6 +49,16 @@
   .buyrow{margin-top:auto;display:grid;gap:10px}
   .buyrow .btn{margin-top:0}
   .buymsg{margin:0;font-size:14px;color:var(--muted)}
+  .refund{margin-top:4px;padding:12px 14px;border:1px dashed #d6cfc4;border-radius:12px;font-size:14px;color:var(--muted)}
+  .refund p{margin:0 0 8px}
+  .refund b{color:var(--ink)}
+  .refund .ar{display:block;direction:rtl;text-align:right}
+  .linkbtn{background:none;border:0;padding:0;font:600 14px var(--body);color:var(--ink);text-decoration:underline;cursor:pointer}
+  .refund form{display:grid;gap:8px;margin-top:10px}
+  .refund select{font:14px var(--body);padding:8px;border-radius:10px;border:1px solid #d6cfc4;background:#fff}
+  .refund .warn{color:#92400e}
+  .refundbtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .refundbtns .btn{margin-top:0}
   .testbadge{display:inline-block;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;font:700 11.5px var(--body)}
   .note{padding:16px 18px;font-size:14px;color:var(--muted)}
   .note p{margin:4px 0}.note .ar{direction:rtl;text-align:right}
@@ -105,6 +115,28 @@
         <button type="button" class="btn btn-ghost" id="buyY" hidden>Yearly · $155</button>
       </div>
       <button type="button" class="btn btn-ghost" id="manage" hidden>Manage subscription · إدارة الاشتراك</button>
+      <div class="refund" id="refund" hidden>
+        <p><b>Not happy with Nella?</b> Get your money back in full until <span id="refundUntil"></span>.<br>
+          <span class="ar">لم تنفعك الخدمة؟ استرجع أموالك كاملة حتى <span id="refundUntilAr"></span>.</span></p>
+        <button type="button" class="linkbtn" id="refundOpen">Refund my payment · استرجاع أموالي</button>
+        <form id="refundForm" hidden>
+          <label for="refundReason">Why? (optional) · السبب (اختياري)</label>
+          <select id="refundReason">
+            <option value="">Choose a reason · اختر سبباً</option>
+            <option>It did not help me improve · لم تساعدني على التحسّن</option>
+            <option>Technical problems · مشاكل تقنية</option>
+            <option>Too expensive · السعر مرتفع</option>
+            <option>I don't have time now · ليس لدي وقت الآن</option>
+            <option>Other · سبب آخر</option>
+          </select>
+          <p class="warn">Your subscription will end now and you will get a full refund of your last payment. This can be used once.<br>
+            <span class="ar">سينتهي اشتراكك الآن وتسترجع آخر دفعة كاملة. يمكن استخدام هذا مرة واحدة.</span></p>
+          <div class="refundbtns">
+            <button type="submit" class="btn btn-ghost" id="refundGo">Yes, refund and cancel · نعم، استرجع وألغِ</button>
+            <button type="button" class="linkbtn" id="refundCancel">Keep my subscription · أبقِ اشتراكي</button>
+          </div>
+        </form>
+      </div>
       <p class="buymsg" id="buymsg" hidden></p>
     </section>
   </div>
@@ -175,6 +207,13 @@
     // while testing (sandbox, payments not open) only the owner's accounts can open the checkout
     const open = paddleReady && plan && (plan.payments_enabled || plan.tier === "owner");
     G.hidden = !(plan && plan.can_manage);
+    const R = $("refund");
+    R.hidden = !(plan && plan.refund_until);
+    if (!R.hidden) {
+      const d = new Date(plan.refund_until);
+      $("refundUntil").textContent = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      $("refundUntilAr").textContent = d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+    }
     if (plan && plan.can_manage && plan.status !== "canceled") { M.parentElement.hidden = true; return; }
     M.parentElement.hidden = false;
     if (!open) { M.disabled = true; M.textContent = "Coming soon · قريباً"; Y.hidden = true; return; }
@@ -207,6 +246,28 @@
     }
     msg("Payment received, but activation is taking longer than usual. Refresh this page in a minute. · تم الدفع، والتفعيل يتأخّر قليلاً. حدّث الصفحة بعد دقيقة.");
   }
+  $("refundOpen").onclick = () => { $("refundForm").hidden = false; $("refundOpen").hidden = true; };
+  $("refundCancel").onclick = () => { $("refundForm").hidden = true; $("refundOpen").hidden = false; };
+  $("refundForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const b = $("refundGo"); b.disabled = true; msg("Sending your refund… · جارٍ إرسال الاسترجاع…");
+    const { data, error } = await sb.functions.invoke("billing", { body: { action: "refund", reason: $("refundReason").value } });
+    let code = data && data.error;
+    if (error && error.context && error.context.json) { try { code = (await error.context.json()).error; } catch (e) {} }
+    b.disabled = false;
+    if (data && data.ok) {
+      $("refund").hidden = true;
+      msg("Done. Your subscription is cancelled and your refund is on its way. It usually reaches your card within 5–10 business days. · تم. أُلغي اشتراكك واسترجاع أموالك في الطريق، ويصل عادةً إلى بطاقتك خلال ٥–١٠ أيام عمل.");
+      setTimeout(load, 1500);
+      return;
+    }
+    const texts = {
+      refund_window_closed: "The 10-day refund period has ended. For help, see our refund policy. · انتهت مدة الاسترجاع (١٠ أيام). راجع سياسة الاسترجاع للمساعدة.",
+      refund_used: "A refund was already used on this account. · استُخدم الاسترجاع من قبل في هذا الحساب.",
+      no_subscription: "No active subscription was found. · لا يوجد اشتراك فعّال.",
+    };
+    msg(texts[code] || "We could not send the refund right now. Please try again later or contact us from the refund policy page. · تعذّر إرسال الاسترجاع الآن. حاول لاحقاً أو تواصل معنا من صفحة سياسة الاسترجاع.");
+  };
   $("manage").onclick = async () => {
     const b = $("manage"); b.disabled = true; msg("");
     const { data } = await sb.functions.invoke("billing", { body: { action: "portal" } });
