@@ -1063,6 +1063,12 @@
       idle();
       if (e && e.message === "no_minutes") { say("No minutes left today", "لا توجد دقائق متبقية اليوم"); noMinutes(e.minutes); showMins(e.minutes); return; }
       say("Could not connect", "تعذّر الاتصال");
+      // Google refusing service (spending cap / quota / overload) is not the learner's internet: say so plainly, without Google's admin text
+      if (/spending cap|quota|exhausted|resource_exhausted|billing|overloaded|unavailable|\b(1011|1013|429|503)\b/i.test(String(e?.message || e))) {
+        say("Nella is not available right now", "نيلا غير متاحة الآن");
+        showErr("Nella can't take calls right now. Please try again later. · نيلا لا تستقبل مكالمات الآن. حاول لاحقاً.");
+        return;
+      }
       showErr("Could not start the call. Check your internet and try again. (" + (e?.message || e) + ")");
     }
   }
