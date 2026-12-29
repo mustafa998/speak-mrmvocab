@@ -726,3 +726,6 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- Email to the owner on each new message: trigger support_messages_notify (pg_net) calls the
 -- support-notify Edge Function with the message id; it emails through Resend and sets notified_at.
 -- Secrets: RESEND_API_KEY, NOTIFY_EMAIL (optional NOTIFY_FROM).
+-- Replies: trigger support_messages_reply_notify calls support-notify with kind "reply" when the owner saves a
+-- reply; it emails the learner (if they gave an email) and sets reply_emailed_at. Owner recipients come from
+-- _support_owner_emails() (unlimited accounts). Sender: Nella <nella@mail.mrmvocab.com> (domain verified in Resend).
