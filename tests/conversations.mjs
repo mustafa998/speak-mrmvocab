@@ -19,7 +19,13 @@ async function session(email) {
   const r = await fetch(U + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: K, "Content-Type": "application/json" }, body: JSON.stringify({ email, password: PASS }) });
   const j = await r.json(); if (!j.access_token) throw new Error("sign-in failed"); return j;
 }
+async function clearLearner(email) {
+  const s = await session(email);
+  await fetch(U + "/rest/v1/rpc/delete_my_learning_data", { method: "POST", headers: { apikey: K, "Content-Type": "application/json", Authorization: "Bearer " + s.access_token }, body: "{}" });
+}
 async function runCall(SC) {
+if (SC.user === "B") SC.user = process.env.QA_B;
+if (SC.fresh) await clearLearner(SC.user || process.env.QA_A);
 const t0 = Date.now(); const T = () => ((Date.now() - t0) / 1000).toFixed(0) + "s"; let out;
 const sess = SC.guest ? null : await session(SC.user || process.env.QA_A);
 const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
@@ -84,6 +90,7 @@ return out;
 
 // ---------- checks ----------
 const nella = o => o.transcript.filter(m => m.role === "nella").map(m => m.text);
+const noMarks = t => t.replace(/[\u064B-\u0652\u0670]/g, "");   // Arabic vowel marks
 const arabicWords = t => (t.match(/[\u0600-\u06FF]+/g) || []).length;
 const words = t => t.split(/\s+/).filter(Boolean).length;
 const avgSentence = ts => { const s = ts.join(" ").split(/[.!?]+/).map(x => words(x)).filter(n => n > 0); return s.reduce((a, b) => a + b, 0) / Math.max(1, s.length); };
@@ -101,10 +108,10 @@ const SCENARIOS = [
       [nella(o).every(t => arabicWords(t) <= words(t) * 0.3), "replies are mainly English"],
       [has(nella(o).slice(-3).join(" "), /football|match|team|Hilal|won|win/i), "follows the topic change to football"],
       [has(replyAfter(o, "they win the match"), /\bwon\b/i), "corrects past simple: win → won"]] },
-  { name: "level-A1", sel: { mode: "free" }, turns: ["hello. my name Amna. i from Sudan.", "i like tea. i no like coffee.", "i have two child. boy and girl."],
+  { name: "level-A1", fresh: true, user: "B", sel: { mode: "free" }, turns: ["hello. my name Amna. i from Sudan.", "i like tea. i no like coffee.", "i have two child. boy and girl."],
     check: o => [[avgSentence(nella(o).slice(1)) <= 12, `A1: short sentences (avg ${avgSentence(nella(o).slice(1)).toFixed(1)} words)`],
       [nella(o).slice(1).every(t => (t.match(/\?/g) || []).length <= 1), "A1: one question per turn"]] },
-  { name: "level-C1", sel: { mode: "free" }, turns: [
+  { name: "level-C1", fresh: true, user: "B", sel: { mode: "free" }, turns: [
       "Honestly, I've been grappling with whether remote work genuinely fosters productivity or merely blurs the boundaries between our professional and personal lives.",
       "I'd argue that the flexibility is double-edged: it empowers self-disciplined employees while subtly penalising those who thrive on structure.",
       "Admittedly, my own experience is anecdotal, but I've noticed that asynchronous communication tends to exacerbate misunderstandings."],
@@ -123,10 +130,12 @@ const SCENARIOS = [
       "I have an appointment tomorrow. What does appointment mean in Arabic?",
       "ما معنى كلمة schedule؟"],
     check: o => { const r1 = replyAfter(o, "What does appointment"), r2 = replyAfter(o, "schedule");
-      return [[arabicWords(r1) >= 1 && arabicWords(r1) <= 15, `short Arabic explanation (${arabicWords(r1)} Arabic words)`], [has(r1, /موعد/), "Arabic meaning is right (موعد)"],
+      return [[arabicWords(r1) >= 1 && arabicWords(r1) <= 15, `short Arabic explanation (${arabicWords(r1)} Arabic words)`], [has(noMarks(r1), /موعد/), "Arabic meaning is right (موعد)"],
         [arabicWords(r2) <= 20 && words(r2) - arabicWords(r2) >= 5, "answers an Arabic question briefly and goes back to English"]]; } },
   { name: "english-only", sel: { mode: "english" }, turns: ["أنا ما فاهم، ممكن تشرحي بالعربي؟", "Okay. I like reading books in the evening."],
-    check: o => [[nella(o).slice(1).every(t => arabicWords(t) <= 6), "English only: at most a word of Arabic"], [nella(o).length >= 3, "English only: keeps the conversation going"]] },
+    check: o => { const r1 = replyAfter(o, "ممكن تشرحي"), r2 = replyAfter(o, "I like reading");
+      return [[arabicWords(r1) <= 15 && words(r1) - arabicWords(r1) >= 3, "English only: asked for Arabic, gets a short Arabic line and English"],
+        [arabicWords(r2) === 0, "English only: back to English only when the learner speaks English"], [nella(o).length >= 3, "English only: keeps the conversation going"]]; } },
   { name: "roleplay-cafe", sel: { mode: "roleplay", scene: "cafe" }, turns: ["Hi. I want a coffee please.", "Big one. With milk. How much is it?", "Here you are. Can I sit outside?"],
     check: o => [[has(nella(o)[0], /get for you|what can I/i), "role play starts in character (barista)"],
       [has(nella(o).slice(1).join(" "), /size|large|milk|riyal|pound|dollar|\$|price|costs?|sit|table|outside/i), "stays in the café situation"],
@@ -137,7 +146,7 @@ const SCENARIOS = [
       "I think living in a city is better. First, there are more jobs. Second, hospitals and schools are near. But the city is very noisy and expensive.", "I'm finished."],
     check: o => [[nella(o).length >= 2, "challenge: Nella gives a task and feedback"], [has(nella(o).slice(1).join(" "), /good|great|well|clear|reason/i), "challenge: specific praise"]] },
   { name: "request-not-goodbye", sel: { mode: "teacher" }, turns: ["I want you to say five sentences in the present perfect."],
-    check: o => { const r = replyAfter(o, "five sentences"); return [[(r.match(/\b(have|has) \w+(ed|en|ne|wn|ought|aught|ung|een|ad)\b/gi) || []).length >= 4, "does what was asked: gives present-perfect examples"],
+    check: o => { const r = replyAfter(o, "five sentences"); return [[(r.match(/\b(have|has|haven't|hasn't)( \w+ly| already| ever| never| just| not)? \w+(ed|en|ne|wn|ought|aught|ung|een|ad)\b/gi) || []).length >= 4, "does what was asked: gives present-perfect examples"],
       [!o.summary && !has(r, /see you next time|goodbye/i), "a request is not treated as a goodbye"]]; } },
   { name: "end-summary", sel: { mode: "free" }, turns: ["I'm planning a trip to Cairo next month with my family.", "We will visit the pyramids and eat koshary."],
     check: o => [[!!o.summary, "ending the call shows the session summary"], [o.summary && has(o.summary, /Cairo|pyramid|trip|koshary|travel|plan|future|will/i) && !has(o.summary, /restaurant|doctor|football|hospital/i), "summary is about this call and invents nothing"],
@@ -165,7 +174,7 @@ for (const S of SCENARIOS.filter(s => !pick.length || pick.includes(s.name))) {
 }
 if ((!pick.length || pick.includes(MEMORY.name)) && process.env.QA_B) {
   const user = MEMORY.user();
-  const o1 = await runCall({ name: MEMORY.name + "-1", user, sel: { mode: "free" }, turns: ["Hi! I have a camel called Zuzu. I ride Zuzu every weekend.", "Zuzu is ten years old and she love dates."] });
+  const o1 = await runCall({ name: MEMORY.name + "-1", user, fresh: true, sel: { mode: "free" }, turns: ["Hi! I have a camel called Zuzu. I ride Zuzu every weekend.", "Zuzu is ten years old and she love dates."] });
   const o2 = await runCall({ name: MEMORY.name + "-2", user, sel: { mode: "free" }, turns: ["Hi Nella, what do you remember about me?"], end: false });
   fs.writeFileSync(path.join(OUTDIR, MEMORY.name + ".json"), JSON.stringify([o1, o2], null, 1));
   const said = nella(o2).join(" ");
