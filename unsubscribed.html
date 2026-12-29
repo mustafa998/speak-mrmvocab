@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reminders – Speak English with Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7ec;--card:#fffcf4;--line:#e6dcc3;--ink:#161512;--muted:#57523f;--tealdk:#2f7d71}
+body{margin:0;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;background:var(--bg)}
+.c{max-width:460px;margin:12vh auto 40px;padding:30px 24px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:center}
+img{width:84px;height:84px}
+h1{font:800 22px Poppins,sans-serif;margin:10px 0 6px}
+p{margin:6px 0;color:var(--muted)}
+.ar{font-family:"Noto Sans Arabic",Tahoma,sans-serif}
+a.b{display:inline-block;margin-top:18px;background:var(--tealdk);color:#fff;text-decoration:none;font-weight:600;padding:11px 24px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="c">
+  <img src="icon-192.png" alt="Nella">
+  <div id="ok">
+    <h1>You're unsubscribed</h1>
+    <p>You won't get reminder emails from Nella anymore. Emails about your account and payments still arrive.</p>
+    <p class="ar" dir="rtl">لن تصلك رسائل تذكير من نيلا بعد الآن. رسائل حسابك والدفع ستصلك كالمعتاد.</p>
+  </div>
+  <div id="bad" hidden>
+    <h1>This link is not valid</h1>
+    <p class="ar" dir="rtl">هذا الرابط غير صالح.</p>
+  </div>
+  <a class="b" href="./">Talk with Nella · تحدّث مع نيلا</a>
+</div>
+<script>if (new URLSearchParams(location.search).get("ok") === "0") { document.getElementById("ok").hidden = true; document.getElementById("bad").hidden = false; }</script>
+</body>
+</html>

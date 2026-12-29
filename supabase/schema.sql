@@ -738,3 +738,7 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- save_level_report: needs a recent call, except the account's first level (moving a level found on the
 -- device into a new account after sign-in). save_lesson_progress: "speaking" results need a recent call;
 -- "exercise" results (programs page, no call) do not. Else: no_recent_call.
+-- Lifecycle emails (Edge Function lifecycle-email, verify_jwt off, secret RESEND_API_KEY):
+-- trigger nella_on_email_confirmed on auth.users -> welcome email once (email_log); pg_cron job
+-- 'nella-nudge-emails' (hourly, :17) -> reminder to learners confirmed 2-7 days ago with no call
+-- (_nudge_candidates, owners excluded); unsubscribe link -> email_optout, then unsubscribed.html.
