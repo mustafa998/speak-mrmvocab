@@ -734,3 +734,7 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- in the last 30 min) without a summary yet (learner_sessions.call_id, unique). A second summary for the
 -- same call is ignored; durations are capped at the call's real length + 60 s. Else: no_recent_call.
 -- premium_access(uid) answers only about auth.uid() (false for anyone else); RLS rules use it.
+-- _has_recent_call(uid): a call started in the last 6 h, running or ended in the last 30 min.
+-- save_level_report: needs a recent call, except the account's first level (moving a level found on the
+-- device into a new account after sign-in). save_lesson_progress: "speaking" results need a recent call;
+-- "exercise" results (programs page, no call) do not. Else: no_recent_call.
