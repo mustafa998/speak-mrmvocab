@@ -50,6 +50,11 @@ const myp = await req("/rest/v1/rpc/my_plan", { token: ta, body: {} });
 ok(myp.s === 200 && myp.j.status !== "active", "billing: the fake notice did not give Premium");
 
 // ---- learner data isolation ----
+const fake = await req("/rest/v1/rpc/record_session", { token: tb, body: { s: { did_well: ["fake"] } } });
+ok(fake.s === 400 && /no_recent_call/.test(JSON.stringify(fake.j)), `a hand-made summary without a real call is refused (${fake.s})`);
+const pa = await req("/rest/v1/rpc/premium_access", { token: tb, body: { uid: ida } });
+ok(pa.j === false, "premium_access answers nothing about another learner");
+await gt({ action: "token", model: "models/gemini-3.1-flash-live-preview" }, ta);   // a real call, as the page does
 const rec = await req("/rest/v1/rpc/record_session", { token: ta, body: { s: {
   did_well: ["QA-A only: asked clear questions", "QA-A only: used past tense"], corrections: [{ wrong: "I go yesterday", right: "I went yesterday", note: "past simple" }],
   mistake_patterns: [{ pattern: "qa-a past simple", category: "grammar", wrong: "I go yesterday", right: "I went yesterday" }],

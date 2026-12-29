@@ -730,3 +730,7 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- reply; it emails the learner (if they gave an email) and sets reply_emailed_at. Owner recipients come from
 -- _support_owner_emails() (unlimited accounts). Sender: Nella <nella@mail.mrmvocab.com> (domain verified in Resend).
 -- public_settings(): payments_enabled / premium_gating, readable without sign-in (plans page for visitors).
+-- record_session needs a real call: the caller's voice_calls row from the last 6 hours (running, or ended
+-- in the last 30 min) without a summary yet (learner_sessions.call_id, unique). A second summary for the
+-- same call is ignored; durations are capped at the call's real length + 60 s. Else: no_recent_call.
+-- premium_access(uid) answers only about auth.uid() (false for anyone else); RLS rules use it.
