@@ -19,6 +19,7 @@ const CASES = process.env.NEW ? [
 const g = await (await fetch(U + "/auth/v1/signup", { method: "POST", headers: { apikey: K, "Content-Type": "application/json" }, body: "{}" })).json();
 const MODE = process.env.MODE || "teacher";
 const runs = +process.argv[2] || 1; let one = 0, total = 0; const log = [];
+let extraQ = 0;
 for (let r = 0; r < runs; r++) for (const [learner, points] of CASES) {
   const t = await (await fetch(U + "/functions/v1/gemini-token", { method: "POST", headers: { apikey: K, Authorization: "Bearer " + g.access_token, Origin: "https://speak.mrmvocab.com", "Content-Type": "application/json" }, body: JSON.stringify({ action: "token", model: MODEL }) })).json();
   if (!t.token) { console.log("token refused", JSON.stringify(t)); process.exit(1); }
@@ -35,7 +36,8 @@ for (let r = 0; r < runs; r++) for (const [learner, points] of CASES) {
   await wait; try { s.close(); } catch {}
   await fetch(U + "/functions/v1/gemini-token", { method: "POST", headers: { apikey: K, Authorization: "Bearer " + g.access_token, Origin: "https://speak.mrmvocab.com", "Content-Type": "application/json" }, body: JSON.stringify({ action: "end", call: t.call }) }).catch(() => {});
   const n = points.filter(re => re.test(said)).length; total++; if (n === 1) one++;
+  const qs = (said.match(/\?/g) || []).length; if (qs > 1) extraQ++;
   log.push({ learner, n, said: said.trim() });
   console.log(`[${n} point${n === 1 ? "" : "s"}] ${said.trim().replace(/\s+/g, " ")}`);
 }
-console.log(`== one mistake only: ${one}/${total}`); process.exit(0);
+console.log(`== one mistake only: ${one}/${total} · more than one question: ${extraQ}/${total}`); process.exit(0);
