@@ -742,3 +742,6 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- trigger nella_on_email_confirmed on auth.users -> welcome email once (email_log); pg_cron job
 -- 'nella-nudge-emails' (hourly, :17) -> reminder to learners confirmed 2-7 days ago with no call
 -- (_nudge_candidates, owners excluded); unsubscribe link -> email_optout, then unsubscribed.html.
+-- Subscriber emails (lifecycle-email): trigger nella_on_plan_active on voice_plans -> thank-you email once per
+-- Paddle subscription (email_log kind premium:<sub>); the hourly job also sends a renewal reminder 7 days before
+-- a yearly plan renews, unless set to cancel (_renewal_candidates; kind renewal:<sub>:<period start>).
