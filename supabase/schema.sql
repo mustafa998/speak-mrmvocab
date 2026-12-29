@@ -746,3 +746,6 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- Paddle subscription (email_log kind premium:<sub>); the hourly job also sends a renewal reminder 7 days before
 -- a yearly plan renews, unless set to cancel (_renewal_candidates; kind renewal:<sub>:<period start>).
 -- owner_stats(): totals for stats.html (counts and sums only), raises 'forbidden' unless plan_tier = 'owner'.
+-- Program exercises are graded on the server: answers in program_exercise_keys (supabase/exercise-keys.sql, no
+-- client access); check_exercise(program, lesson, picks) returns the right answers and score, and saves it for a
+-- signed-in Premium learner. save_lesson_progress accepts only "speaking" results (else use_check_exercise).

@@ -2,6 +2,9 @@
 // Covers: the 5 learning programs' content, points/streaks/challenges (game.js),
 // and the pronunciation judge (pron-assess) refusing to score unclear audio.
 const fs = require("fs"), path = require("path");
+const KEYS = {};
+for (const m of require("fs").readFileSync(require("path").join(__dirname, "../supabase/exercise-keys.sql"), "utf8").matchAll(/\('([a-z0-9-]+)','([a-z0-9-]+)','\{([0-9,]+)\}','\{([0-9,]+)\}'\)/g))
+  KEYS[m[1] + "." + m[2]] = { a: m[3].split(",").map(Number), o: m[4].split(",").map(Number) };
 const ROOT = path.join(__dirname, "..");
 let pass = 0, fail = 0; const failed = [];
 const ok = (c, m) => { if (c) { pass++; console.log("PASS " + m); } else { fail++; failed.push(m); console.log("FAIL " + m); } };
@@ -25,7 +28,13 @@ for (const p of P || []) {
       if (!Array.isArray(l.vocab) || l.vocab.length < 4 || l.vocab.some(v => !v[0] || !v[1])) bad.push("vocabulary");
       if (!Array.isArray(l.speak) || !l.speak.length) bad.push("speaking activities");
       if (!Array.isArray(l.ex) || !l.ex.length) bad.push("exercises");
-      for (const e of l.ex || []) if (!e.q || !Array.isArray(e.o) || !(e.a >= 0 && e.a < e.o.length)) bad.push("exercise answer index: " + e.q);
+      // answers live in supabase/exercise-keys.sql (graded on the server), never in programs.js
+      const key = KEYS[p.id + "." + l.id];
+      if (!key) bad.push("no answer key in exercise-keys.sql");
+      else if (key.a.length !== (l.ex || []).length) bad.push("answer key has " + key.a.length + " answers for " + (l.ex || []).length + " questions");
+      (l.ex || []).forEach((e, i) => { if (!e.q || !Array.isArray(e.o)) bad.push("exercise: " + e.q);
+        else if (key && !(key.a[i] >= 0 && key.a[i] < e.o.length && key.o[i] === e.o.length)) bad.push("answer key does not fit: " + e.q);
+        if ("a" in e) bad.push("answer is visible in programs.js: " + e.q); });
     }
     if (bad.length) ok(false, `${p.id}.${l.id}: ${bad.join("; ")}`);
   }
