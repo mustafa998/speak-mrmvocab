@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner stats · Nella</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<meta name="theme-color" content="#0a1222">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229a">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  @media (max-width:700px){.nav nav a{padding:8px 10px}}
+  .st-hero{background:radial-gradient(1000px 380px at 85% -10%,rgba(199,220,60,.16),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(33,184,163,.18),transparent 60%),var(--night);color:#fff;padding:32px 0 80px}
+  .st-hero h1{color:#fff;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:8px 0 6px}
+  .st-hero h1 .ar{display:block;width:fit-content;font-size:.5em;color:var(--lime);margin-top:6px}
+  .st-hero p{color:rgba(255,255,255,.75);margin:0;max-width:700px}
+  .st{margin-top:-52px;position:relative;display:grid;gap:18px;padding-bottom:40px}
+  .pad{padding:18px 20px}
+  .stgrid:not([hidden]){display:grid;gap:18px}
+  .gate{text-align:center;padding:34px 20px}.gate p{color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 14px;font:600 13.5px var(--body);color:var(--text);cursor:pointer}
+  .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .sh{font:800 15px var(--head);color:var(--ink);margin:4px 0 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .sh .ar{font:600 13px var(--arab);color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh-1)}
+  .kpi .k{font:700 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .kpi .k .ar{display:block;text-transform:none;letter-spacing:0;font:500 12px var(--arab);margin-top:1px}
+  .kpi .v{font:800 28px/1.15 var(--head);color:var(--ink);margin-top:4px}
+  .kpi .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .kpi.warn{border-color:#f3c9b6;background:var(--coralbg)}
+  .money{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto}
+  .chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font:600 12.5px var(--body);padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  details{margin-top:8px}summary{cursor:pointer;font:600 13px var(--body);color:var(--tealdk)}
+  table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  table.t th,table.t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+  table.t th:first-child,table.t td:first-child{text-align:left}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.money{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Owner</small></span></a>
+    <nav aria-label="Sections"><a href="index.html">Site</a><a href="contact.html#inboxBox">Inbox</a><a href="plans.html">Plans</a></nav>
+  </div>
+</header>
+
+<section class="st-hero">
+  <div class="w">
+    <span class="eyebrow">🔒 Owner only</span>
+    <h1>Nella stats<span class="ar">إحصائيات نيلا</span></h1>
+    <p>Totals from the database, without names or emails. Your own accounts are left out of learner numbers. Days follow Saudi time. · أرقام إجمالية فقط، بدون حساباتك.</p>
+  </div>
+</section>
+
+<main class="w st" id="main">
+  <section class="card gate" id="gate"><h2>Loading…</h2><p class="ar">جارٍ التحميل…</p></section>
+  <div id="dash" class="stgrid" hidden>
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="tabs" id="tabs" role="group" aria-label="Period">
+          <button data-p="today">Today · اليوم</button><button data-p="d7">7 days · ٧ أيام</button><button data-p="d30" aria-pressed="true">30 days · ٣٠ يوماً</button><button data-p="all">All time · الكل</button>
+        </div>
+        <span class="note" id="gen" style="margin:0"></span>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="sh">Learners <span class="ar">المتعلّمون</span></div>
+      <div class="kpis" id="k1"></div>
+    </div>
+
+    <div class="card pad">
+      <div class="sh">Money (estimate) <span class="ar">المال (تقديري)</span></div>
+      <div class="money" id="k2"></div>
+      <p class="note" id="mnote"></p>
+    </div>
+
+    <div class="card pad">
+      <div class="sh">Subscriptions and emails <span class="ar">الاشتراكات والإيميلات</span></div>
+      <div class="kpis" id="k3"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card pad"><div class="sh">Minutes per day <span class="ar">الدقائق يومياً</span></div><div class="chart" id="c1"></div>
+        <details><summary>Show as table · جدول</summary><div id="t1"></div></details></div>
+      <div class="card pad"><div class="sh">New email accounts per day <span class="ar">حسابات جديدة يومياً</span></div><div class="chart" id="c2"></div>
+        <details><summary>Show as table · جدول</summary><div id="t2"></div></details></div>
+    </div>
+  </div>
+</main>
+
+<script src="supabase-2.120.0.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY");
+  // Estimates. Gemini Live: about $0.025 per minute of call (measured on real lessons).
+  // Paddle: prices include VAT (15% in Saudi Arabia); Paddle keeps 5% + $0.50 a payment.
+  const COST_MIN = 0.025, MONTHLY = 16.99, YEARLY = 155;
+  const net = gross => gross / 1.15 * 0.95 - 0.5;
+  const usd = n => (n < 0 ? "−$" : "$") + Math.abs(n).toFixed(2);
+  const num = n => Number(n || 0).toLocaleString("en");
+  let S = null, P = "d30";
+
+  function kpi(box, k, ar, v, s, warn) {
+    const d = document.createElement("div"); d.className = "kpi" + (warn ? " warn" : "");
+    d.innerHTML = '<div class="k"></div><div class="v"></div><div class="s"></div>';
+    d.querySelector(".k").textContent = k; const a = document.createElement("span"); a.className = "ar"; a.textContent = ar; d.querySelector(".k").append(a);
+    d.querySelector(".v").textContent = v; d.querySelector(".s").textContent = s || "";
+    box.append(d);
+  }
+
+  function bars(box, tbox, rows, key, unit) {
+    const W = 560, H = 200, L = 34, B = 24, T = 10, n = rows.length, max = Math.max(1, ...rows.map(r => +r[key]));
+    const step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
+    const bw = (W - L) / n, y = v => T + (H - T - B) * (1 - v / top);
+    let g = "";
+    for (const f of [0, .5, 1]) { const v = top * f, yy = y(v); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#e5e8f0"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#8a93a6">${+v.toFixed(1)}</text>`; }
+    rows.forEach((r, i) => {
+      const v = +r[key], x = L + i * bw + 2, w = Math.max(2, bw - 4), yy = y(v), h = H - B - yy;
+      if (v > 0) g += `<path d="M${x},${H - B}V${yy + Math.min(4, h)}q0,-4 4,-4h${w - 8}q4,0 4,4V${H - B}Z" fill="#21b8a3"/>`;
+      g += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent"/>`;
+      if ((i % 7 === 0 && n - 1 - i >= 4) || i === n - 1) g += `<text x="${i === n - 1 ? W : L + i * bw + bw / 2}" y="${H - 6}" text-anchor="${i === n - 1 ? "end" : "middle"}" font-size="11" fill="#8a93a6">${r.day.slice(5)}</text>`;
+    });
+    g += `<line x1="${L}" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#d6dbe7"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart, last 30 days">${g}</svg><div class="tip"></div>`;
+    const tip = box.querySelector(".tip"), svg = box.querySelector("svg");
+    svg.addEventListener("mousemove", e => {
+      const t = e.target.closest(".hit"); if (!t) { tip.style.display = "none"; return; }
+      const r = rows[+t.dataset.i], b = t.getBoundingClientRect(), o = box.getBoundingClientRect();
+      tip.textContent = `${r.day}: ${num(r[key])} ${unit}`; tip.style.display = "block";
+      tip.style.left = (b.left - o.left + b.width / 2) + "px"; tip.style.top = (e.clientY - o.top) + "px";
+    });
+    svg.addEventListener("mouseleave", () => tip.style.display = "none");
+    tbox.innerHTML = "<table class='t'><tr><th>Day</th><th>" + unit + "</th></tr>" + rows.slice().reverse().map(r => `<tr><td>${r.day}</td><td>${num(r[key])}</td></tr>`).join("") + "</table>";
+  }
+
+  function render() {
+    const p = S.periods[P], label = { today: "today", d7: "last 7 days", d30: "last 30 days", all: "all time" }[P];
+    document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === P));
+    $("gen").textContent = "Updated " + new Date(S.generated_at).toLocaleString();
+    const k1 = $("k1"); k1.innerHTML = "";
+    kpi(k1, "New accounts", "حسابات جديدة", num(p.signups), label + " · " + num(S.registered_total) + " email accounts in total");
+    kpi(k1, "Talked with Nella", "تحدّثوا مع نيلا", num(p.active_learners), "people with a call, " + label);
+    kpi(k1, "Minutes used", "الدقائق", num(p.minutes), num(p.calls) + " calls · guests " + num(p.guest_minutes) + " min");
+    const conv = S.registered_total ? Math.round(100 * S.registered_talked / S.registered_total) : 0;
+    kpi(k1, "Accounts that talked", "حسابات تحدّثت", conv + "%", num(S.registered_talked) + " of " + num(S.registered_total) + " ever had a call");
+
+    const s = S.subscribers, mrrGross = s.monthly * MONTHLY + s.yearly * YEARLY / 12;
+    const mrrNet = s.monthly * net(MONTHLY) + s.yearly * net(YEARLY) / 12;
+    const p30 = S.periods.d30, cost30 = (p30.minutes + p30.owner_minutes) * COST_MIN, costP = (p.minutes + p.owner_minutes) * COST_MIN;
+    const k2 = $("k2"); k2.innerHTML = "";
+    kpi(k2, "Gemini cost", "تكلفة Gemini", usd(costP), label + " · incl. your own " + num(p.owner_minutes) + " min");
+    kpi(k2, "Monthly income", "الدخل الشهري", usd(mrrNet), "after VAT and Paddle fees · " + usd(mrrGross) + " paid by learners");
+    const profit = mrrNet - cost30;
+    kpi(k2, "Monthly profit", "الربح الشهري", usd(profit), "income − last 30 days' Gemini cost (" + usd(cost30) + ")", profit < 0);
+    $("mnote").textContent = "Estimates: Gemini about $" + COST_MIN + " per call minute; income = active subscriptions now × price, minus 15% VAT and Paddle's 5% + $0.50. Check Paddle and Google billing for exact amounts. · أرقام تقديرية؛ المبالغ الدقيقة في Paddle وفواتير Google.";
+
+    const e = S.emails, k3 = $("k3"); k3.innerHTML = "";
+    kpi(k3, "Subscribers", "المشتركون", num(s.monthly + s.yearly), s.monthly + " monthly · " + s.yearly + " yearly" + (s.cancelling ? " · " + s.cancelling + " cancelling" : ""));
+    kpi(k3, "New subscriptions", "اشتراكات جديدة", num(p.new_subscriptions), label + " · refunds " + num(p.refunds), p.refunds > 0);
+    const back = e.nudge ? Math.round(100 * e.nudge_then_talked / e.nudge) + "%" : "–";
+    kpi(k3, "Reminder worked", "نجاح التذكير", back, num(e.nudge_then_talked) + " of " + num(e.nudge) + " reminded came back · " + num(e.welcome) + " welcomed · " + num(e.unsubscribed) + " unsubscribed");
+    kpi(k3, "Open messages", "رسائل بانتظار الرد", num(S.support_open), "contact page messages without a reply", S.support_open > 0);
+
+    bars($("c1"), $("t1"), S.daily, "minutes", "min");
+    bars($("c2"), $("t2"), S.daily, "signups", "accounts");
+  }
+
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && S) { P = b.dataset.p; render(); } });
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || session.user.is_anonymous) {
+      $("gate").innerHTML = '<h2>Owner only</h2><p>Sign in with your owner account on the <a href="index.html">main page</a>, then come back. · سجّل الدخول بحساب المالك ثم ارجع.</p>'; return;
+    }
+    const { data, error } = await sb.rpc("owner_stats");
+    if (error) { $("gate").innerHTML = /forbidden/.test(error.message) ? "<h2>Owner only</h2><p>This page is only for the site owner. · هذه الصفحة لصاحب الموقع فقط.</p>" : "<h2>Could not load</h2><p>" + error.message.replace(/</g, "&lt;") + "</p>"; return; }
+    S = data; $("gate").hidden = true; $("dash").hidden = false; render();
+  })();
+}
+</script>
+</body>
+</html>
