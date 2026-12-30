@@ -43,6 +43,21 @@
   .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
   .empty{padding:14px;border-radius:var(--r-sm);background:var(--bg);color:var(--muted);font-size:14px}
   /* charts */
+  .ieTop{display:grid;grid-template-columns:minmax(170px,220px) 1fr;gap:14px}
+  @media (max-width:700px){.ieTop{grid-template-columns:1fr}.ieCr{grid-template-columns:1fr 1fr}}
+  .ieOv{background:var(--tealbg);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+  .ieOv b{font:800 44px/1.1 var(--head);color:var(--tealdk)}
+  .ieOv small{color:var(--muted);font-size:13px}
+  .ieOv .k,.ieC .k{font:600 13px var(--body);color:var(--muted)}
+  .ieC .k .ar{display:block;font-size:12.5px}
+  .ieCr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .ieC{border:1px solid var(--line);border-radius:14px;padding:12px}
+  .ieC b{display:inline-block;font:800 26px var(--head);color:var(--ink);margin:4px 8px 0 0}
+  .ieC p{margin:6px 0 0;font-size:13px;color:var(--text);line-height:1.5}
+  .bch{font:700 12.5px var(--body);border-radius:999px;padding:2px 8px;align-self:flex-start}
+  .bch.up{background:#e3f6ec;color:#11734a}.bch.down{background:#fdecea;color:#a63a2a}.bch.same{background:#eef0f5;color:var(--muted)}
+  .ieTip{margin:14px 0 0;font-size:14.5px}
+  .ieH3{margin:18px 0 6px;font:700 15px var(--head);color:var(--ink)}
   .chart{position:relative}
   .chart svg{display:block;width:100%;height:auto;overflow:visible}
   .chart .grid{stroke:#e9ecf3;stroke-width:1}
@@ -164,6 +179,12 @@
       <h2 class="sec" id="skH">Skills<span class="ar">المهارات</span></h2>
       <p class="sub">Each skill comes from a different real source, shown on its card.</p>
       <div class="skills" id="skills"></div>
+    </section>
+
+    <section class="card pad" style="margin-top:18px" aria-labelledby="ieH">
+      <h2 class="sec" id="ieH">IELTS Speaking<span class="ar">محادثة الآيلتس</span></h2>
+      <p class="sub">Estimated bands from your IELTS practice tests with Nella. They are estimates, not official IELTS scores.</p>
+      <div id="ielts"></div>
     </section>
 
     <section class="card pad" style="margin-top:18px" aria-labelledby="repH">
@@ -297,7 +318,7 @@
     const pl = el("span"); pl.append(passedL + " lessons passed · "); const pa = el("a", null, "Programs"); pa.href = "programs.html"; pl.append(pa);
     K.append(kpi("Programs done", "البرامج", finals + "<small>of " + (window.PROGRAMS || []).length + "</small>", pl));
 
-    renderActivity(S); renderFluency(S); renderSkills(D); renderMistakes(D.mistakes); renderPrograms(D.progress);
+    renderActivity(S); renderFluency(S); renderSkills(D); renderIelts(S); renderMistakes(D.mistakes); renderPrograms(D.progress);
     renderHistory(S); renderVocab(learned, diff);
     const tabs = [...document.querySelectorAll(".tabs button")];
     tabs.forEach(b => b.onclick = () => { tabs.forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); renderReport(D, +b.dataset.p); });
@@ -350,6 +371,45 @@
     if (M.length < 2) { box.innerHTML = ""; box.append(el("div", "empty", "Needs at least 2 timed calls with 3 or more turns. · تحتاج مكالمتين على الأقل.")); return; }
     const rows = M.map(s => ({ x: fmtDate(s.created_at), full: fmtDate(s.created_at) + " · " + (MODE[s.mode] || KIND[s.kind]), v: wpt(s), tip: fmtDate(s.created_at) + ": " + (Math.round(wpt(s) * 10) / 10) + " words per turn · " + (MODE[s.mode] || KIND[s.kind]) }));
     box.dataset.label = "Words per turn"; barChart(box, rows, "words / turn", Math.ceil(rows.length / 4));
+  }
+
+  // ---------- IELTS Speaking: estimated bands saved from IELTS practice tests ----------
+  const IELTS_C = [["fluency", "Fluency & Coherence", "الطلاقة والترابط"], ["lexical", "Lexical Resource", "المفردات"], ["grammar", "Grammar", "القواعد"], ["pronunciation", "Pronunciation", "النطق"]];
+  const band = v => (v == null ? "–" : Number(v).toFixed(1).replace(/\.0$/, ""));
+  function bandChange(a, b) {
+    if (a == null || b == null) return null;
+    const d = Math.round((a - b) * 10) / 10;
+    return el("span", "bch " + (d > 0 ? "up" : d < 0 ? "down" : "same"), d > 0 ? "▲ +" + band(d) : d < 0 ? "▼ " + band(d) : "= same");
+  }
+  function renderIelts(S) {
+    const box = $("ielts"); box.innerHTML = "";
+    const T = S.filter(s => s.ielts && s.ielts.overall != null);
+    if (!T.length) {
+      const e = el("div", "empty"); e.append("No IELTS practice tests yet. ");
+      const a = el("a", null, "Take a practice test"); a.href = "index.html?mode=ielts"; e.append(a, " · لم تُجرِ اختبار آيلتس تجريبياً بعد."); box.append(e); return;
+    }
+    const last = T[0].ielts, prev = T[1] && T[1].ielts;
+    const top = el("div", "ieTop");
+    const ov = el("div", "ieOv"); ov.append(el("span", "k", "Latest overall"), el("b", null, band(last.overall)));
+    const ch = prev ? bandChange(last.overall, prev.overall) : null; if (ch) ov.append(ch);
+    ov.append(el("small", null, T.length + (T.length === 1 ? " test" : " tests") + " · last on " + fmtDate(T[0].created_at)));
+    const cr = el("div", "ieCr");
+    IELTS_C.forEach(([k, en, ar]) => {
+      const c = el("div", "ieC"); const h = el("span", "k", en); h.append(el("span", "ar", ar));
+      const v = el("b", null, band(last[k])); c.append(h, v);
+      const d = prev ? bandChange(last[k], prev[k]) : null; if (d) c.append(d);
+      if (last.reasons && last.reasons[k]) c.append(el("p", null, last.reasons[k]));
+      cr.append(c);
+    });
+    top.append(ov, cr); box.append(top);
+    if (last.tip) { const t = el("p", "ieTip"); t.append(el("b", null, "Tip for the next band: "), last.tip); box.append(t); }
+    if (T.length >= 2) {
+      const ch2 = el("div"); ch2.dataset.label = "Overall band per test";
+      const rows = T.slice(0, 12).reverse().map(s => ({ x: fmtDate(s.created_at), full: fmtDate(s.created_at), v: Number(s.ielts.overall),
+        tip: fmtDate(s.created_at) + ": overall " + band(s.ielts.overall) + " · " + IELTS_C.map(([k, en]) => en.split(" ")[0] + " " + band(s.ielts[k])).join(", ") }));
+      box.append(el("h3", "ieH3", "Overall band per test"));
+      box.append(ch2); barChart(ch2, rows, "band", Math.ceil(rows.length / 4));
+    } else box.append(el("p", "note", "Take another test to see your progress over time. · أجرِ اختباراً آخر لترى تقدّمك."));
   }
 
   // ---------- skills ----------
@@ -510,7 +570,7 @@
     const d = new Date(s.created_at); const dt = el("span", "dt", fmtDate(d)); dt.append(el("small", null, d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })));
     const L = s.lesson_ref && lessonName(s.lesson_ref);
     const ti = el("span", "ti"); ti.append(el("b", null, L ? (L.l.final ? "Final assessment · " + L.p.title : "Lesson: " + L.l.t) : (MODE[s.mode] || KIND[s.kind] || "Practice")));
-    const sub = [s.topics && s.topics.length ? s.topics.slice(0, 3).join(", ") : "", s.score != null ? "Score " + s.score + "%" : "", s.kind === "level_check" && s.level_estimate ? "Level " + s.level_estimate : ""].filter(Boolean).join(" · ");
+    const sub = [s.topics && s.topics.length ? s.topics.slice(0, 3).join(", ") : "", s.score != null ? "Score " + s.score + "%" : "", s.kind === "level_check" && s.level_estimate ? "Level " + s.level_estimate : "", s.ielts && s.ielts.overall != null ? "Estimated band " + band(s.ielts.overall) : ""].filter(Boolean).join(" · ");
     if (sub) ti.append(el("small", null, sub));
     const mt = el("span", "mt", measured(s) ? fmtMin(s.duration_sec) + (s.learner_words ? " · " + s.learner_words + " words" : "") : "—");
     b.append(dt, ti, mt); w.append(b);
@@ -525,6 +585,7 @@
       const facts = [];
       if (measured(s)) { facts.push("Call: " + fmtMin(s.duration_sec)); if (s.learner_talk_sec != null) facts.push("You spoke: " + fmtMin(s.learner_talk_sec)); if (s.learner_turns) facts.push(s.learner_turns + " turns · " + s.learner_words + " words (" + (s.learner_words / s.learner_turns).toFixed(1) + " per turn)"); }
       if (s.practice_goal) facts.push("Goal: " + s.practice_goal);
+      if (s.ielts && s.ielts.overall != null) facts.push("Estimated IELTS bands: overall " + band(s.ielts.overall) + " · " + IELTS_C.map(([k, en]) => en + " " + band(s.ielts[k])).join(" · ") + " (not an official score)");
       part("Details", facts);
       if (!bd.children.length) bd.append(el("p", "note", "No summary was saved for this call (it ended early)."));
       w.append(bd);
