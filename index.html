@@ -677,10 +677,10 @@
   function cueText(c) { return c.task + " You should say: " + c.pts.join("; ") }
   function ieltsPlan() {
     const P = [], i = ielts;
-    if (i.p1.length) P.push("PART 1. Topics and questions, in order:\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
+    if (i.p1.length) P.push("PART 1. Topic ideas (starting points only: follow what the learner says):\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
     if (i.part === "full" || i.part === "p2") P.push("PART 2. Cue card: " + cueText(i.card) + (i.part === "full" ? "\nRounding-off question after the talk: one short question on the same topic." : ""));
-    if (i.part === "full" || i.part === "p3") P.push("PART 3. Discussion related to the topic \"" + i.card.theme + "\":\n" + (i.card.p3 && i.card.p3.length ? i.card.p3.map(q => "- " + q).join("\n") : "(no questions given: ask 3–4 deeper, more general questions related to this topic yourself)"));
-    P.push("Ask the questions naturally: correct any grammar slip in a written question, and if it offers two versions (with /), ask only one.");
+    if (i.part === "full" || i.part === "p3") P.push("PART 3. Discussion ideas (adapt them to the learner's Part 2 story and opinions), related to the topic \"" + i.card.theme + "\":\n" + (i.card.p3 && i.card.p3.length ? i.card.p3.map(q => "- " + q).join("\n") : "(no questions given: ask 3–4 deeper, more general questions related to this topic yourself)"));
+    P.push("These questions are ideas, not a script: build each next question on the learner's last answer, and use a new idea from the list only when a thread is done. Ask them naturally: fix any grammar slip in a written question, and if it offers two versions (with /), ask only one.");
     P.push(i.part === "full" ? "Run Parts 1, 2 and 3 in order (the learner has already heard your first line)." : "Single-part practice: run ONLY this part, then end the test. No other part.");
     return P.join("\n");
   }
