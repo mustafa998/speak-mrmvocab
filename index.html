@@ -1218,7 +1218,7 @@
       // Once she has gone quiet, ask her privately to save it (the engine mutes any extra speech after the tool).
       if (!gotSummary && !nudged && quiet && Date.now() - t0 > 7000) {
         nudged = true;
-        convo.sendUserMessage("(App message: you have said goodbye but did not call save_session_summary. Call it now with what really happened in this conversation. Do not say anything else.)");
+        convo.sendUserMessage("(App message: you have said goodbye but did not call save_session_summary. Call it now with what really happened in this conversation" + (pmode === "ielts" ? ", including ielts_feedback with the bands" : "") + ". Do not say anything else.)");
       }
       const done = gotSummary && quiet && Date.now() - t0 > 3000;
       if (done || Date.now() - t0 > (nudged ? 40000 : 30000)) { clearInterval(iv); convo && convo.endSession(); }
