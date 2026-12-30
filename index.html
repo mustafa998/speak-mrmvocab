@@ -292,6 +292,7 @@
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
 <script type="module" src="nella-gemini.js?v=20261230a"></script>
+<script src="ielts-bank.js?v=20261230a" defer></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -582,8 +583,13 @@
     pmode = sel.mode; scene = chal = kid = ielts = null;
     if (pmode === "ielts") {
       const sh = a => a.slice().sort(() => Math.random() - 0.5);
-      const part = sel.ielts, t1 = sh(IELTS_P1).slice(0, 2), card = pick(IELTS_P2);
-      ielts = { part, p1: part === "full" || part === "p1" ? (part === "p1" ? sh(IELTS_P1).slice(0, 3) : t1) : [], card: part === "p1" ? null : card };
+      // our own questions plus the question bank from the IELTS books (ielts-bank.js)
+      const B = window.IELTS_BANK || { p1: [], p2: [] }, intro = IELTS_P1.slice(0, 3);
+      const P1 = IELTS_P1.slice(3).concat(B.p1), P2 = IELTS_P2.concat(B.p2);
+      const part = sel.ielts, card = pick(part === "p3" ? P2.filter(c => c.p3 && c.p3.length >= 3) : P2);
+      // like the real test, Part 1 starts with work/studies, hometown or home, then other topics
+      const p1 = part === "full" ? [pick(intro)].concat(sh(P1).slice(0, 1)) : part === "p1" ? [pick(intro)].concat(sh(P1).slice(0, 2)) : [];
+      ielts = { part, p1: p1.map(t => ({ t: t.t, q: t.q.slice(0, 5) })), card: part === "p1" ? null : card };
     }
     if (pmode === "kids") kid = { key: sel.kid, ...KIDTOPICS[sel.kid] };
     if (pmode === "roleplay") scene = { key: sel.scene, ...SCENES[sel.scene] };
@@ -602,7 +608,7 @@
     if (pmode === "ielts") {
       const c = ielts.card;
       if (ielts.part === "p2") return "Hello! I'm Nella, and this is IELTS Speaking Part 2 practice. I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. " + cueText(c) + " You have one minute to prepare. Press 'Start preparation' on your screen, and I'll tell you when to begin.";
-      if (ielts.part === "p3") return "Hello! I'm Nella, and this is IELTS Speaking Part 3 practice. We're going to discuss some questions about " + c.theme + ". Let's begin. " + c.p3[0];
+      if (ielts.part === "p3") return "Hello! I'm Nella, and this is IELTS Speaking Part 3 practice. We're going to discuss some questions related to this topic: " + c.theme + ". Let's begin. " + c.p3[0];
       return "Hello! My name is Nella, and I'll be your examiner today. This is a practice IELTS Speaking test. First, what should I call you?";
     }
     return null;
@@ -673,7 +679,8 @@
     const P = [], i = ielts;
     if (i.p1.length) P.push("PART 1. Topics and questions, in order:\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
     if (i.part === "full" || i.part === "p2") P.push("PART 2. Cue card: " + cueText(i.card) + (i.part === "full" ? "\nRounding-off question after the talk: one short question on the same topic." : ""));
-    if (i.part === "full" || i.part === "p3") P.push("PART 3. Discussion on " + i.card.theme + ":\n" + i.card.p3.map(q => "- " + q).join("\n"));
+    if (i.part === "full" || i.part === "p3") P.push("PART 3. Discussion related to the topic \"" + i.card.theme + "\":\n" + (i.card.p3 && i.card.p3.length ? i.card.p3.map(q => "- " + q).join("\n") : "(no questions given: ask 3–4 deeper, more general questions related to this topic yourself)"));
+    P.push("Ask the questions naturally: correct any grammar slip in a written question, and if it offers two versions (with /), ask only one.");
     P.push(i.part === "full" ? "Run Parts 1, 2 and 3 in order (the learner has already heard your first line)." : "Single-part practice: run ONLY this part, then end the test. No other part.");
     return P.join("\n");
   }
