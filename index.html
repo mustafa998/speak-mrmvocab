@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261229a">
+<link rel="stylesheet" href="styles.css?v=20261230a">
 </head>
 <body>
 <header class="nav">
@@ -64,7 +64,7 @@
         <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>No download</li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Works on your phone</li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Sign-in optional</li>
       </ul>
       <div class="stats">
-        <div><b>6</b><span>practice modes</span></div>
+        <div><b>7</b><span>practice modes</span></div>
         <div><b>A1–C1</b><span>level check</span></div>
         <div><b>24</b><span>conversation ideas</span></div>
         <div><b>EN·ع</b><span>English + Arabic hints</span></div>
@@ -116,12 +116,14 @@
         </div>
     <div class="stage">
     <div id="lessonBar" hidden></div>
+    <div id="ieltsCue" hidden></div>
     <div id="modes" role="radiogroup" aria-label="Choose how to practise">
       <button type="button" class="mode" role="radio" data-mode="free"><span class="mi" aria-hidden="true">💬</span>Free talk<small>محادثة حرة</small></button>
       <button type="button" class="mode" role="radio" data-mode="teacher"><span class="mi" aria-hidden="true">✏️</span>Teacher<small>وضع المعلّم</small></button>
       <button type="button" class="mode" role="radio" data-mode="roleplay"><span class="mi" aria-hidden="true">🎭</span>Role play<small>تمثيل أدوار</small></button>
       <button type="button" class="mode" role="radio" data-mode="challenge"><span class="mi" aria-hidden="true">🏆</span>Challenge<small>تحدّي</small></button>
       <button type="button" class="mode" role="radio" data-mode="english"><span class="mi" aria-hidden="true">🇬🇧</span>English only<small>إنجليزي فقط</small></button>
+      <button type="button" class="mode" role="radio" data-mode="ielts"><span class="mi" aria-hidden="true">🎓</span>IELTS Speaking<small>محادثة الآيلتس</small></button>
       <button type="button" class="mode" role="radio" data-mode="kids"><span class="mi" aria-hidden="true">🧸</span>Kids<small>للأطفال</small></button>
     </div>
     <p id="modeDesc" aria-live="polite"></p>
@@ -177,6 +179,7 @@
       <div class="rbox goal"><h3>New words<span class="ar">كلمات جديدة</span></h3><ul id="sVocab"></ul></div>
       <div class="rbox next"><h3>Practice goal<span class="ar">هدف التدريب</span></h3><p id="sGoal" style="margin:0"></p></div>
     </div>
+    <div id="sIelts" hidden></div>
     <div id="sLesson" hidden></div>
     <p class="rnote" id="sNote"></p>
   </section>
@@ -288,7 +291,7 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20261229c"></script>
+<script type="module" src="nella-gemini.js?v=20261230a"></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -407,6 +410,7 @@
     roleplay: { en:"Role play", ar:"تمثيل أدوار", d:"Practise a real situation. Nella plays the other person.", da:"تدرّب على موقف حقيقي، ونيلا تلعب الدور الآخر." },
     challenge:{ en:"Challenge", ar:"تحدّي", d:"Get a speaking challenge and talk as long as you can.", da:"تحدٍّ للكلام: تكلّم أطول وقت ممكن." },
     english:  { en:"English only", ar:"إنجليزي فقط", d:"No Arabic help unless you ask for it.", da:"بدون عربي إلا إذا طلبت." },
+    ielts:    { en:"IELTS Speaking", ar:"محادثة الآيلتس", d:"A practice IELTS Speaking test: Parts 1, 2 and 3 with an examiner, then estimated bands for the 4 criteria. Not an official score.", da:"اختبار آيلتس تجريبي للمحادثة بأجزائه الثلاثة، ثم تقدير للدرجة في المعايير الأربعة. ليس درجة رسمية." },
     kids:     { en:"Kids", ar:"للأطفال", d:"For children: easy words, fun safe topics and lots of praise. Nothing is saved.", da:"للأطفال: كلمات سهلة ومواضيع آمنة وتشجيع كثير. لا يُحفظ شيء." }
   };
   const SCENES = {
@@ -480,13 +484,55 @@
             "Talk for about two minutes about this topic: what makes a good teacher, and why."] },
     surprise:  { en:"Surprise me", ar:"فاجئني" }
   };
+  // IELTS Speaking practice test: question bank (Part 1 topics, Part 2 cue cards with their Part 3 questions)
+  const IELTS_PARTS = {
+    full: { en:"Full test (11–14 min)", ar:"اختبار كامل" },
+    p1:   { en:"Part 1: Interview", ar:"الجزء ١: أسئلة عامة" },
+    p2:   { en:"Part 2: Cue card", ar:"الجزء ٢: بطاقة الموضوع" },
+    p3:   { en:"Part 3: Discussion", ar:"الجزء ٣: نقاش" }
+  };
+  const IELTS_P1 = [
+    { t:"Work or studies", q:["Do you work, or are you a student?", "What do you like most about your job or your studies?", "Is there anything you would like to change about it?", "Do you think you will do the same kind of work in five years?"] },
+    { t:"Your hometown", q:["Where is your hometown?", "What do you like most about it?", "Has it changed much in recent years?", "Would you like to live there in the future? Why or why not?"] },
+    { t:"Your home", q:["Do you live in a house or a flat?", "Which room do you spend the most time in?", "What would you like to change about your home?", "Do you plan to live there for a long time?"] },
+    { t:"Free time", q:["What do you usually do in your free time?", "Do you prefer spending free time alone or with other people?", "Did you have the same hobbies when you were a child?", "Is there a new hobby you would like to try?"] },
+    { t:"Weather", q:["What is the weather usually like where you live?", "Which season do you like best? Why?", "Does the weather ever change your mood?", "How often do you check the weather forecast?"] },
+    { t:"Mobile phones", q:["How often do you use your mobile phone?", "What do you use it for most?", "Could you live without your phone for a week?", "Do you think people spend too much time on their phones?"] },
+    { t:"Food", q:["What kind of food do you like?", "Do you prefer eating at home or eating out?", "Can you cook? What can you make?", "Is there any food you didn't like as a child but like now?"] },
+    { t:"Reading", q:["Do you like reading?", "What kind of things do you usually read?", "Do you prefer paper books or e-books?", "Did you read a lot when you were a child?"] },
+    { t:"Transport", q:["How do you usually travel around your city?", "Do you enjoy walking?", "Is public transport good where you live?", "How could transport in your city be improved?"] },
+    { t:"Friends", q:["Do you have many close friends?", "What do you usually do together?", "Is it easy to make new friends as an adult?", "Do you keep in touch with your old school friends?"] }
+  ];
+  const IELTS_P2 = [
+    { theme:"languages", task:"Describe a person you know who speaks a foreign language well.", pts:["who this person is","which language they speak","how they learned it","and explain why you think they speak it well."],
+      p3:["Why do people learn foreign languages?", "Is it better to learn a language as a child or as an adult? Why?", "Do you think technology will make learning languages unnecessary in the future?"] },
+    { theme:"skills and learning", task:"Describe a skill you learned that is useful in your daily life.", pts:["what the skill is","how and when you learned it","how long it took you","and explain why it is useful to you."],
+      p3:["What practical skills should schools teach?", "Is it better to learn a skill from a teacher or online? Why?", "Do you think older people find it harder to learn new skills?"] },
+    { theme:"helping others", task:"Describe a time when you helped someone.", pts:["who you helped","when it happened","what you did to help","and explain how you felt about it."],
+      p3:["Why do some people enjoy helping others?", "How can parents teach children to help other people?", "Do you think neighbours help each other less than in the past?"] },
+    { theme:"travel and tourism", task:"Describe a place you visited that you would like to visit again.", pts:["where it is","when you went there","what you did there","and explain why you would like to go back."],
+      p3:["Why do people enjoy travelling?", "How has tourism changed your country?", "Can tourism cause problems for local people? How?"] },
+    { theme:"technology", task:"Describe an app or a piece of technology you use every day.", pts:["what it is","how often you use it","what you use it for","and explain how your life would be different without it."],
+      p3:["How has technology changed the way people communicate?", "Do you think young people depend on technology too much?", "What kind of technology will be most important in the future?"] },
+    { theme:"books and films", task:"Describe a book or a film that made a strong impression on you.", pts:["what it was","when you read or watched it","what it was about","and explain why it made a strong impression on you."],
+      p3:["Do people read less than they did in the past? Why?", "Should films based on books stay close to the original story?", "What can young people learn from stories?"] },
+    { theme:"goals and ambitions", task:"Describe a goal you would like to achieve in the future.", pts:["what the goal is","why you want to achieve it","how you plan to achieve it","and explain how you will feel when you achieve it."],
+      p3:["Is it important to set goals in life? Why?", "Should parents choose goals for their children?", "Why do some people give up on their goals?"] },
+    { theme:"celebrations", task:"Describe a celebration or special event you remember well.", pts:["what the event was","when and where it took place","who was there","and explain why you remember it well."],
+      p3:["Why are celebrations important in a culture?", "How have weddings or festivals changed in your country?", "Do people spend too much money on celebrations?"] },
+    { theme:"role models", task:"Describe a person who has had an important influence on you.", pts:["who this person is","how you know them","what they did","and explain how they influenced you."],
+      p3:["Who has more influence on children: parents or friends?", "Can famous people be good role models? Why or why not?", "How can teachers influence their students?"] },
+    { theme:"time and busy lives", task:"Describe a time when you were very busy.", pts:["when it was","what you had to do","how you managed everything","and explain how you felt at that time."],
+      p3:["Why are people busier today than in the past?", "How can people manage their time better?", "Is it good for children to have many activities after school?"] }
+  ];
   const MKEY = "nella.mode.v1";
-  let sel = { mode:"free", scene:"restaurant", challenge:"surprise", kid:"animals" };
+  let sel = { mode:"free", scene:"restaurant", challenge:"surprise", kid:"animals", ielts:"full" };
   try { sel = Object.assign(sel, JSON.parse(localStorage.getItem(MKEY) || "{}")); } catch {}
   if (!MODES[sel.mode]) sel.mode = "free";
   if (!SCENES[sel.scene]) sel.scene = "restaurant";
   if (!CHALLENGES[sel.challenge]) sel.challenge = "surprise";
   if (!KIDTOPICS[sel.kid]) sel.kid = "animals";
+  if (!IELTS_PARTS[sel.ielts]) sel.ielts = "full";
   { const qm = new URLSearchParams(location.search).get("mode"); if (qm && MODES[qm] && qm !== "kids") { sel.mode = qm; try { localStorage.setItem(MKEY, JSON.stringify(sel)); } catch {} } }
   // a challenge from challenges.html: index.html?challenge=daily  or  ?challenge=d30.N
   const CH = (() => {
@@ -496,7 +542,7 @@
     const m = q.match(/^d30\.(\d{1,2})$/); const t = m && G.D30[+m[1] - 1];
     return t ? { ref: "d30:" + t.day, kind: "d30", title: "30-day challenge · Day " + t.day + ": " + t.t, ar: t.ar, icon: t.icon, task: t.task } : null;
   })();
-  let pmode = sel.mode, scene = null, chal = null, kid = null;   // what the current call uses
+  let pmode = sel.mode, scene = null, chal = null, kid = null, ielts = null;   // what the current call uses
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function chip(key, o, on, group) {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio");
@@ -511,12 +557,12 @@
     const m = MODES[sel.mode]; const d = $("modeDesc"); d.innerHTML = ""; d.append(m.d);
     const a = document.createElement("span"); a.className = "ar"; a.textContent = m.da; d.append(a);
     const sub = $("sub"); sub.innerHTML = "";
-    const list = sel.mode === "roleplay" ? SCENES : sel.mode === "challenge" ? CHALLENGES : sel.mode === "kids" ? KIDTOPICS : null;
+    const list = sel.mode === "roleplay" ? SCENES : sel.mode === "challenge" ? CHALLENGES : sel.mode === "kids" ? KIDTOPICS : sel.mode === "ielts" ? IELTS_PARTS : null;
     sub.hidden = $("subH").hidden = !list;
     if (list) {
-      const g = sel.mode === "roleplay" ? "scene" : sel.mode === "kids" ? "kid" : "challenge";
-      $("subH").textContent = g === "scene" ? "Choose a situation · اختر الموقف" : g === "kid" ? "Choose a topic · اختر موضوعاً" : "Choose a challenge · اختر التحدّي";
-      sub.setAttribute("aria-label", g === "scene" ? "Choose a situation" : g === "kid" ? "Choose a topic" : "Choose a challenge");
+      const g = sel.mode === "roleplay" ? "scene" : sel.mode === "kids" ? "kid" : sel.mode === "ielts" ? "ielts" : "challenge";
+      $("subH").textContent = g === "scene" ? "Choose a situation · اختر الموقف" : g === "kid" ? "Choose a topic · اختر موضوعاً" : g === "ielts" ? "Choose the test part · اختر الجزء" : "Choose a challenge · اختر التحدّي";
+      sub.setAttribute("aria-label", g === "scene" ? "Choose a situation" : g === "kid" ? "Choose a topic" : g === "ielts" ? "Choose the test part" : "Choose a challenge");
       Object.entries(list).forEach(([k, o]) => sub.append(chip(k, o, sel[g] === k, g)));
       const on = sub.querySelector("[aria-checked=true]"); if (on && sub.scrollWidth > sub.clientWidth) sub.scrollLeft = Math.max(0, on.offsetLeft - sub.offsetLeft - 24);
     }
@@ -533,14 +579,19 @@
   function easyLevel() { const l = (history && history.level) || (saved && saved.level) || ""; return !l || /^A/i.test(l); }
   // Fix the mode for this call: choose the scene / challenge and Nella's first line.
   function prepareMode() {
-    pmode = sel.mode; scene = chal = kid = null;
+    pmode = sel.mode; scene = chal = kid = ielts = null;
+    if (pmode === "ielts") {
+      const sh = a => a.slice().sort(() => Math.random() - 0.5);
+      const part = sel.ielts, t1 = sh(IELTS_P1).slice(0, 2), card = pick(IELTS_P2);
+      ielts = { part, p1: part === "full" || part === "p1" ? (part === "p1" ? sh(IELTS_P1).slice(0, 3) : t1) : [], card: part === "p1" ? null : card };
+    }
     if (pmode === "kids") kid = { key: sel.kid, ...KIDTOPICS[sel.kid] };
     if (pmode === "roleplay") scene = { key: sel.scene, ...SCENES[sel.scene] };
     if (pmode === "challenge") {
       const k = sel.challenge === "surprise" ? pick(Object.keys(CHALLENGES).filter(x => x !== "surprise")) : sel.challenge;
       const c = CHALLENGES[k]; chal = { key: k, en: c.en, goal: !!c.goal, task: pick(easyLevel() ? c.easy : c.hard) };
     }
-    if (CH) { pmode = "challenge"; scene = kid = null; chal = { key: CH.kind, en: CH.kind === "daily" ? "Daily challenge" : "30-day challenge", goal: true, task: CH.task + " Try to speak for at least one minute." }; }
+    if (CH) { pmode = "challenge"; scene = kid = ielts = null; chal = { key: CH.kind, en: CH.kind === "daily" ? "Daily challenge" : "30-day challenge", goal: true, task: CH.task + " Try to speak for at least one minute." }; }
   }
   function modeOpener() {
     if (pmode === "teacher") return "Hello! I'm Nella. Today I'm your teacher, so we'll focus on correct grammar, good words and clear sentences. What do you want to talk about?";
@@ -548,6 +599,12 @@
     if (pmode === "challenge") return "Here's your speaking challenge! " + chal.task + " Take your time, and say \"I'm finished\" when you're done.";
     if (pmode === "kids") return "Hi! I'm Nella! Let's play and learn English together. " + kid.line;
     if (pmode === "english") return "Hello! I'm Nella. Today we speak only English, so try your best! If you really need Arabic, just ask me. What do you want to talk about today?";
+    if (pmode === "ielts") {
+      const c = ielts.card;
+      if (ielts.part === "p2") return "Hello! I'm Nella, and this is IELTS Speaking Part 2 practice. I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. " + cueText(c) + " You have one minute to prepare. Press 'Start preparation' on your screen, and I'll tell you when to begin.";
+      if (ielts.part === "p3") return "Hello! I'm Nella, and this is IELTS Speaking Part 3 practice. We're going to discuss some questions about " + c.theme + ". Let's begin. " + c.p3[0];
+      return "Hello! My name is Nella, and I'll be your examiner today. This is a practice IELTS Speaking test. First, what should I call you?";
+    }
     return null;
   }
   function modeText() {
@@ -556,6 +613,7 @@
     else if (pmode === "roleplay") t += "ROLE PLAY. Situation: " + scene.en + ". You are " + scene.me + "; the learner is " + scene.you + ". Stay in character.";
     else if (pmode === "challenge") t += "CHALLENGE MODE. Challenge type: " + chal.en + ". The challenge you gave: " + chal.task;
     else if (pmode === "english") t += "ENGLISH ONLY.";
+    else if (pmode === "ielts") t += "IELTS SPEAKING. " + ieltsPlan();
     else if (pmode === "kids") t += "KIDS MODE. Topic: " + kid.en + ". The learner may be a young child.";
     else t += "FREE CONVERSATION.";
     return t;
@@ -609,7 +667,43 @@
     box.append(a);
     return { score, passed };
   }
-  function modeLabel() { return MODES[pmode].en + (scene ? " · " + scene.en : chal ? " · " + chal.en : kid ? " · " + kid.en : ""); }
+  function modeLabel() { return MODES[pmode].en + (scene ? " · " + scene.en : chal ? " · " + chal.en : kid ? " · " + kid.en : ielts ? " · " + IELTS_PARTS[ielts.part].en : ""); }
+  function cueText(c) { return c.task + " You should say: " + c.pts.join("; ") }
+  function ieltsPlan() {
+    const P = [], i = ielts;
+    if (i.p1.length) P.push("PART 1. Topics and questions, in order:\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
+    if (i.part === "full" || i.part === "p2") P.push("PART 2. Cue card: " + cueText(i.card) + (i.part === "full" ? "\nRounding-off question after the talk: one short question on the same topic." : ""));
+    if (i.part === "full" || i.part === "p3") P.push("PART 3. Discussion on " + i.card.theme + ":\n" + i.card.p3.map(q => "- " + q).join("\n"));
+    P.push(i.part === "full" ? "Run Parts 1, 2 and 3 in order (the learner has already heard your first line)." : "Single-part practice: run ONLY this part, then end the test. No other part.");
+    return P.join("\n");
+  }
+  // IELTS Part 2: cue card on screen, 1 minute to prepare, then up to 2 minutes of speaking
+  let cueIv = 0;
+  function showCue(on) {
+    clearInterval(cueIv); cueIv = 0;
+    const box = $("ieltsCue"); box.innerHTML = ""; box.hidden = !on;
+    if (!on) return;
+    const c = ielts.card, el2 = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+    box.append(el2("div", "IELTS Part 2 · Cue card · بطاقة الموضوع", "cqh"), el2("b", c.task));
+    const ul = el2("ul"); ul.append(el2("li", "You should say:", "cqs")); c.pts.forEach(x => ul.append(el2("li", x))); box.append(ul);
+    const row = el2("div", null, "cqr"), btn = el2("button", "⏱️ Start preparation (1 minute)"), clk = el2("span", "", "cqt");
+    btn.append(el2("small", "ابدأ التحضير (دقيقة)")); btn.type = "button"; row.append(btn, clk); box.append(row);
+    if (ielts.part === "full") { const n = el2("p", "Press the button when Nella gives you this card in Part 2.", "cqn"), na = el2("span", "اضغط الزر عندما تعطيك نيلا هذه البطاقة في الجزء الثاني."); na.dir = "rtl"; n.append(na); box.append(n); }
+    btn.addEventListener("click", () => {
+      if (!convo) return; btn.disabled = true;
+      let left = 60, phase = "prep";
+      const fmt = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+      const tick = () => {
+        if (!convo) { clearInterval(cueIv); cueIv = 0; return; }
+        clk.textContent = phase === "prep" ? "Preparation · التحضير: " + fmt(left) : phase === "talk" ? "Speaking · وقت الكلام: " + fmt(120 - left) + " / 2:00" : "Time's up · انتهى الوقت";
+        if (phase === "done") return;
+        if (left-- > 0) return;
+        if (phase === "prep") { phase = "talk"; left = 120; convo.sendUserMessage("[App message – private] The one-minute preparation is over. Tell the learner to start speaking now."); }
+        else { phase = "done"; clearInterval(cueIv); cueIv = 0; convo.sendUserMessage("[App message – private] Two minutes are up. Stop the learner politely and continue the test."); tick(); }
+      };
+      tick(); cueIv = setInterval(tick, 1000);
+    });
+  }
   // learner speaking time in challenge mode (counts while Nella is listening)
   let tAcc = 0, tFrom = 0, tVoice = -1e9, tIv = 0;
   function timerTick() {
@@ -750,6 +844,18 @@
       const li = el("li"); li.append(el("b", (x && x.word) || String(x))); if (x && x.meaning) li.append(" – " + x.meaning); v.append(li);
     });
     $("sGoal").textContent = p.practice_goal || "";
+    const ib = $("sIelts"), f = pmode === "ielts" && p.ielts_feedback; ib.innerHTML = ""; ib.hidden = !f;
+    if (f) {
+      { const h = el("h3", "Estimated IELTS Speaking bands"); h.append(el("span", "تقدير درجات الآيلتس", "ar")); ib.append(h); }
+      const g = el("div", null, "ibg");
+      [["fluency", "Fluency & Coherence", "الطلاقة والترابط"], ["lexical", "Lexical Resource", "المفردات"], ["grammar", "Grammar Range & Accuracy", "القواعد"], ["pronunciation", "Pronunciation", "النطق"]].forEach(([k, en, ar]) => {
+        const x = f[k] || {}, d = el("div", null, "ibx"); d.append(el("span", String(x.band || "–"), "ibn"), el("b", en), el("small", ar), el("p", x.reason || "")); g.append(d);
+      });
+      ib.append(g);
+      const o = el("p", null, "ibo"); o.append("Overall (estimate): ", el("b", String(f.overall || "–"))); ib.append(o);
+      if (f.next_band_tip) { const t = el("p", null, "ibt"); t.append(el("b", "Next band tip: "), f.next_band_tip); ib.append(t); }
+      { const d = el("p", "An estimate by Nella from this practice test. It is not an official IELTS score.", "ibd"), a = el("span", "تقدير من نيلا لهذا الاختبار التجريبي، وليس درجة آيلتس رسمية."); a.dir = "rtl"; d.append(a); ib.append(d); }
+    }
     $("sNote").textContent = "";
     $("summary").hidden = false;
     $("summary").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -913,6 +1019,7 @@
     $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false; pendingIdea = null;
     $("modes").hidden = $("modeDesc").hidden = false; renderModes(); $("modePill").hidden = true;
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
+    clearInterval(cueIv); cueIv = 0; { const b = $("ieltsCue").querySelector("button"); if (b) b.disabled = true; }
     gotSummary = false; userTurns = 0; ending = false;
     clearInterval(talkIv); talkIv = 0; callT0 = 0; talkMs = 0; learnerWords = 0; recorded = false;
     if (LESSON || CH) $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
@@ -999,7 +1106,8 @@
     mode = m === "assess" ? "assess" : "chat";
     $("assess").hidden = true;
     if (mode === "chat") prepareMode(); else { pmode = "free"; scene = chal = kid = null; }
-    if (mode === "chat" && LESSON) { pmode = LESSON.l.final ? "final" : "lesson"; scene = chal = kid = null; }
+    if (mode === "chat" && LESSON) { pmode = LESSON.l.final ? "final" : "lesson"; scene = chal = kid = ielts = null; }
+    showCue(pmode === "ielts" && ielts && (ielts.part === "full" || ielts.part === "p2"));
     $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
     $("modePill").textContent = mode === "assess" ? "Level check · تحديد المستوى" : LESSON && mode === "chat" ? (LESSON.l.final ? "Final assessment · التقييم النهائي" : "Lesson " + LESSON.n + " · الدرس " + LESSON.n) : "Mode: " + modeLabel();
     $("modePill").hidden = false;
