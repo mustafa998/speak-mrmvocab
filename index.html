@@ -291,7 +291,7 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20261231c"></script>
+<script type="module" src="nella-gemini.js?v=20261231d"></script>
 <script src="ielts-bank.js?v=20261230a" defer></script>
 <script src="ielts-topics.js?v=20261231a" defer></script>
 <script src="ielts-flow.js?v=20261231a" defer></script>
@@ -1144,12 +1144,13 @@
   // guest: 5 minutes once · email account: 10 welcome minutes, then 3 a day · subscriber: 20 a day (+ up to 5 left from yesterday)
   let minsInfo = null, minsDeadline = 0, minsIv = 0, minsWarned = false;
   const fmtMS = sec => Math.floor(sec / 60) + ":" + String(Math.max(0, Math.floor(sec % 60))).padStart(2, "0");
-  const PLAN_NAME = { guest: "Guest", welcome: "Welcome minutes", free: "Free daily minutes", subscriber: "Subscription" };
+  const PLAN_NAME = { guest: "Guest", welcome: "Welcome minutes", free: "Free daily minutes", subscriber: "Subscription", trial: "Free mock test · اختبارك التجريبي المجاني" };
   function showMins(info) {
     minsInfo = info || minsInfo; const m = $("mins");
     if (!minsInfo) { m.hidden = true; return; }
     m.hidden = false; m.innerHTML = "";
     if (minsInfo.plan === "unlimited") { m.append(el("b", "∞ Unlimited minutes"), el("small", "دقائق بلا حد")); return; }
+    if (minsInfo.plan === "trial") { m.append(el("b", "🎓 " + fmtMS(minsInfo.remaining_sec) + " min left in your free mock test"), el("small", "اختبارك التجريبي المجاني · لا يستهلك دقائقك اليومية")); return; }
     m.append(el("b", "⏱️ " + fmtMS(minsInfo.remaining_sec) + " min left today"), el("small", (PLAN_NAME[minsInfo.plan] || "") + " · " + "دقائقك المتبقية اليوم"));
   }
   function noMinutes(info) {
@@ -1163,6 +1164,9 @@
     }[r] || ["No minutes left today.", "Please come back tomorrow.", "لا توجد دقائق متبقية اليوم."];
     b.append(el("b", msg[0]), el("p", msg[1]), el("p", msg[2], "ar"));
     const row = el("div", null, "mb-row");
+    if (info && info.ielts_trial && info.ielts_trial.state === "available") {
+      const t = el("a", "🎓 Take your free IELTS mock test (not counted in your minutes) · اختبار الآيلتس التجريبي المجاني", "btn btn-primary"); t.href = "index.html?mode=ielts&ielts=full"; row.append(t);
+    }
     if (r === "guest_used") { const si = el("button", "Sign up free · سجّل مجاناً", "btn btn-primary"); si.type = "button"; si.onclick = () => { showSignin(); syncMe(); }; row.append(si); }
     if (r !== "sub_used") { const a = el("a", "⭐ Premium: 20 min a day, coming soon · الاشتراك قريباً", "mb-soon"); a.href = "plans.html"; row.append(a); }
     b.append(row);
@@ -1173,6 +1177,7 @@
       const s = (await sb.auth.getSession()).data.session;
       if (!s) { minsInfo = null; const m = $("mins"); m.hidden = false; m.innerHTML = ""; m.append(el("b", "⏱️ 5 free minutes to try Nella"), el("small", "Sign up free for 10 minutes + 3 a day · سجّل مجاناً لتحصل على ١٠ دقائق + ٣ يومياً")); return; }
       const { data } = await sb.functions.invoke("gemini-token", { body: { action: "status" } });
+      if (convo || orb.dataset.state !== "idle") return;   // a call started meanwhile (it shows its own minutes, e.g. the free mock test)
       if (data && typeof data.remaining_sec === "number") { showMins(data); if (data.remaining_sec < 10) noMinutes(data); else $("minsBox").hidden = true; }
     } catch (e) { console.warn("minutes", e); }
   }
@@ -1182,7 +1187,7 @@
     showMins(Object.assign({}, minsInfo, { remaining_sec: left }));
     if (left <= 45 && !minsWarned) {
       minsWarned = true;
-      convo.sendUserMessage("(App message: the learner's minutes for today end in less than a minute. Finish now: give the short end-of-session summary or result with the right tool, then say a warm, very short goodbye.)");
+      convo.sendUserMessage(minsInfo && minsInfo.plan === "trial" ? "(App message: the free mock test time ends in less than a minute. End the test now as your instructions say, with save_session_summary including ielts_feedback.)" : "(App message: the learner's minutes for today end in less than a minute. Finish now: give the short end-of-session summary or result with the right tool, then say a warm, very short goodbye.)");
     }
     if (left <= 0) { clearInterval(minsIv); minsIv = 0; convo && convo.endSession(); setTimeout(refreshMins, 1500); }
   }
@@ -1277,12 +1282,24 @@
       }
       if (!window.NellaGemini) throw new Error("voice engine not loaded, please reload the page");
       const mi = await NellaGemini.minutes(gsess.access_token);
-      if (mi && typeof mi.remaining_sec === "number") { showMins(mi); if (mi.remaining_sec < 10) { idle(); say("No minutes left today", "لا توجد دقائق متبقية اليوم"); noMinutes(mi); return; } }
+      // free accounts: the first full mock test is free and uses its own time, not the daily minutes
+      const isMock = mode === "chat" && pmode === "ielts" && ielts && ielts.part === "full";
+      const tr = mi && mi.ielts_trial && mi.ielts_trial.state;
+      let trial = false;
+      if (isMock && tr === "active") trial = true;   // the free test's call dropped: go on with it
+      else if (isMock && tr === "available")
+        trial = confirm("Your free IELTS mock test: one full Speaking test (about 14 minutes) with your band report. It does not use your daily minutes. Start it now?\nاختبارك التجريبي المجاني: اختبار محادثة كامل (حوالي ١٤ دقيقة) مع تقرير الدرجة، ولا يستهلك دقائقك اليومية. هل تبدأ الآن؟");
+      if (isMock && mi && mi.plan === "guest" && !trial
+          && confirm("A full mock test takes about 14 minutes, and guests have 5. Sign up free with your email, and your first full mock test with the band report is free. Sign up now?\nالاختبار الكامل يحتاج حوالي ١٤ دقيقة، وللزائر ٥ دقائق فقط. سجّل مجاناً ببريدك، وأول اختبار كامل مع تقرير الدرجة مجاني. هل تسجّل الآن؟")) {
+        idle(); if (sb) { showSignin(); syncMe(); } return;
+      }
+      if (trial) { minsInfo = null; showMins({ plan: "trial", remaining_sec: (mi.ielts_trial.remaining_sec || 1020) }); }
+      if (!trial && mi && typeof mi.remaining_sec === "number") { showMins(mi); if (mi.remaining_sec < 10) { idle(); say("No minutes left today", "لا توجد دقائق متبقية اليوم"); noMinutes(mi); return; } }
       // a full mock test needs about 14 minutes: say so before it starts
-      if (mode === "chat" && pmode === "ielts" && ielts.part === "full" && !iResume && mi && mi.plan !== "unlimited" && typeof mi.remaining_sec === "number" && mi.remaining_sec < 14 * 60
+      if (!trial && mode === "chat" && pmode === "ielts" && ielts.part === "full" && !iResume && mi && mi.plan !== "unlimited" && typeof mi.remaining_sec === "number" && mi.remaining_sec < 14 * 60
           && !confirm("You have " + Math.floor(mi.remaining_sec / 60) + " minutes left today, and a full mock test takes about 14 minutes. It will stop when your minutes run out. Start anyway?\nلديك " + Math.floor(mi.remaining_sec / 60) + " دقيقة اليوم، والاختبار الكامل يحتاج حوالي ١٤ دقيقة. هل تبدأ؟")) { idle(); return; }
       $("minsBox").hidden = true; minsWarned = false;
-      convo = await NellaGemini.startSession({ ...opts, accessToken: gsess.access_token,
+      convo = await NellaGemini.startSession({ ...opts, accessToken: gsess.access_token, trial: trial ? "ielts_mock" : undefined,
         promptMode: mode === "assess" ? "assess" : pmode === "ielts" && ielts.part === "full" ? "ielts_mock" : pmode, hasHistory: pmode !== "kids" && !!historyText(history),
         lessonPlan: LESSON && (pmode === "lesson" || pmode === "final") ? LESSON.plan : undefined });
       if (live) animate();

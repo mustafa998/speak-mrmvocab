@@ -29,7 +29,10 @@ async function page(b, url, { width = 1280, minutes = { remaining_sec: 3600, pla
     window.NellaGemini.startSession = async o => { window.__started++; window.__opts = o;
       const api = { endSession() { window.__ended++; o.onDisconnect && o.onDisconnect(); }, sendContextualUpdate: t => __sent.push(["ctx", t]), sendUserMessage: t => __sent.push(["msg", t]),
         setMicMuted() {}, getInputVolume: () => 0, getOutputVolume: () => 0, output: null };
-      setTimeout(() => o.onConnect && o.onConnect(), 50); return api; };
+      setTimeout(() => o.onConnect && o.onConnect(), 50);
+      // like the engine: report the call's own minutes (the free mock test has its own time)
+      setTimeout(() => o.onMinutes && o.onMinutes({ remaining_sec: o.trial ? 1020 : min.remaining_sec, plan: o.trial ? "trial" : min.plan, deadline: Date.now() + 1020e3 }), 60);
+      return api; };
   }, minutes);
   return p;
 }
@@ -127,6 +130,52 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
     await call(p);
     ok(dialogs.some(d => /5 minutes left today/.test(d) && /about 14 minutes/.test(d)), "wallet: warns that a mock test needs about 14 minutes");
     ok(await p.evaluate(() => __started) === 0, "wallet: saying no starts no call (no minutes used)");
+    await p.context().close();
+  }
+  // ---------- 3b. the free mock test for free accounts ----------
+  {
+    const dialogs = [];
+    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "available", remaining_sec: 1020 } }, dialogs });
+    await call(p);
+    ok(dialogs.some(d => /free IELTS mock test/.test(d) && /does not use your daily minutes/.test(d)), "free mock test: offered to a free account with no minutes left");
+    ok(await p.evaluate(() => __started) === 1 && await p.evaluate(() => __opts.trial) === "ielts_mock", "free mock test: the call starts on the trial, not the daily minutes");
+    ok(!dialogs.some(d => /minutes left today, and a full mock test/.test(d)), "free mock test: no 'not enough minutes' warning");
+    ok(/free mock test/.test(await p.locator("#mins").textContent()), "free mock test: the timer says it is the free test");
+    ok(await p.locator("#minsBox").isHidden(), "free mock test: no 'no minutes' box");
+    await p.context().close();
+  }
+  {
+    const dialogs = [];
+    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "active", remaining_sec: 400 } }, dialogs });
+    await call(p);
+    ok(!dialogs.some(d => /free IELTS mock test/.test(d)) && await p.evaluate(() => __opts.trial) === "ielts_mock", "free mock test: a dropped free test goes on without asking again");
+    await p.context().close();
+  }
+  {
+    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "used" } } });
+    await call(p);
+    ok(await p.evaluate(() => __started) === 0 && await p.locator("#minsBox").isVisible(), "free mock test used: no call, the 'no minutes' box shows");
+    ok(await p.locator('#minsBox a[href*="ielts=full"]').count() === 0, "free mock test used: no free-test button");
+    await p.context().close();
+  }
+  {
+    const p = await page(b, "/index.html?mode=free", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "available", remaining_sec: 1020 } } });
+    await call(p);
+    ok(await p.evaluate(() => __started) === 0 && await p.locator('#minsBox a[href*="ielts=full"]').count() === 1, "no minutes left: the box offers the free IELTS mock test");
+    await p.context().close();
+  }
+  {
+    const dialogs = [];
+    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 300, plan: "guest", ielts_trial: { state: "none" } }, dialogs });
+    await call(p);
+    ok(dialogs.some(d => /Sign up free/.test(d) && /first full mock test/.test(d)) && await p.evaluate(() => __started) === 0, "guest: a mock test offers free sign-up for the free test, and starts no call");
+    await p.context().close();
+  }
+  {
+    const dialogs = [];
+    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 3600, plan: "subscriber", ielts_trial: { state: "none" } }, dialogs });
+    await call(p);
+    ok(await p.evaluate(() => __opts.trial) === undefined && !dialogs.length, "subscriber: normal mock test, no trial and no questions");
     await p.context().close();
   }
   // ---------- 4. Topic Trainer practice ----------

@@ -56,9 +56,14 @@ ok(["strength", "improve", "example"].every(k => rep.fluency.properties[k]), "as
 // ---------- minutes wallet: IELTS uses the same minutes as every other call ----------
 const idx = read("index.html"), tok = read("supabase/functions/gemini-token/index.ts");
 ok((idx.match(/NellaGemini\.startSession\(/g) || []).length === 1, "wallet: one call path for every mode, IELTS included (no separate IELTS voice)");
-ok(!/action: "token"/.test(idx) && !/ielts/i.test(tok), "wallet: the page gets voice tokens only through the engine, and the minutes service has no IELTS exception");
+ok(!/action: "token"/.test(idx) && tok.split("\n").filter(l => /ielts/i.test(l)).every(l => /trial/i.test(l)), "wallet: the page gets voice tokens only through the engine; the only IELTS rule in the minutes service is the one free mock test");
 ok(/remaining_sec < 14 \* 60/.test(idx), "wallet: warns before a full mock test when fewer than 14 minutes are left");
 ok(/ielts: pmode === "ielts" && ielts \? \{ session:/.test(idx), "wallet: IELTS calls are tagged so their usage is counted separately");
+// ---------- free mock test ----------
+const eng = read("nella-gemini.js");
+ok(/getToken\(opts\.accessToken, opts\.trial\)/.test(eng) && /trial \? \{ action: "token", model: MODEL, trial \}/.test(eng), "free mock test: every part of the call (reconnects too) asks for the trial");
+ok(/body\.trial === "ielts_mock"/.test(tok) && /trial: true/.test(tok) && /\.eq\("trial", false\)/.test(tok), "free mock test: the token service gives the trial its own time and keeps it out of the daily minutes");
+ok(/ielts_trial_state/.test(read("supabase/ielts-trial.sql")) && /not c\.trial/.test(read("supabase/ielts-trial.sql")), "free mock test: the database keeps trial calls out of the daily minutes");
 // ---------- labels ----------
 ok(idx.includes("AI Estimated IELTS Speaking Band — Not an Official IELTS Score") && read("ielts.html").includes("AI Estimated IELTS Speaking Band — Not an Official IELTS Score"), "labels: every report says 'AI Estimated IELTS Speaking Band — Not an Official IELTS Score'");
 ok(/not a measured score/.test(idx), "labels: the pronunciation band says it is not measured");

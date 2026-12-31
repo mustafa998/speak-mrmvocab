@@ -5,7 +5,9 @@
 //   POST { "action": "models" }                 -> { models: [{ name, displayName }] }
 //   POST { "action": "token", "model": "..." }  -> { token, model, expires, call, remaining_sec, plan }
 //        402 { error: "no_minutes", plan, reason } when today's minutes are used up
-//   POST { "action": "status" }                 -> { plan, remaining_sec, used_today_sec, reason, next_reset }
+//   POST { "action": "token", "model": "...", "trial": "ielts_mock" } -> the same, for the one free IELTS mock test
+//        of a free account (its own 17 minutes; the daily minutes are not used), or 402 { error: "no_trial" }
+//   POST { "action": "status" }                 -> { plan, remaining_sec, used_today_sec, reason, next_reset, ielts_trial }
 //   POST { "action": "end", "call": id, "usage": {...} }   -> status (the page reports the end of a call)
 //   POST { "action": "usage", "call": id, "usage": {...} } -> { ok } (Gemini tokens so far, once a minute;
 //        running totals, saved by save_call_usage, see supabase/profit-report.sql)
@@ -47,7 +49,7 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return json({ error: "GEMINI_API_KEY is not set in the function's secrets." }, 500, origin);
 
-  let body: { action?: string; model?: string; call?: string; usage?: unknown } = {};
+  let body: { action?: string; model?: string; call?: string; usage?: unknown; trial?: string } = {};
   try { body = await req.json(); } catch { /* empty body */ }
 
   // ---- voice minutes (see the voice_minutes migration for the rules) ----
@@ -61,6 +63,13 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.rpc("voice_status", { uid: user.id, is_guest: guest });
     if (error) throw new Error("minutes: " + error.message);
     return data as { plan: string; remaining_sec: number; used_today_sec: number; reason: string | null; next_reset: string };
+  };
+  // the one free IELTS mock test (trial): { state: none | available | active | used, remaining_sec }
+  const trialState = async () => {
+    if (guest) return { state: "none" } as { state: string; remaining_sec?: number };
+    const { data, error } = await admin.rpc("ielts_trial_state", { uid: user.id });
+    if (error) { console.warn("trial:", error.message); return { state: "none" }; }
+    return data as { state: string; remaining_sec?: number };
   };
   const endOpen = async (callId: string | null) => {
     if (!callId || !/^[0-9a-f-]{36}$/.test(callId)) return;
@@ -95,13 +104,13 @@ Deno.serve(async (req) => {
       return json({ models, total }, 200, origin);
     }
 
-    if (body.action === "status") return json(await status(), 200, origin);
+    if (body.action === "status") return json({ ...(await status()), ielts_trial: await trialState() }, 200, origin);
 
     if (body.action === "end") {
       // the page reports that the call (or this part of it) ended
       await endOpen(typeof body.call === "string" ? body.call : null);
       await saveUsage(body.call, body.usage);
-      return json(await status(), 200, origin);
+      return json({ ...(await status()), ielts_trial: await trialState() }, 200, origin);
     }
 
     if (body.action === "usage") return json({ ok: await saveUsage(body.call, body.usage) }, 200, origin);
@@ -109,9 +118,26 @@ Deno.serve(async (req) => {
     if (body.action === "token") {
       const model = String(body.model || "");
       if (!/^models\/[\w.\-]+$/.test(model)) return json({ error: "Choose a model." }, 400, origin);
+      // the free mock test: its own time, never the daily minutes
+      if (body.trial === "ielts_mock") {
+        const tr = await trialState();
+        const left = tr.state === "available" || tr.state === "active" ? (tr.remaining_sec || 0) : 0;
+        if (left < 30) return json({ ...(await status()), ielts_trial: tr, error: "no_trial" }, 402, origin);
+        const now = Date.now(), lifeMs = Math.min(left + 15, 20 * 60) * 1000;
+        const { data: call, error: ce } = await admin.from("voice_calls")
+          .insert({ user_id: user.id, model, expires_at: new Date(now + lifeMs).toISOString(), guest: false, trial: true, mode: "ielts" }).select("id").single();
+        if (ce) return json({ error: "Could not start the call: " + ce.message }, 500, origin);
+        const token = await ai.authTokens.create({
+          config: {
+            uses: 1, expireTime: new Date(now + lifeMs).toISOString(), newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
+            liveConnectConstraints: { model, config: { responseModalities: [Modality.AUDIO] } }, lockAdditionalFields: [], httpOptions: { apiVersion: "v1alpha" },
+          },
+        }).catch(async (e) => { await admin.from("voice_calls").update({ ended_at: new Date().toISOString() }).eq("id", call.id); throw e; });
+        return json({ token: token.name, model, expires: now + lifeMs, call: call.id, remaining_sec: left, plan: "trial" }, 200, origin);
+      }
       // the page ends its previous part first (action "end"); a call still open elsewhere keeps its time reserved
       const st = await status();
-      const { data: open } = await admin.from("voice_calls").select("expires_at").eq("user_id", user.id).is("ended_at", null).gt("expires_at", new Date().toISOString());
+      const { data: open } = await admin.from("voice_calls").select("expires_at").eq("user_id", user.id).eq("trial", false).is("ended_at", null).gt("expires_at", new Date().toISOString());
       st.remaining_sec = Math.max(0, st.remaining_sec - Math.round((open || []).reduce((a, c) => a + (Date.parse(c.expires_at) - Date.now()) / 1000, 0)));
       if (st.remaining_sec < 10) return json({ ...st, error: "no_minutes" }, 402, origin);
       if (guest) {

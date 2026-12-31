@@ -687,8 +687,8 @@ async function tokenCall(accessToken, body, keepalive) {
   const j = await r.json().catch(() => ({}));
   return { ok: r.ok, status: r.status, j };
 }
-async function getToken(accessToken) {
-  const { ok, status, j } = await tokenCall(accessToken, { action: "token", model: MODEL });
+async function getToken(accessToken, trial) {
+  const { ok, status, j } = await tokenCall(accessToken, trial ? { action: "token", model: MODEL, trial } : { action: "token", model: MODEL });
   if (status === 402) { const e = new Error("no_minutes"); e.minutes = j; throw e; }
   if (!ok || !j.token) throw new Error(j.error || j.message || ("token " + status));
   return j;
@@ -821,7 +821,7 @@ async function startSession(opts) {
   const usageTimer = setInterval(() => { const u = meter.total(); if (callId && u.turns) tokenCall(opts.accessToken, { action: "usage", call: callId, usage: u }).catch(() => {}); }, 60000);
   async function connect() {
     await endPart(false);              // a reconnect: the previous part ends before the next one starts
-    const tk = await getToken(opts.accessToken);
+    const tk = await getToken(opts.accessToken, opts.trial);   // every part of a free mock test stays on the trial
     callId = tk.call; meter = usageMeter(); deadline = Date.now() + tk.remaining_sec * 1000;
     cb("onMinutes")({ remaining_sec: tk.remaining_sec, plan: tk.plan, deadline });
     const ai = new GoogleGenAI({ apiKey: tk.token, httpOptions: { apiVersion: "v1alpha" } });
