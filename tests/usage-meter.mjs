@@ -13,5 +13,8 @@ assert.deepEqual(m.total(), { turns: 2, in_text: 300, in_audio: 30, out_text: 7,
 m = usageMeter(); for (let i = 0; i < 3; i++) { m.add({ serverContent: done }); m.add({ usageMetadata: U(1, 1, 1) }); }
 assert.equal(m.total().turns, 3, "counts that arrive after the end of a turn are kept");
 m = usageMeter(); m.add({ usageMetadata: { promptTokenCount: 40, candidatesTokenCount: 6 }, serverContent: done });
-assert.deepEqual(m.total(), { turns: 1, in_text: 0, in_audio: 40, out_text: 0, out_audio: 6 }, "counts without a type are audio");
+assert.deepEqual(m.total(), { turns: 1, in_text: 0, in_audio: 40, out_text: 0, out_audio: 6 }, "no types at all: counted as audio");
+// a real last turn of gemini-3.1-flash-live-preview, with a tool call
+m = usageMeter(); m.add({ usageMetadata: { promptTokenCount: 10013, responseTokenCount: 423, promptTokensDetails: [{ modality: "TEXT", tokenCount: 5653 }, { modality: "AUDIO", tokenCount: 2878 }], responseTokensDetails: [{ modality: "AUDIO", tokenCount: 315 }] }, serverContent: done });
+assert.deepEqual(m.total(), { turns: 1, in_text: 7135, in_audio: 2878, out_text: 108, out_audio: 315 }, "the tokens Gemini leaves without a type are text");
 console.log("usage-meter: all checks passed");

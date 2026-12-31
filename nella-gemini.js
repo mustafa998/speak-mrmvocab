@@ -700,12 +700,15 @@ async function minutes(accessToken) {
 
 // What one connection really used, from Google's own counts. Every reply re-reads the kept conversation and is
 // billed for it, so the turns are added up; inside a turn the latest count replaces the earlier ones.
-// Tokens without a type are counted as audio (the dearer kind), so a cost is never shown too low.
+// Gemini 3.1 leaves some tokens without a type. They are text: the same number appears in calls with no learner
+// audio (tool descriptions), and in replies only with a tool call; newer models report them as TEXT.
+// Only when Google gives no types at all is everything counted as audio, so a cost is not shown too low.
 function usageMeter() {
   const sum = { turns: 0, in_text: 0, in_audio: 0, out_text: 0, out_audio: 0 }; let cur = null;
   const split = (total, details) => {
     let text = 0, all = 0;
     for (const d of details || []) { const n = d.tokenCount || 0; all += n; if (d.modality === "TEXT") text += n; }
+    if (all) text += Math.max(0, (total || 0) - all);
     return { text, audio: Math.max(total || 0, all) - text };
   };
   const plus = (a, b) => { const o = {}; for (const k in a) o[k] = a[k] + b[k]; return o; };
