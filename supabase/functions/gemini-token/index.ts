@@ -6,7 +6,9 @@
 //   POST { "action": "token", "model": "..." }  -> { token, model, expires, call, remaining_sec, plan }
 //        402 { error: "no_minutes", plan, reason } when today's minutes are used up
 //   POST { "action": "status" }                 -> { plan, remaining_sec, used_today_sec, reason, next_reset }
-//   POST { "action": "end", "call": id }        -> status (the page reports the end of a call)
+//   POST { "action": "end", "call": id, "usage": {...} }   -> status (the page reports the end of a call)
+//   POST { "action": "usage", "call": id, "usage": {...} } -> { ok } (Gemini tokens so far, once a minute;
+//        running totals, saved by save_call_usage, see supabase/profit-report.sql)
 //
 // Deploy: Supabase dashboard -> Edge Functions -> Deploy a new function -> name "gemini-token",
 // paste this file, keep "Verify JWT" ON. Then Edge Functions -> Secrets -> add GEMINI_API_KEY.
@@ -45,7 +47,7 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return json({ error: "GEMINI_API_KEY is not set in the function's secrets." }, 500, origin);
 
-  let body: { action?: string; model?: string; call?: string } = {};
+  let body: { action?: string; model?: string; call?: string; usage?: unknown } = {};
   try { body = await req.json(); } catch { /* empty body */ }
 
   // ---- voice minutes (see the voice_minutes migration for the rules) ----
@@ -63,6 +65,14 @@ Deno.serve(async (req) => {
   const endOpen = async (callId: string | null) => {
     if (!callId || !/^[0-9a-f-]{36}$/.test(callId)) return;
     await admin.from("voice_calls").update({ ended_at: new Date().toISOString() }).eq("user_id", user.id).eq("id", callId).is("ended_at", null).gt("expires_at", new Date().toISOString());
+  };
+
+  // the tokens Gemini counted for a call of this learner; a problem here never stops a call
+  const saveUsage = async (callId: unknown, usage: unknown) => {
+    if (typeof callId !== "string" || !/^[0-9a-f-]{36}$/.test(callId) || !usage || typeof usage !== "object") return false;
+    const { data, error } = await admin.rpc("save_call_usage", { p_call: callId, p_user: user.id, u: usage });
+    if (error) console.warn("usage:", error.message);
+    return data === true;
   };
 
   try {
@@ -90,8 +100,11 @@ Deno.serve(async (req) => {
     if (body.action === "end") {
       // the page reports that the call (or this part of it) ended
       await endOpen(typeof body.call === "string" ? body.call : null);
+      await saveUsage(body.call, body.usage);
       return json(await status(), 200, origin);
     }
+
+    if (body.action === "usage") return json({ ok: await saveUsage(body.call, body.usage) }, 200, origin);
 
     if (body.action === "token") {
       const model = String(body.model || "");
@@ -111,7 +124,7 @@ Deno.serve(async (req) => {
       const now = Date.now();
       const lifeMs = Math.min(st.remaining_sec + 15, 20 * 60) * 1000;   // the token stops working when the minutes run out
       const { data: call, error: ce } = await admin.from("voice_calls")
-        .insert({ user_id: user.id, expires_at: new Date(now + lifeMs).toISOString(), guest, ip_hash: guest ? ipHash : null }).select("id").single();
+        .insert({ user_id: user.id, model, expires_at: new Date(now + lifeMs).toISOString(), guest, ip_hash: guest ? ipHash : null }).select("id").single();
       if (ce) return json({ error: "Could not start the call: " + ce.message }, 500, origin);
       const release = () => admin.from("voice_calls").update({ ended_at: new Date().toISOString() }).eq("id", call.id);
       const token = await ai.authTokens.create({

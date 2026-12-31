@@ -8,6 +8,9 @@
 | `node tests/minutes.mjs` | guest 5 min, new email account 10 welcome min, plan tiers | 1 fresh test account |
 | `node tests/support.mjs` | contact page: guests and learners can send reports (5 a day), only their own are visible to them, only owners read the inbox and reply | 1 owner test account (`QA_OWNER`) |
 | `node tests/conversations.mjs [name…]` | real multi-turn conversations with Nella (Gemini Live): topics, A1 vs C1, corrections one at a time, Arabic help, English only, role play, kids, challenge, level check, lesson, summary, memory across sessions | 2 test accounts; uses real Gemini credit |
+| `node tests/usage-meter.mjs` | the Gemini tokens of a call are added up correctly | nothing |
+| `psql -d nella_test -v ON_ERROR_STOP=1 -f tests/profit.sql` | cost, income and what is left per subscriber; only the owner can read it | an empty local Postgres database, never the real one |
+| `node tests/profit-page.cjs` | the profit section of `stats.html` | Playwright, `python3 -m http.server 8765` |
 
 Accounts come from environment variables (`QA_A`, `QA_B`, `QA_FRESH`, `QA_EMAIL`, `QA_PASSWORD`); no password or key is stored here.
 Use throwaway addresses such as `qa-a@example.com`, never a real learner.

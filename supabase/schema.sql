@@ -749,3 +749,6 @@ alter table public.voice_plans add column if not exists unlimited boolean not nu
 -- Program exercises are graded on the server: answers in program_exercise_keys (supabase/exercise-keys.sql, no
 -- client access); check_exercise(program, lesson, picks) returns the right answers and score, and saves it for a
 -- signed-in Premium learner. save_lesson_progress accepts only "speaking" results (else use_check_exercise).
+-- Profit per subscriber: supabase/profit-report.sql (ai_prices, voice_call_usage, billing_payments, is_owner,
+-- save_call_usage, owner_profit_report). The page sends each call's Gemini token counts to gemini-token; the billing
+-- function saves every Paddle payment. Shown to the owner on stats.html.

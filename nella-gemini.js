@@ -547,6 +547,31 @@ async function minutes(accessToken) {
   return ok ? j : null;
 }
 
+// What one connection really used, from Google's own counts. Every reply re-reads the kept conversation and is
+// billed for it, so the turns are added up; inside a turn the latest count replaces the earlier ones.
+// Tokens without a type are counted as audio (the dearer kind), so a cost is never shown too low.
+function usageMeter() {
+  const sum = { turns: 0, in_text: 0, in_audio: 0, out_text: 0, out_audio: 0 }; let cur = null;
+  const split = (total, details) => {
+    let text = 0, all = 0;
+    for (const d of details || []) { const n = d.tokenCount || 0; all += n; if (d.modality === "TEXT") text += n; }
+    return { text, audio: Math.max(total || 0, all) - text };
+  };
+  const plus = (a, b) => { const o = {}; for (const k in a) o[k] = a[k] + b[k]; return o; };
+  const commit = () => { if (cur) { const t = plus(sum, cur); Object.assign(sum, t); cur = null; } };
+  return {
+    add(m) {
+      const u = m.usageMetadata;
+      if (u) {
+        const i = split(u.promptTokenCount, u.promptTokensDetails), o = split(u.responseTokenCount ?? u.candidatesTokenCount, u.responseTokensDetails || u.candidatesTokensDetails);
+        cur = { turns: 1, in_text: i.text + (u.toolUsePromptTokenCount || 0), in_audio: i.audio, out_text: o.text + (u.thoughtsTokenCount || 0), out_audio: o.audio };
+      }
+      if (m.serverContent && m.serverContent.turnComplete) commit();
+    },
+    total() { return cur ? plus(sum, cur) : { ...sum }; }
+  };
+}
+
 async function startSession(opts) {
   const cb = k => (typeof opts[k] === "function" ? opts[k] : () => {});
   const tools = opts.clientTools || {};
@@ -622,6 +647,7 @@ async function startSession(opts) {
     }
   }
   function onMsg(m) {
+    meter.add(m);
     if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) resumeHandle = m.sessionResumptionUpdate.newHandle;
     if (m.goAway) { dropped = false; reconnect(); }
     if (m.toolCall) { flushUser(); onToolCall(m.toolCall); }
@@ -635,13 +661,15 @@ async function startSession(opts) {
     if (sc.turnComplete || sc.generationComplete) flushAgent();
     if (sc.turnComplete) { muteRest = false; pendingText = null; }
   }
-  let callId = null, deadline = 0;
-  const endPart = (keepalive) => { const id = callId; callId = null; if (id) return tokenCall(opts.accessToken, { action: "end", call: id }, keepalive).catch(() => {}); };
+  let callId = null, deadline = 0, meter = usageMeter();
+  const endPart = (keepalive) => { const id = callId; callId = null; if (id) return tokenCall(opts.accessToken, { action: "end", call: id, usage: meter.total() }, keepalive).catch(() => {}); };
   const onHide = () => endPart(true);
+  // also once a minute, so a call cut off by a crash or a lost network still has its cost
+  const usageTimer = setInterval(() => { const u = meter.total(); if (callId && u.turns) tokenCall(opts.accessToken, { action: "usage", call: callId, usage: u }).catch(() => {}); }, 60000);
   async function connect() {
     await endPart(false);              // a reconnect: the previous part ends before the next one starts
     const tk = await getToken(opts.accessToken);
-    callId = tk.call; deadline = Date.now() + tk.remaining_sec * 1000;
+    callId = tk.call; meter = usageMeter(); deadline = Date.now() + tk.remaining_sec * 1000;
     cb("onMinutes")({ remaining_sec: tk.remaining_sec, plan: tk.plan, deadline });
     const ai = new GoogleGenAI({ apiKey: tk.token, httpOptions: { apiVersion: "v1alpha" } });
     let ready; const setup = new Promise((res, rej) => { ready = { res, rej }; });
@@ -677,7 +705,7 @@ async function startSession(opts) {
     finally { reconnecting = false; }
   }
   function finish() {
-    if (closed) return; closed = true;
+    if (closed) return; closed = true; clearInterval(usageTimer);
     endPart(true); window.removeEventListener("pagehide", onHide);
     try { session && session.close(); } catch {}
     stopPlayback(); flushUser(); flushAgent();
@@ -687,7 +715,7 @@ async function startSession(opts) {
   }
 
   try { await connect(); }
-  catch (e) { closed = true; endPart(true); mic.getTracks().forEach(t => t.stop()); try { inCtx.close(); outCtx.close(); } catch {} throw e; }
+  catch (e) { closed = true; clearInterval(usageTimer); endPart(true); mic.getTracks().forEach(t => t.stop()); try { inCtx.close(); outCtx.close(); } catch {} throw e; }
   window.addEventListener("pagehide", onHide);
 
   micNode.port.onmessage = ev => {
@@ -715,4 +743,4 @@ async function startSession(opts) {
   return api;
 }
 
-window.NellaGemini = { startSession, minutes, model: MODEL, buildPrompt, toolsFor };
+window.NellaGemini = { startSession, minutes, model: MODEL, buildPrompt, toolsFor, usageMeter };
