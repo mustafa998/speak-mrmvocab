@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261230a">
+<link rel="stylesheet" href="styles.css?v=20261231a">
 </head>
 <body>
 <header class="nav">
@@ -43,7 +43,7 @@
     <div id="acct" hidden></div>
   </section>
     <nav aria-label="Sections">
-      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a><a href="plans.html">Plans</a><a href="contact.html">Help</a>
+      <a href="#practise">Practise</a><a href="#session">Your session</a><a href="#why">Why Nella</a><a href="#ideas">Ideas</a><a href="challenges.html">Challenges</a><a href="ielts.html">IELTS</a><a href="plans.html">Plans</a><a href="contact.html">Help</a>
     </nav>
     <a class="navprog" href="programs.html">📚 Programs<small>البرامج</small></a>
     <button type="button" class="btn btn-primary" data-act="start">Start talking</button>
@@ -291,8 +291,10 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20261230a"></script>
+<script type="module" src="nella-gemini.js?v=20261231a"></script>
 <script src="ielts-bank.js?v=20261230a" defer></script>
+<script src="ielts-topics.js?v=20261231a" defer></script>
+<script src="ielts-flow.js?v=20261231a" defer></script>
 <script>
 {
   // Learner memory (Supabase). Leave empty to switch accounts off.
@@ -411,7 +413,7 @@
     roleplay: { en:"Role play", ar:"تمثيل أدوار", d:"Practise a real situation. Nella plays the other person.", da:"تدرّب على موقف حقيقي، ونيلا تلعب الدور الآخر." },
     challenge:{ en:"Challenge", ar:"تحدّي", d:"Get a speaking challenge and talk as long as you can.", da:"تحدٍّ للكلام: تكلّم أطول وقت ممكن." },
     english:  { en:"English only", ar:"إنجليزي فقط", d:"No Arabic help unless you ask for it.", da:"بدون عربي إلا إذا طلبت." },
-    ielts:    { en:"IELTS Speaking", ar:"محادثة الآيلتس", d:"A practice IELTS Speaking test: Parts 1, 2 and 3 with an examiner, then estimated bands for the 4 criteria. Not an official score.", da:"اختبار آيلتس تجريبي للمحادثة بأجزائه الثلاثة، ثم تقدير للدرجة في المعايير الأربعة. ليس درجة رسمية." },
+    ielts:    { en:"IELTS Speaking", ar:"محادثة الآيلتس", d:"Practise one part with a coach, or take a full mock test with an examiner, then get AI-estimated bands for the 4 criteria. Not an official score. ", da:"تدرّب على جزء مع مدرّبة، أو خذ اختباراً تجريبياً كاملاً، ثم تقدير للدرجة بالذكاء الاصطناعي. ليس درجة رسمية." },
     kids:     { en:"Kids", ar:"للأطفال", d:"For children: easy words, fun safe topics and lots of praise. Nothing is saved.", da:"للأطفال: كلمات سهلة ومواضيع آمنة وتشجيع كثير. لا يُحفظ شيء." }
   };
   const SCENES = {
@@ -487,10 +489,10 @@
   };
   // IELTS Speaking practice test: question bank (Part 1 topics, Part 2 cue cards with their Part 3 questions)
   const IELTS_PARTS = {
-    full: { en:"Full test (11–14 min)", ar:"اختبار كامل" },
-    p1:   { en:"Part 1: Interview", ar:"الجزء ١: أسئلة عامة" },
-    p2:   { en:"Part 2: Cue card", ar:"الجزء ٢: بطاقة الموضوع" },
-    p3:   { en:"Part 3: Discussion", ar:"الجزء ٣: نقاش" }
+    full: { en:"Full mock test (11–14 min)", ar:"اختبار تجريبي كامل" },
+    p1:   { en:"Practise Part 1", ar:"تدريب الجزء ١" },
+    p2:   { en:"Practise Part 2", ar:"تدريب الجزء ٢" },
+    p3:   { en:"Practise Part 3", ar:"تدريب الجزء ٣" }
   };
   const IELTS_P1 = [
     { t:"Work or studies", q:["Do you work, or are you a student?", "What do you like most about your job or your studies?", "Is there anything you would like to change about it?", "Do you think you will do the same kind of work in five years?"] },
@@ -535,6 +537,12 @@
   if (!KIDTOPICS[sel.kid]) sel.kid = "animals";
   if (!IELTS_PARTS[sel.ielts]) sel.ielts = "full";
   { const qm = new URLSearchParams(location.search).get("mode"); if (qm && MODES[qm] && qm !== "kids") { sel.mode = qm; try { localStorage.setItem(MKEY, JSON.stringify(sel)); } catch {} } }
+  // from the IELTS Coach page (ielts.html): ?mode=ielts&ielts=full|p1|p2|p3&topic=<topic id>
+  const QS = new URLSearchParams(location.search);
+  if (sel.mode === "ielts" && IELTS_PARTS[QS.get("ielts")]) { sel.ielts = QS.get("ielts"); try { localStorage.setItem(MKEY, JSON.stringify(sel)); } catch {} }
+  const IELTS_TOPIC_ID = sel.mode === "ielts" && /^[a-z]{2,20}$/.test(QS.get("topic") || "") ? QS.get("topic") : "";
+  const IKEY = "nella.ielts.v1", IFLOW = "nella.ielts.flow", IRECENT = "nella.ielts.recent";
+  function ieltsProfile() { try { return JSON.parse(localStorage.getItem(IKEY) || "{}") || {}; } catch { return {}; } }
   // a challenge from challenges.html: index.html?challenge=daily  or  ?challenge=d30.N
   const CH = (() => {
     const G = window.NellaGame, q = new URLSearchParams(location.search).get("challenge") || "";
@@ -557,6 +565,7 @@
     document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-checked", b.dataset.mode === sel.mode ? "true" : "false"));
     const m = MODES[sel.mode]; const d = $("modeDesc"); d.innerHTML = ""; d.append(m.d);
     const a = document.createElement("span"); a.className = "ar"; a.textContent = m.da; d.append(a);
+    if (sel.mode === "ielts") { const l = document.createElement("a"); l.href = "ielts.html"; l.className = "ielink"; l.textContent = "Open the IELTS Coach: topics, mock test, progress → · مدرّب الآيلتس"; d.append(l); }
     const sub = $("sub"); sub.innerHTML = "";
     const list = sel.mode === "roleplay" ? SCENES : sel.mode === "challenge" ? CHALLENGES : sel.mode === "kids" ? KIDTOPICS : sel.mode === "ielts" ? IELTS_PARTS : null;
     sub.hidden = $("subH").hidden = !list;
@@ -583,13 +592,22 @@
     pmode = sel.mode; scene = chal = kid = ielts = null;
     if (pmode === "ielts") {
       const sh = a => a.slice().sort(() => Math.random() - 0.5);
-      // our own questions plus the question bank from the IELTS books (ielts-bank.js)
+      // our own questions, the question bank from the IELTS books (ielts-bank.js) and the Topic Trainer (ielts-topics.js)
       const B = window.IELTS_BANK || { p1: [], p2: [] }, intro = IELTS_P1.slice(0, 3);
-      const P1 = IELTS_P1.slice(3).concat(B.p1), P2 = IELTS_P2.concat(B.p2);
-      const part = sel.ielts, card = pick(part === "p3" ? P2.filter(c => c.p3 && c.p3.length >= 3) : P2);
+      const T = IELTS_TOPIC_ID && (window.IELTS_TOPICS || []).find(t => t.id === IELTS_TOPIC_ID);
+      const P1 = IELTS_P1.slice(3).concat(B.p1), P2 = IELTS_P2.concat(B.p2), part = sel.ielts;
+      let recent = []; try { recent = JSON.parse(localStorage.getItem(IRECENT) || "[]"); } catch {}
+      // a different cue card each time: avoid the last 30 cards this learner had
+      const fresh = list => { const f = list.filter(c => !recent.includes(c.task)); return pick(f.length ? f : list); };
+      const card = T ? fresh(T.cards.map(c => ({ theme: T.en.toLowerCase(), task: c.task, pts: c.pts, p3: T.p3 })))
+                     : fresh(part === "p3" ? P2.filter(c => c.p3 && c.p3.length >= 3) : P2);
       // like the real test, Part 1 starts with work/studies, hometown or home, then other topics
-      const p1 = part === "full" ? [pick(intro)].concat(sh(P1).slice(0, 1)) : part === "p1" ? [pick(intro)].concat(sh(P1).slice(0, 2)) : [];
-      ielts = { part, p1: p1.map(t => ({ t: t.t, q: t.q.slice(0, 5) })), card: part === "p1" ? null : card };
+      const tp1 = T ? [{ t: T.en, q: T.p1 }] : null;
+      const p1 = part === "full" ? [pick(intro)].concat(tp1 || sh(P1).slice(0, 2)) : part === "p1" ? (tp1 || [pick(intro)].concat(sh(P1).slice(0, 2))) : [];
+      const pr = ieltsProfile();
+      ielts = { part, p1: p1.map(t => ({ t: t.t, q: t.q.slice(0, 5) })), card: part === "p1" ? null : card, topic: T ? T.id : "",
+        target: pr.target || "", current: pr.current || "", module: pr.module || "", resume: null };
+      if (ielts.card) { recent = [ielts.card.task].concat(recent.filter(x => x !== ielts.card.task)).slice(0, 30); try { localStorage.setItem(IRECENT, JSON.stringify(recent)); } catch {} }
     }
     if (pmode === "kids") kid = { key: sel.kid, ...KIDTOPICS[sel.kid] };
     if (pmode === "roleplay") scene = { key: sel.scene, ...SCENES[sel.scene] };
@@ -606,10 +624,12 @@
     if (pmode === "kids") return "Hi! I'm Nella! Let's play and learn English together. " + kid.line;
     if (pmode === "english") return "Hello! I'm Nella. Today we speak only English, so try your best! If you really need Arabic, just ask me. What do you want to talk about today?";
     if (pmode === "ielts") {
-      const c = ielts.card;
-      if (ielts.part === "p2") return "Hello! I'm Nella, and this is IELTS Speaking Part 2 practice. I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. " + cueText(c) + " You have one minute to prepare. Press 'Start preparation' on your screen, and I'll tell you when to begin.";
-      if (ielts.part === "p3") return "Hello! I'm Nella, and this is IELTS Speaking Part 3 practice. We're going to discuss some questions related to this topic: " + c.theme + ". Let's begin. " + c.p3[0];
-      return "Hello! My name is Nella, and I'll be your examiner today. This is a practice IELTS Speaking test. First, what should I call you?";
+      const c = ielts.card, r = ielts.resume;
+      if (r) return "Welcome back! Let's continue the mock test from Part " + r + ". " + (r === 1 ? "Are you ready for a few more questions about you?" : r === 2 ? "Are you ready for your topic?" : "Are you ready to go on with the discussion?");
+      if (ielts.part === "full") return "Hello! My name is Nella, and I'll be your examiner for this practice IELTS Speaking mock test. It has three parts and takes about 11 to 14 minutes. First, what should I call you?";
+      if (ielts.part === "p2") return "Hello! I'm Nella, your IELTS Speaking coach, and this is Part 2 practice. I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. " + cueText(c) + " You have one minute to prepare. The timer on your screen starts now, and you can make notes.";
+      if (ielts.part === "p3") return "Hello! I'm Nella, your IELTS Speaking coach, and this is Part 3 practice. We're going to discuss some questions about " + c.theme + ". Let's begin. " + c.p3[0];
+      return "Hello! I'm Nella, your IELTS Speaking coach. Let's practise Part 1: I'll ask about you and help you make your answers stronger. First, what should I call you?";
     }
     return null;
   }
@@ -619,7 +639,7 @@
     else if (pmode === "roleplay") t += "ROLE PLAY. Situation: " + scene.en + ". You are " + scene.me + "; the learner is " + scene.you + ". Stay in character.";
     else if (pmode === "challenge") t += "CHALLENGE MODE. Challenge type: " + chal.en + ". The challenge you gave: " + chal.task;
     else if (pmode === "english") t += "ENGLISH ONLY.";
-    else if (pmode === "ielts") t += "IELTS SPEAKING. " + ieltsPlan();
+    else if (pmode === "ielts") t += (ielts.part === "full" ? "IELTS MOCK TEST. " : "IELTS PRACTICE. ") + ieltsPlan();
     else if (pmode === "kids") t += "KIDS MODE. Topic: " + kid.en + ". The learner may be a young child.";
     else t += "FREE CONVERSATION.";
     return t;
@@ -676,41 +696,81 @@
   function modeLabel() { return MODES[pmode].en + (scene ? " · " + scene.en : chal ? " · " + chal.en : kid ? " · " + kid.en : ielts ? " · " + IELTS_PARTS[ielts.part].en : ""); }
   function cueText(c) { return c.task + " You should say: " + c.pts.join("; ") }
   function ieltsPlan() {
-    const P = [], i = ielts;
-    if (i.p1.length) P.push("PART 1. Topic ideas (starting points only: follow what the learner says):\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
-    if (i.part === "full" || i.part === "p2") P.push("PART 2. Cue card: " + cueText(i.card) + (i.part === "full" ? "\nRounding-off question after the talk: one short question on the same topic." : ""));
-    if (i.part === "full" || i.part === "p3") P.push("PART 3. Discussion ideas (adapt them to the learner's Part 2 story and opinions), related to the topic \"" + i.card.theme + "\":\n" + (i.card.p3 && i.card.p3.length ? i.card.p3.map(q => "- " + q).join("\n") : "(no questions given: ask 3–4 deeper, more general questions related to this topic yourself)"));
-    P.push("These questions are ideas, not a script: build each next question on the learner's last answer, and use a new idea from the list only when a thread is done. Ask them naturally: fix any grammar slip in a written question, and if it offers two versions (with /), ask only one.");
-    P.push(i.part === "full" ? "Run Parts 1, 2 and 3 in order (the learner has already heard your first line)." : "Single-part practice: run ONLY this part, then end the test. No other part.");
+    const P = [], i = ielts, mock = i.part === "full";
+    if (i.p1.length) P.push("PART 1. " + (mock ? "Topics and questions (adapt follow-ups to the learner's answers):" : "Topic ideas (starting points only: follow what the learner says):") + "\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
+    if (mock || i.part === "p2") P.push("PART 2. Cue card: " + cueText(i.card) + (mock ? "\nRounding-off question after the talk: one short question on the same topic." : ""));
+    if (mock || i.part === "p3") P.push("PART 3. Discussion ideas (adapt them to the learner's Part 2 story and opinions), related to the topic \"" + i.card.theme + "\":\n" + (i.card.p3 && i.card.p3.length ? i.card.p3.map(q => "- " + q).join("\n") : "(no questions given: ask 3–4 deeper, more general questions on this topic yourself)"));
+    P.push("These questions are ideas, not a script: build each next question on the learner's last answer. Ask them naturally: fix any grammar slip in a written question, and if it offers two versions (with /), ask only one.");
+    const T = i.topic && (window.IELTS_TOPICS || []).find(t => t.id === i.topic);
+    if (T && !mock) P.push("Topic Trainer: " + T.en + ". Useful words to encourage (do not list them): " + T.vocab.map(v => v[0]).concat(T.coll).join(", ") + ".");
+    if (i.target) P.push("The learner's target band: " + i.target + (i.current ? "; their current estimate: " + i.current : "") + "." + (mock ? " Do not mention it during the test; use it only in the final feedback." : " Pitch your better versions at this band."));
+    if (i.module) P.push("Module: " + (i.module === "general" ? "General Training" : "Academic") + " (the Speaking test is the same for both).");
+    if (mock) P.push(i.resume ? "RESUME: the call dropped during Part " + i.resume + ". Your first line already welcomed them back. Do not greet again or restart the test: go on with Part " + i.resume + (i.resume === 2 ? " (give the cue card)." : ".") + " The app keeps the time." + (i.talk && i.talk.length ? "\nWhat was said just before the call dropped (most recent last; build on it, never repeat a question already answered):\n" + i.talk.join("\n") : "") : "Run Parts 1, 2 and 3 in order (the learner has already heard your first line). The app tells you when Part 1 and Part 3 time is over and when Part 2 preparation and speaking time are over.");
+    else P.push("Single-part practice: run ONLY this part, then end the practice. No other part.");
     return P.join("\n");
   }
-  // IELTS Part 2: cue card on screen, 1 minute to prepare, then up to 2 minutes of speaking
-  let cueIv = 0;
-  function showCue(on) {
-    clearInterval(cueIv); cueIv = 0;
-    const box = $("ieltsCue"); box.innerHTML = ""; box.hidden = !on;
-    if (!on) return;
-    const c = ielts.card, el2 = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-    box.append(el2("div", "IELTS Part 2 · Cue card · بطاقة الموضوع", "cqh"), el2("b", c.task));
-    const ul = el2("ul"); ul.append(el2("li", "You should say:", "cqs")); c.pts.forEach(x => ul.append(el2("li", x))); box.append(ul);
-    const row = el2("div", null, "cqr"), btn = el2("button", "⏱️ Start preparation (1 minute)"), clk = el2("span", "", "cqt");
-    btn.append(el2("small", "ابدأ التحضير (دقيقة)")); btn.type = "button"; row.append(btn, clk); box.append(row);
-    if (ielts.part === "full") { const n = el2("p", "Press the button when Nella gives you this card in Part 2.", "cqn"), na = el2("span", "اضغط الزر عندما تعطيك نيلا هذه البطاقة في الجزء الثاني."); na.dir = "rtl"; n.append(na); box.append(n); }
-    btn.addEventListener("click", () => {
-      if (!convo) return; btn.disabled = true;
-      let left = 60, phase = "prep";
-      const fmt = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
-      const tick = () => {
-        if (!convo) { clearInterval(cueIv); cueIv = 0; return; }
-        clk.textContent = phase === "prep" ? "Preparation · التحضير: " + fmt(left) : phase === "talk" ? "Speaking · وقت الكلام: " + fmt(120 - left) + " / 2:00" : "Time's up · انتهى الوقت";
-        if (phase === "done") return;
-        if (left-- > 0) return;
-        if (phase === "prep") { phase = "talk"; left = 120; convo.sendUserMessage("[App message – private] The one-minute preparation is over. Tell the learner to start speaking now."); }
-        else { phase = "done"; clearInterval(cueIv); cueIv = 0; convo.sendUserMessage("[App message – private] Two minutes are up. Stop the learner politely and continue the test."); tick(); }
-      };
-      tick(); cueIv = setInterval(tick, 1000);
-    });
+  // ---------- IELTS: part progress, cue card with notes, preparation and speaking timers ----------
+  // The app keeps the time (ielts-flow.js) and tells Nella privately when a part is over.
+  let iflow = null, iflowIv = 0, iQueue = [], iEnd = null, iTalk = [], iRetry = false;
+  const IE = {};
+  function buildIelts() {
+    const box = $("ieltsCue"); box.innerHTML = ""; box.hidden = false;
+    const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+    const mock = ielts.part === "full";
+    IE.steps = mk("ol", null, "iSteps"); IE.steps.hidden = !mock;
+    [["Part 1", "الجزء ١"], ["Part 2", "الجزء ٢"], ["Part 3", "الجزء ٣"], ["Report", "التقرير"]].forEach(([en, ar], k) => { const li = mk("li", en); li.append(mk("small", ar)); li.dataset.k = k + 1; IE.steps.append(li); });
+    IE.stage = mk("p", "", "iStage"); IE.clock = mk("p", "", "iClock"); IE.warn = mk("p", "About 15 seconds left: finish your idea. · بقيت ١٥ ثانية تقريباً: أكمل فكرتك.", "iWarn"); IE.warn.hidden = true;
+    box.append(IE.steps, IE.stage, IE.clock, IE.warn);
+    IE.card = mk("div", null, "iCard"); IE.card.hidden = true;
+    if (ielts.card) {
+      const c = ielts.card; IE.card.append(mk("div", "IELTS Part 2 · Cue card · بطاقة الموضوع", "cqh"), mk("b", c.task));
+      const ul = mk("ul"); ul.append(mk("li", "You should say:", "cqs")); c.pts.forEach(x => ul.append(mk("li", x))); IE.card.append(ul);
+      const lab = mk("label", "Your notes · ملاحظاتك", "iNoteL"); IE.notes = mk("textarea", null, "iNotes"); IE.notes.rows = 4; IE.notes.maxLength = 600;
+      IE.notes.placeholder = "Key words only: who, what, when, why…"; lab.htmlFor = IE.notes.id = "iNotes"; IE.card.append(lab, IE.notes);
+      IE.prep = mk("button", "⏱️ Start preparation now"); IE.prep.type = "button"; IE.prep.append(mk("small", "ابدأ التحضير الآن"));
+      IE.prep.addEventListener("click", () => iflow && renderIelts(iflow.startPrep())); IE.card.append(IE.prep);
+    }
+    box.append(IE.card);
   }
+  function renderIelts(v) {
+    if (!v || !IE.stage) return;
+    const mock = v.kind === "mock", f = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+    if (mock) [...IE.steps.children].forEach(li => { const k = +li.dataset.k; li.className = (k === 4 ? gotSummary : v.done.includes(k)) ? "done" : (v.part === k || (k === 4 && (v.stage === "closing" || v.stage === "done"))) ? "now" : ""; });
+    const name = { p1: "Part 1 · Interview · أسئلة عامة", p2card: "Part 2 · Your topic · الموضوع", prep: "Part 2 · Preparation · التحضير", talk: "Part 2 · Your talk · وقت كلامك",
+      p2fb: "Part 2 · Feedback · الملاحظات", p3: "Part 3 · Discussion · نقاش", closing: "End of the test · نهاية الاختبار", done: "Your report · تقريرك" }[v.stage] || "";
+    IE.stage.textContent = (mock ? "Mock test · " : "Practice · ") + name;
+    IE.clock.textContent = v.stage === "prep" ? "Preparation: " + f(v.left) + " left · وقت التحضير المتبقي"
+      : v.stage === "talk" ? "Speaking: " + f(v.elapsed) + " / 2:00 · وقت الكلام"
+      : mock && v.left != null ? "About " + Math.max(1, Math.ceil(v.left / 60)) + " min left in this part · الوقت المتبقي في هذا الجزء" : "";
+    IE.warn.hidden = !v.warn;
+    if (IE.card) { IE.card.hidden = !ielts || !ielts.card || !["p2card", "prep", "talk", "p2fb"].includes(v.stage); IE.card.classList.toggle("talking", v.stage === "talk"); }
+    if (IE.prep) IE.prep.hidden = v.stage !== "p2card";
+  }
+  function ieltsTick() {
+    if (!convo || !iflow) return;
+    const nowp = performance.now(), quiet = nowp > textTalkUntil && orb.dataset.state !== "speaking";
+    if (quiet) iflow.nellaQuiet();
+    const v = iflow.tick();
+    // Part 1 and Part 3 messages wait until Nella and the learner have both paused (at most 25 s); Part 2 ones go at once
+    if (iQueue.length) { const q = iQueue[0]; if (q.now || (quiet && nowp - talkVoice > 1500) || Date.now() - q.at > 25000) { iQueue.shift(); convo.sendUserMessage(q.text); } }
+    try { sessionStorage.setItem(IFLOW, JSON.stringify({ flow: iflow.save(), plan: Object.assign({}, ielts, { resume: null, talk: iTalk.slice() }), at: Date.now() })); } catch {}
+    renderIelts(v);
+    // end of the test or practice: wait for the saved report, remind Nella once if she forgets it, then hang up
+    if (v.stage === "done" || v.stage === "closing") {
+      if (!iEnd) iEnd = { at: Date.now(), nudged: false };
+      if (gotSummary && quiet && Date.now() - iEnd.at > 4000) { try { sessionStorage.removeItem(IFLOW); } catch {} renderIelts(iflow.view()); setTimeout(() => convo && convo.endSession(), 2500); iflow = null; clearInterval(iflowIv); iflowIv = 0; return; }
+      if (v.stage === "done" && !gotSummary && !iEnd.nudged && quiet && Date.now() - iEnd.at > 9000) { iEnd.nudged = true;
+        convo.sendUserMessage("(App message: the test is over but you did not call save_session_summary. Call it now with what really happened, including ielts_feedback. Do not say anything else.)"); }
+    }
+  }
+  function startIeltsFlow(resumeState) {
+    buildIelts(); iQueue = []; iEnd = null; iRetry = false; iTalk = (resumeState && ielts.talk) || [];
+    iflow = IELTSFlow.create({ kind: ielts.part === "full" ? "mock" : ielts.part,
+      send: text => iQueue.push({ text, at: Date.now(), now: !/Part 1 time|Part 3 time/.test(text) }), onChange: renderIelts });
+    renderIelts(iflow.start(resumeState));
+    clearInterval(iflowIv); iflowIv = setInterval(ieltsTick, 1000);
+  }
+  function stopIeltsFlow() { clearInterval(iflowIv); iflowIv = 0; iflow = null; iQueue = []; const b = $("ieltsCue"); b.hidden = true; b.innerHTML = ""; for (const k in IE) delete IE[k]; }
   // learner speaking time in challenge mode (counts while Nella is listening)
   let tAcc = 0, tFrom = 0, tVoice = -1e9, tIv = 0;
   function timerTick() {
@@ -790,6 +850,12 @@
       return error ? "Result shown on screen; saving to the account failed." : "Result shown on screen and saved to the learner's progress.";
     },
     save_session_summary: async p => {
+      // IELTS: the report needs the bands. If they are missing, ask once for the summary again (nothing saved yet)
+      const ib = p && p.ielts_feedback;
+      if (pmode === "ielts" && !iRetry && !(ib && ib.overall && ib.fluency && ib.fluency.band)) {
+        iRetry = true;
+        return "Not saved: ielts_feedback is missing. Call save_session_summary again now with the same content plus the full ielts_feedback (a band, strength and improvement for each criterion, and the overall band). Do not say anything else.";
+      }
       gotSummary = true;
       renderSummary(p);
       if (pmode === "kids") { noteSummary(false); return "Summary shown on the screen. Kids mode: nothing is saved."; }
@@ -817,6 +883,7 @@
     const kind = mode === "assess" ? "level_check" : pmode === "lesson" ? "lesson" : pmode === "final" ? "final" : "practice";
     return Object.assign({ kind, mode: mode === "assess" ? "assess" : pmode, lesson: LESSON && (kind === "lesson" || kind === "final") ? LESSON.key : undefined,
       challenge: CH && kind === "practice" && pmode === "challenge" ? CH.ref : undefined,
+      ielts: pmode === "ielts" && ielts ? { session: ielts.part === "full" ? "mock" : "practice", part: ielts.part, topic: ielts.topic || undefined, target: ielts.target || undefined } : undefined,
       duration_sec: callT0 ? Math.round((Date.now() - callT0) / 1000) : 0, talk_sec: Math.round(talkMs / 1000), words: learnerWords, turns: userTurns }, extra || {});
   }
   function recordCall(summary, extra) {
@@ -852,20 +919,41 @@
     });
     $("sGoal").textContent = p.practice_goal || "";
     const ib = $("sIelts"), f = pmode === "ielts" && p.ielts_feedback; ib.innerHTML = ""; ib.hidden = !f;
-    if (f) {
-      { const h = el("h3", "Estimated IELTS Speaking bands"); h.append(el("span", "تقدير درجات الآيلتس", "ar")); ib.append(h); }
-      const g = el("div", null, "ibg");
-      [["fluency", "Fluency & Coherence", "الطلاقة والترابط"], ["lexical", "Lexical Resource", "المفردات"], ["grammar", "Grammar Range & Accuracy", "القواعد"], ["pronunciation", "Pronunciation", "النطق"]].forEach(([k, en, ar]) => {
-        const x = f[k] || {}, d = el("div", null, "ibx"); d.append(el("span", String(x.band || "–"), "ibn"), el("b", en), el("small", ar), el("p", x.reason || "")); g.append(d);
-      });
-      ib.append(g);
-      const o = el("p", null, "ibo"); o.append("Overall (estimate): ", el("b", String(f.overall || "–"))); ib.append(o);
-      if (f.next_band_tip) { const t = el("p", null, "ibt"); t.append(el("b", "Next band tip: "), f.next_band_tip); ib.append(t); }
-      { const d = el("p", "An estimate by Nella from this practice test. It is not an official IELTS score.", "ibd"), a = el("span", "تقدير من نيلا لهذا الاختبار التجريبي، وليس درجة آيلتس رسمية."); a.dir = "rtl"; d.append(a); ib.append(d); }
-    }
+    if (f) renderIeltsReport(ib, f, ielts && ielts.part === "full", ielts && ielts.target);
     $("sNote").textContent = "";
     $("summary").hidden = false;
     $("summary").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  // IELTS assessment report: bands for the 4 criteria with evidence, corrections, vocabulary, plan
+  function renderIeltsReport(ib, f, mock, target) {
+    const h = el("h3", "AI Estimated IELTS Speaking Band — Not an Official IELTS Score"); h.append(el("span", "تقدير بالذكاء الاصطناعي، وليس درجة آيلتس رسمية", "ar")); ib.append(h);
+    const o = el("p", null, "ibo"); o.append(mock ? "Overall estimated band: " : "Estimated band for this practice: ", el("b", String(f.overall || "–")));
+    if (target) o.append(el("span", " · Your target: " + target, "ibtg")); ib.append(o);
+    const g = el("div", null, "ibg");
+    [["fluency", "Fluency & Coherence", "الطلاقة والترابط"], ["lexical", "Lexical Resource", "المفردات"], ["grammar", "Grammatical Range & Accuracy", "القواعد"], ["pronunciation", "Pronunciation", "النطق"]].forEach(([k, en, ar]) => {
+      const x = f[k] || {}, d = el("div", null, "ibx"); d.append(el("span", String(x.band || "–"), "ibn"), el("b", en), el("small", ar));
+      if (x.strength) { const p = el("p", null, "ibs"); p.append(el("b", "✓ "), x.strength); d.append(p); }
+      if (x.improve) { const p = el("p", null, "ibi"); p.append(el("b", "→ "), x.improve); d.append(p); }
+      if (!x.strength && !x.improve && x.reason) d.append(el("p", x.reason));
+      if (x.example) d.append(el("q", x.example, "ibq"));
+      if (k === "pronunciation") d.append(el("small", "Nella's impression from listening to your voice, not a measured score. · انطباع من الاستماع، وليس قياساً دقيقاً.", "ibnote"));
+      g.append(d);
+    });
+    ib.append(g);
+    const list = (title, ar, items, fmt) => { if (!Array.isArray(items) || !items.length) return; const s2 = el("div", null, "ibl"); const t = el("h4", title); t.append(el("span", " · " + ar, "ar")); s2.append(t); const ul = el("ul"); items.slice(0, 6).forEach(x => ul.append(fmt(x))); s2.append(ul); ib.append(s2); };
+    // a "correction" that changes nothing is not a mistake: never show it
+    const same = (a, b) => String(a || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === String(b || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const real = arr => (Array.isArray(arr) ? arr : []).filter(x => x && x.said && x.better && !same(x.said, x.better));
+    list("Grammar corrections", "تصحيحات", real(f.grammar_corrections), x => { const li = el("li"); li.append(el("s", x.said || ""), " → ", el("b", x.better || "")); if (x.why) li.append(el("small", " " + x.why)); return li; });
+    list("Better words", "مفردات أفضل", real(f.vocabulary_upgrades), x => { const li = el("li"); li.append(el("s", x.said || ""), " → ", el("b", x.better || "")); return li; });
+    list("Repeated mistakes", "أخطاء متكررة", f.repeated_mistakes, x => el("li", String(x)));
+    list("Useful expressions", "عبارات مفيدة", f.useful_expressions, x => el("li", String(x)));
+    list("Practice exercises", "تمارين مقترحة", f.exercises, x => el("li", String(x)));
+    list("Your study plan", "خطة الدراسة", f.study_plan, x => el("li", String(x)));
+    list("Topics to practise next", "مواضيع للتدريب", f.practice_topics, x => el("li", String(x)));
+    if (f.next_band_tip) { const t = el("p", null, "ibt"); t.append(el("b", "Next band tip: "), f.next_band_tip); ib.append(t); }
+    { const d = el("p", "AI Estimated IELTS Speaking Band — Not an Official IELTS Score. Nella is not an IELTS examiner, and this estimate does not guarantee a result in the real test.", "ibd"), a = el("span", "هذا تقدير من نيلا بالذكاء الاصطناعي، وليس درجة رسمية ولا يضمن نتيجة الاختبار الحقيقي."); a.dir = "rtl"; d.append(a); ib.append(d); }
+    { const a = el("a", "See all your IELTS progress → · تقدّمك في الآيلتس", "iblink"); a.href = "ielts.html#progress"; ib.append(a); }
   }
   function noteSummary(savedOk) {
     if (pmode === "kids") { $("sNote").textContent = "Kids mode: nothing is saved. / وضع الأطفال: لا يُحفظ شيء."; return; }
@@ -1026,7 +1114,7 @@
     $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false; pendingIdea = null;
     $("modes").hidden = $("modeDesc").hidden = false; renderModes(); $("modePill").hidden = true;
     clearInterval(tIv); tIv = 0; $("timer").hidden = true;
-    clearInterval(cueIv); cueIv = 0; { const b = $("ieltsCue").querySelector("button"); if (b) b.disabled = true; }
+    stopIeltsFlow();
     gotSummary = false; userTurns = 0; ending = false;
     clearInterval(talkIv); talkIv = 0; callT0 = 0; talkMs = 0; learnerWords = 0; recorded = false;
     if (LESSON || CH) $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
@@ -1114,7 +1202,16 @@
     $("assess").hidden = true;
     if (mode === "chat") prepareMode(); else { pmode = "free"; scene = chal = kid = null; }
     if (mode === "chat" && LESSON) { pmode = LESSON.l.final ? "final" : "lesson"; scene = chal = kid = ielts = null; }
-    showCue(pmode === "ielts" && ielts && (ielts.part === "full" || ielts.part === "p2"));
+    let iResume = null;
+    if (mode === "chat" && pmode === "ielts" && ielts.part === "full") {
+      // a mock test whose call dropped a few minutes ago can go on from the part that was running
+      let sv = null; try { sv = JSON.parse(sessionStorage.getItem(IFLOW) || "null"); } catch {}
+      if (sv && window.IELTSFlow && IELTSFlow.resumable(sv.flow, "mock", Date.now()) && sv.plan && sv.plan.card) {
+        const part = sv.flow.stage === "p1" ? 1 : sv.flow.stage === "p3" || sv.flow.stage === "p2fb" ? 3 : 2;
+        if (confirm("Continue your mock test from Part " + part + "?\nهل تريد إكمال الاختبار التجريبي من الجزء " + part + "؟")) { ielts = Object.assign(sv.plan, { resume: part }); iResume = sv.flow; }
+        else try { sessionStorage.removeItem(IFLOW); } catch {}
+      }
+    }
     $("modes").hidden = $("modeDesc").hidden = $("sub").hidden = $("subH").hidden = true;
     $("modePill").textContent = mode === "assess" ? "Level check · تحديد المستوى" : LESSON && mode === "chat" ? (LESSON.l.final ? "Final assessment · التقييم النهائي" : "Lesson " + LESSON.n + " · الدرس " + LESSON.n) : "Mode: " + modeLabel();
     $("modePill").hidden = false;
@@ -1164,7 +1261,8 @@
           const who = (role || (source === "ai" ? "agent" : "user")) === "agent" ? "agent" : "user";
           add(who, message);
           // level check: once Nella has greeted, ask for the assessment
-          if (who === "agent") { greeted = true; ready(); }
+          if (iflow) { iTalk.push((who === "agent" ? "Nella: " : "Learner: ") + message.slice(0, 300)); if (iTalk.length > 12) iTalk.shift(); }
+          if (who === "agent") { greeted = true; ready(); if (iflow) renderIelts(iflow.nellaSaid(message)); }
           // about 2.6 words per second for slow, simple English
           if (who === "agent") textTalkUntil = performance.now() + 800 + message.split(/\s+/).length * 380;
         }
@@ -1180,11 +1278,15 @@
       if (!window.NellaGemini) throw new Error("voice engine not loaded, please reload the page");
       const mi = await NellaGemini.minutes(gsess.access_token);
       if (mi && typeof mi.remaining_sec === "number") { showMins(mi); if (mi.remaining_sec < 10) { idle(); say("No minutes left today", "لا توجد دقائق متبقية اليوم"); noMinutes(mi); return; } }
+      // a full mock test needs about 14 minutes: say so before it starts
+      if (mode === "chat" && pmode === "ielts" && ielts.part === "full" && !iResume && mi && mi.plan !== "unlimited" && typeof mi.remaining_sec === "number" && mi.remaining_sec < 14 * 60
+          && !confirm("You have " + Math.floor(mi.remaining_sec / 60) + " minutes left today, and a full mock test takes about 14 minutes. It will stop when your minutes run out. Start anyway?\nلديك " + Math.floor(mi.remaining_sec / 60) + " دقيقة اليوم، والاختبار الكامل يحتاج حوالي ١٤ دقيقة. هل تبدأ؟")) { idle(); return; }
       $("minsBox").hidden = true; minsWarned = false;
       convo = await NellaGemini.startSession({ ...opts, accessToken: gsess.access_token,
-        promptMode: mode === "assess" ? "assess" : pmode, hasHistory: pmode !== "kids" && !!historyText(history),
+        promptMode: mode === "assess" ? "assess" : pmode === "ielts" && ielts.part === "full" ? "ielts_mock" : pmode, hasHistory: pmode !== "kids" && !!historyText(history),
         lessonPlan: LESSON && (pmode === "lesson" || pmode === "final") ? LESSON.plan : undefined });
       if (live) animate();
+      if (mode === "chat" && pmode === "ielts" && window.IELTSFlow) startIeltsFlow(iResume);
       ready();
       checkSound(); setTimeout(checkSound, 1500); setTimeout(checkSound, 4000);
     } catch (e) {

@@ -831,19 +831,28 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 #minsBox .btn{min-height:42px}
 #minsBox .mb-soon{font-size:13px;font-weight:600;color:#9a3412}
 /* IELTS Speaking: Part 2 cue card and estimated bands */
-#ieltsCue{padding:16px 18px;border-radius:var(--r);background:#fff;border:2px solid var(--teal,#21b8a3);box-shadow:var(--sh-1);margin-bottom:12px}
+#ieltsCue{padding:14px 16px;border-radius:var(--r);background:#fff;border:2px solid var(--teal);box-shadow:var(--sh-1);margin-bottom:12px}
+#ieltsCue .iSteps{display:flex;gap:6px;margin:0 0 10px;padding:0;list-style:none;counter-reset:s}
+#ieltsCue .iSteps li{flex:1;text-align:center;padding:6px 4px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:700 13px var(--body);color:var(--muted)}
+#ieltsCue .iSteps li small{display:block;font:500 11.5px var(--arab);opacity:.85}
+#ieltsCue .iSteps li.now{background:var(--ink);border-color:var(--ink);color:#fff}
+#ieltsCue .iSteps li.done{background:var(--tealbg);border-color:#bfe6df;color:var(--tealdk)}
+#ieltsCue .iSteps li.done::before{content:"✓ "}
+#ieltsCue .iStage{margin:0;font:800 15px var(--head);color:var(--ink)}
+#ieltsCue .iClock{margin:2px 0 0;font:700 15px var(--body);color:var(--tealdk);font-variant-numeric:tabular-nums}
+#ieltsCue .iClock:empty{display:none}
+#ieltsCue .iWarn{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:var(--coralbg);color:var(--coraldk);font:600 14px var(--body)}
+#ieltsCue .iCard{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
 #ieltsCue .cqh{font:700 12.5px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--tealdk);margin-bottom:6px}
-#ieltsCue>b{display:block;font:800 18px/1.4 var(--head);color:var(--ink)}
+#ieltsCue .iCard>b{display:block;font:800 18px/1.4 var(--head);color:var(--ink)}
 #ieltsCue ul{margin:8px 0 10px;padding-left:20px}
-#ieltsCue li{margin:2px 0;color:var(--text)}
+#ieltsCue .iCard li{margin:2px 0;color:var(--text)}
 #ieltsCue li.cqs{list-style:none;margin-left:-20px;font-weight:600;color:var(--muted)}
-#ieltsCue .cqr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-#ieltsCue button{min-height:44px;padding:6px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:700 14px var(--body);cursor:pointer}
-#ieltsCue button small{display:block;font:500 12.5px var(--body);opacity:.8}
-#ieltsCue .cqn span{display:block}
-#ieltsCue button:disabled{opacity:.45;cursor:default}
-#ieltsCue .cqt{font:800 18px var(--head);color:var(--tealdk);font-variant-numeric:tabular-nums}
-#ieltsCue .cqn{margin:8px 0 0;font-size:13px;color:var(--muted)}
+#ieltsCue .iNoteL{display:block;font:600 13px var(--body);color:var(--muted);margin:4px 0}
+#ieltsCue .iNotes{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);font:15px/1.5 var(--body);resize:vertical;background:#fffef6}
+#ieltsCue .iCard.talking .iNotes{background:#fff}
+#ieltsCue .iCard button{margin-top:8px;min-height:44px;padding:6px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:700 14px var(--body);cursor:pointer}
+#ieltsCue .iCard button small{display:block;font:500 12.5px var(--body);opacity:.8}
 #sIelts{margin:14px 0 4px;padding:16px;border-radius:var(--r);background:var(--tealbg);border:1px solid #bfe6df}
 #sIelts h3{margin:0 0 10px;font:800 16px var(--head);color:var(--ink)}
 #sIelts .ibg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -858,3 +867,19 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 #sIelts .ibd{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
 #sIelts .ibd span{display:block}
 #sIelts h3 .ar{display:block;font:600 13px var(--body);color:var(--muted)}
+
+#sIelts .ibx .ibs,#sIelts .ibx .ibi{margin:6px 0 0;font-size:13.5px}
+#sIelts .ibx .ibs b{color:var(--tealdk)}
+#sIelts .ibx .ibi b{color:var(--coraldk)}
+#sIelts .ibq{display:block;margin:6px 0 0;font-size:13px;font-style:italic;color:var(--muted)}
+#sIelts .ibnote{display:block;margin-top:6px;font-size:12px!important}
+#sIelts .ibtg{font-size:14px;color:var(--muted)}
+#sIelts .ibl{margin:12px 0 0;background:#fff;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+#sIelts .ibl h4{margin:0 0 4px;font:800 14px var(--head);color:var(--ink)}
+#sIelts .ibl h4 .ar{font:600 12.5px var(--arab);color:var(--muted)}
+#sIelts .ibl ul{margin:0;padding-left:18px;font-size:14px}
+#sIelts .ibl s{color:var(--coraldk)}
+#sIelts .ibl small{color:var(--muted)}
+#sIelts .iblink{display:inline-block;margin-top:10px;font-weight:700}
+@media (max-width:520px){#ieltsCue .iSteps li{font-size:12px;padding:5px 2px}}
+#modeDesc .ielink{display:block;margin-top:6px;font-weight:700}

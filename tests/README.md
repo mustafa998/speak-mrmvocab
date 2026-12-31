@@ -11,3 +11,9 @@
 
 Accounts come from environment variables (`QA_A`, `QA_B`, `QA_FRESH`, `QA_EMAIL`, `QA_PASSWORD`); no password or key is stored here.
 Use throwaway addresses such as `qa-a@example.com`, never a real learner.
+
+## IELTS Speaking Coach
+- `node tests/ielts-flow.cjs`: the test timing (part order, 1-minute preparation, 2-minute talk, no interruptions, mock completion, recovery after a dropped call).
+- `node tests/ielts-static.cjs`: the 15 Topic Trainer topics, the examiner and coach instructions, other modes unchanged, the minutes wallet, the "not an official score" labels.
+- `node tests/ielts-page.cjs` (site served on port 8765): the mock test and practice in a browser with a fake voice engine, the report, recovery, the minutes warning and the IELTS Coach page.
+- Database: `supabase/ielts-coach.sql` was tested inside a rolled-back transaction (report saved, bad values refused, IELTS minutes counted separately).

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261230a">
+<link rel="stylesheet" href="styles.css?v=20261231a">
 <style>
   .nav nav{display:flex;margin-left:auto}
   @media (max-width:700px){.nav nav a{padding:8px 10px}}
@@ -174,6 +174,8 @@
     const back = e.nudge ? Math.round(100 * e.nudge_then_talked / e.nudge) + "%" : "–";
     kpi(k3, "Reminder worked", "نجاح التذكير", back, num(e.nudge_then_talked) + " of " + num(e.nudge) + " reminded came back · " + num(e.welcome) + " welcomed · " + num(e.unsubscribed) + " unsubscribed");
     kpi(k3, "Open messages", "رسائل بانتظار الرد", num(S.support_open), "contact page messages without a reply", S.support_open > 0);
+    // IELTS calls use the same minutes; counted separately (from the day IELTS tracking started)
+    if (p.ielts_minutes != null) kpi(k3, "IELTS practice", "تدريب الآيلتس", num(p.ielts_minutes) + " min", num(p.ielts_calls) + " IELTS calls, " + label + " · part of the minutes above");
 
     bars($("c1"), $("t1"), S.daily, "minutes", "min");
     bars($("c2"), $("t2"), S.daily, "signups", "accounts");

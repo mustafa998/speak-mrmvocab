@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nella IELTS Speaking Coach · Practice Speaking. Build Confidence.</title>
+<meta name="description" content="Practise IELTS Speaking Parts 1, 2 and 3 with Nella, take a timed mock test, train 15 topics and track AI-estimated bands. Not an official IELTS score.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1222">
+<link rel="canonical" href="https://speak.mrmvocab.com/ielts.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261231a">
+<style>
+  .nav nav{display:flex;margin-left:auto}
+  .nav .btn{margin-left:0}
+  .nav nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+  @media (max-width:700px){.nav nav a:not([aria-current]){display:none}.nav nav a{padding:8px 10px}.nav .btn{padding:0 14px;font-size:13px}}
+  .ih{background:radial-gradient(900px 360px at 90% -10%,rgba(199,220,60,.18),transparent 60%),radial-gradient(800px 360px at 0% 0%,rgba(33,184,163,.22),transparent 60%),var(--night);color:#fff;padding:38px 0 86px}
+  .ih h1{color:#fff;font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:10px 0 6px}
+  .ih h1 .ar{display:block;width:fit-content;font-size:.48em;color:var(--lime);margin-top:8px}
+  .ih .tag{font:700 clamp(16px,2vw,20px) var(--head);color:var(--lime);margin:0 0 6px}
+  .ih p{color:rgba(255,255,255,.78);margin:0;max-width:720px}
+  .ib{margin-top:-60px;position:relative;display:grid;gap:18px}
+  .pad{padding:18px 20px}
+  h2.sec{font-size:20px;margin:0 0 2px}
+  h2.sec .ar,h3 .ar{font:600 13px var(--arab);color:var(--muted);margin-left:8px;display:inline-block}
+  .sub{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+  .home{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .hb{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:#fff;box-shadow:var(--sh-1);text-decoration:none;color:var(--text);min-height:132px}
+  .hb:hover,.hb:focus-visible{border-color:var(--teal);box-shadow:var(--sh-2)}
+  .hb[aria-current=true]{border:2px solid var(--teal);background:var(--tealbg)}
+  .hb .i{font-size:26px}.hb b{font:800 16px var(--head);color:var(--ink)}.hb small{font-size:13px;color:var(--muted)}.hb .ar{font-size:13px;color:var(--muted)}
+  .prof{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+  .prof label{display:flex;flex-direction:column;gap:4px;font:600 13px var(--body);color:var(--muted)}
+  .prof select{min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid var(--line2);font:600 15px var(--body);color:var(--ink);background:#fff}
+  .prof fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+  .prof legend{font:600 13px var(--body);color:var(--muted);padding:0;margin-bottom:4px}
+  .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px}
+  .seg label{flex-direction:row;cursor:pointer}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg span{padding:7px 14px;border-radius:999px;font:700 14px var(--body);color:var(--muted)}
+  .seg input:checked+span{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+  .seg input:focus-visible+span{outline:2px solid var(--teal)}
+  .saved{font-size:13px;color:var(--tealdk);min-height:20px}
+  .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .pc{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px;background:#fff}
+  .pc h3{margin:0;font-size:17px}.pc p{margin:0;font-size:14px}.pc ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--text)}
+  .pc .btn,.mock .btn{margin-top:auto;align-self:flex-start;min-height:44px}
+  .mock{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+  .tl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .tl li{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+  .tl li b{font:800 14px var(--head);color:var(--ink)}.tl li span{font-size:13.5px}
+  .rules{margin:0;padding-left:18px;font-size:14px}.rules li{margin:3px 0}
+  .warnbox{padding:10px 12px;border-radius:12px;background:var(--coralbg);color:var(--coraldk);font-size:13.5px;margin-top:10px}
+  .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .tb{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;text-align:left;min-height:56px}
+  .tb[aria-expanded=true]{border:2px solid var(--teal);background:var(--tealbg)}
+  .tb .i{font-size:22px}.tb b{display:block;font:700 14.5px var(--head);color:var(--ink)}.tb small{font:500 12.5px var(--arab);color:var(--muted)}
+  .td{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:#fff}
+  .td h3{margin:0 0 4px;font-size:19px}
+  .td .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .td .bx{border-radius:12px;padding:12px 14px;background:var(--bg)}
+  .td .bx h4{margin:0 0 6px;font:800 14px var(--head);color:var(--ink)}.td .bx h4 .ar{font:600 12.5px var(--arab);color:var(--muted)}
+  .td ul,.td ol{margin:0;padding-left:18px;font-size:14px}.td li{margin:3px 0}
+  .td .card2{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;background:#fff;margin-bottom:8px}
+  .td .card2 b{display:block;font-size:14px;color:var(--ink)}
+  .vt{width:100%;border-collapse:collapse;font-size:14px}.vt td{padding:4px 6px;border-bottom:1px solid var(--line)}.vt td.ar{text-align:right;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px}
+  .tip-ar{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--limebg);font-size:14px}
+  .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .go .btn{min-height:44px}
+  .note{font-size:12.5px;color:var(--muted)}
+  /* progress */
+  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .k1{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh-1)}
+  .k1 .k{font:700 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.k1 .k .ar{text-transform:none;letter-spacing:0;margin-left:4px;display:inline-block}
+  .k1 .v{font:800 30px/1.15 var(--head);color:var(--ink);margin-top:4px}.k1 .v small{font:600 14px var(--body);color:var(--muted);margin-left:4px}
+  .k1 .s{font-size:12.5px;color:var(--muted)}
+  .crit{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .cr{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  .cr .k{font:700 13px var(--body);color:var(--muted)}.cr .k .ar{display:block;font-size:12px}
+  .cr b{display:inline-block;font:800 26px var(--head);color:var(--ink);margin:4px 8px 0 0}
+  .cr p{margin:6px 0 0;font-size:13px}
+  .chg{font:700 12px var(--body);padding:1px 7px;border-radius:99px}
+  .chg.up{background:var(--tealbg);color:var(--tealdk)}.chg.down{background:var(--coralbg);color:var(--coraldk)}.chg.same{background:var(--bg);color:var(--muted)}
+  .chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .grid{stroke:#e9ecf3;stroke-width:1}.chart .axis{fill:var(--muted);font:500 11px var(--body);pointer-events:none}
+  .chart .bar{fill:#1a9e8c;pointer-events:none}.chart .bar.mock{fill:#0b7c6d}.chart .bar.on{fill:#0d1526}
+  .chart .hit{fill:transparent;cursor:pointer}.chart .tgt{stroke:#c9461a;stroke-width:2;stroke-dasharray:6 4}.chart .tgtl{fill:#c9461a;font:700 11px var(--body)}
+  .chart .lbl{fill:var(--ink);font:700 11px var(--body);pointer-events:none}
+  .ctip{position:absolute;pointer-events:none;background:var(--night);color:#fff;font:600 12.5px var(--body);padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);z-index:3}
+  .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  details.tv{margin-top:8px;font-size:13px}details.tv summary{cursor:pointer;color:var(--tealdk);font-weight:600}
+  details.tv table{width:100%;border-collapse:collapse;margin-top:6px}details.tv td,details.tv th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+  .hist{display:grid;gap:8px}
+  .hs{border:1px solid var(--line);border-radius:12px;background:#fff}
+  .hs>button{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .hs .dt{font:700 13px var(--body);color:var(--ink);min-width:70px}.hs .ti b{font:700 14px var(--head);color:var(--ink)}.hs .ti small{display:block;color:var(--muted);font-size:12.5px}
+  .hs .ov{font:800 20px var(--head);color:var(--tealdk)}
+  .hs .bd{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13.5px}
+  .hs .bd h4{margin:0 0 4px;font:800 12.5px var(--head);color:var(--ink)}.hs .bd ul{margin:0;padding-left:18px}.hs .bd s{color:var(--coraldk)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .empty{padding:14px;border-radius:12px;background:var(--bg);color:var(--muted);font-size:14px}
+  .disc{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  [hidden]{display:none!important}
+  @media (max-width:980px){.home,.kp,.crit{grid-template-columns:repeat(2,1fr)}.parts{grid-template-columns:1fr}.mock{grid-template-columns:1fr}}
+  @media (max-width:640px){.td .cols,.g2,.hs .bd{grid-template-columns:1fr}.pad{padding:14px}.ih{padding:26px 0 76px}.home{grid-template-columns:1fr 1fr}.hb{min-height:118px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="index.html" aria-label="Nella, Speak English, home"><img src="icon-192.png" alt="" width="38" height="38"><span>Nella<small>Speak English</small></span></a>
+    <nav aria-label="Sections">
+      <a href="index.html">Practise</a><a href="ielts.html" aria-current="page">IELTS</a><a href="programs.html">Programs</a><a href="dashboard.html">Progress</a><a href="plans.html">Plans</a><a href="contact.html">Help</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=full">Start a mock test</a>
+  </div>
+</header>
+
+<section class="ih">
+  <div class="w">
+    <span class="eyebrow">🎓 Nella IELTS Speaking Coach</span>
+    <h1>Practice Speaking. Build Confidence. Achieve Your Target Band.<span class="ar">تدرّب على المحادثة، ابنِ ثقتك، واقترب من درجتك المستهدفة</span></h1>
+    <p>Practise each part with a coach who listens and helps you build your own answers, take a timed mock test with an examiner, and follow your AI-estimated bands over time. · ليست درجة آيلتس رسمية.</p>
+  </div>
+</section>
+
+<main class="w ib" id="main">
+  <section class="card pad" aria-labelledby="homeH">
+    <h2 class="sec" id="homeH">What do you want to do?<span class="ar">ماذا تريد أن تفعل؟</span></h2>
+    <p class="sub">Choose a section. Your target band helps Nella pitch her feedback at the right level.</p>
+    <div class="home" id="home">
+      <a class="hb" href="#practice" data-v="practice"><span class="i" aria-hidden="true">🗣️</span><b>Practice Mode</b><small>One part at a time, with feedback after each answer.</small><span class="ar">تدريب على كل جزء</span></a>
+      <a class="hb" href="#mock" data-v="mock"><span class="i" aria-hidden="true">⏱️</span><b>Full Mock Test</b><small>All three parts, 11–14 minutes, examiner style.</small><span class="ar">اختبار تجريبي كامل</span></a>
+      <a class="hb" href="#topics" data-v="topics"><span class="i" aria-hidden="true">📚</span><b>Topic Trainer</b><small>15 topics with questions, words and ideas.</small><span class="ar">مدرّب المواضيع</span></a>
+      <a class="hb" href="#progress" data-v="progress"><span class="i" aria-hidden="true">📈</span><b>My IELTS Progress</b><small>Your saved bands, mistakes and history.</small><span class="ar">تقدّمي في الآيلتس</span></a>
+    </div>
+    <form class="prof" id="prof" style="margin-top:16px" onsubmit="return false">
+      <label>Target band · الدرجة المستهدفة<select id="target"><option value="">Choose…</option><option>5.0</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option><option value="8.0+">8.0+</option></select></label>
+      <label>Current level, if you know it · مستواك الحالي<select id="current"><option value="">I don't know</option><option>4.0</option><option>4.5</option><option>5.0</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option><option>8.0+</option></select></label>
+      <fieldset><legend>Test module · نوع الاختبار</legend>
+        <div class="seg"><label><input type="radio" name="module" value="academic"><span>Academic</span></label><label><input type="radio" name="module" value="general"><span>General Training</span></label></div>
+      </fieldset>
+      <p class="saved" id="saved" aria-live="polite"></p>
+    </form>
+    <p class="note">The Speaking test is the same for Academic and General Training. · اختبار المحادثة واحد في النوعين.</p>
+  </section>
+
+  <section class="card pad" id="v-practice" aria-labelledby="prH" hidden>
+    <h2 class="sec" id="prH">Practice Mode<span class="ar">وضع التدريب</span></h2>
+    <p class="sub">Nella coaches you: she builds each question on your answer, shows your sentence in a better version, teaches useful expressions and corrects one important mistake at a time.</p>
+    <div class="parts">
+      <div class="pc"><h3>Part 1 · Interview<span class="ar">أسئلة عامة</span></h3><p>Familiar questions about you, with natural follow-ups.</p>
+        <ul><li>Work, studies, hometown, family</li><li>Hobbies, food, travel, technology, daily routine</li><li>Learn to add a reason and an example</li></ul>
+        <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=p1">Practise Part 1</a></div>
+      <div class="pc"><h3>Part 2 · Long turn<span class="ar">بطاقة الموضوع</span></h3><p>A cue card, exactly one minute to prepare with notes, then up to two minutes to talk.</p>
+        <ul><li>Nella never interrupts your talk</li><li>A gentle on-screen warning near the end</li><li>Feedback on your talk afterwards</li></ul>
+        <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=p2">Practise Part 2</a></div>
+      <div class="pc"><h3>Part 3 · Discussion<span class="ar">نقاش</span></h3><p>Deeper questions: explain, compare, analyse, speculate and give examples.</p>
+        <ul><li>Follow-ups adapted to your opinions</li><li>Push for longer, deeper answers</li><li>Useful phrases for giving views</li></ul>
+        <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=p3">Practise Part 3</a></div>
+    </div>
+    <p class="note" style="margin-top:12px">Practice uses your normal Nella minutes. Want a topic? Open the Topic Trainer and press "Practise".</p>
+  </section>
+
+  <section class="card pad" id="v-mock" aria-labelledby="moH" hidden>
+    <h2 class="sec" id="moH">Full Mock Test<span class="ar">اختبار تجريبي كامل</span></h2>
+    <p class="sub">A realistic practice test. Nella acts as the examiner: no teaching, no corrections and no scores until the end. Then you get the full report.</p>
+    <div class="mock">
+      <ol class="tl">
+        <li><b>Part 1</b><span>4–5 minutes: questions about you and familiar topics.</span></li>
+        <li><b>Part 2</b><span>A cue card: 1 minute to prepare (you can make notes), then up to 2 minutes to speak.</span></li>
+        <li><b>Part 3</b><span>4–5 minutes: a deeper discussion linked to your Part 2 topic.</span></li>
+        <li><b>Report</b><span>An estimated band for each of the 4 criteria, your overall band, corrections, better words and a study plan.</span></li>
+      </ol>
+      <div>
+        <ul class="rules"><li>The app keeps the time and moves you between parts.</li><li>Different questions and cue cards each attempt.</li><li>If the call drops, you can continue from the part you were in.</li><li>Speak as you would in the real test: full answers, reasons, examples.</li></ul>
+        <div class="warnbox">A full mock test takes about 14 minutes of your Nella minutes. If you have fewer minutes left today, practise one part instead. · الاختبار الكامل يحتاج حوالي ١٤ دقيقة من دقائقك.</div>
+        <p style="margin:14px 0 0"><a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=full">Start the mock test</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card pad" id="v-topics" aria-labelledby="toH" hidden>
+    <h2 class="sec" id="toH">Topic Trainer<span class="ar">مدرّب المواضيع</span></h2>
+    <p class="sub">Each topic has questions for all three parts, useful words, natural collocations, sentence frames and ideas. Use them to build your own answers: don't memorise full model answers, examiners notice.</p>
+    <div class="tg" id="tg"></div>
+    <div id="td"></div>
+  </section>
+
+  <section class="card pad" id="v-progress" aria-labelledby="pgH" hidden>
+    <h2 class="sec" id="pgH">My IELTS Progress<span class="ar">تقدّمي في الآيلتس</span></h2>
+    <p class="sub">Only from your own saved IELTS sessions with Nella. Nothing is made up. Every band is an AI estimate, not an official IELTS score.</p>
+    <div id="authbox"></div>
+    <div id="pg"><div class="empty">Loading… · جارٍ التحميل…</div></div>
+  </section>
+  <p class="disc">Nella is an AI coach, not an IELTS examiner, and is not connected to IELTS, the British Council, IDP or Cambridge. Estimated bands do not guarantee a result in the real test. · نيلا مدرّبة بالذكاء الاصطناعي وليست مُمتحِنة آيلتس رسمية.</p>
+</main>
+
+<footer class="site">
+  <div class="w">
+    <div><p><b>Nella · Speak English</b></p><p>IELTS Speaking practice with an AI coach. AI-estimated bands, not official scores.</p></div>
+    <div><p><a href="programs.html">Learning programs</a> · <a href="dashboard.html">Progress</a> · <a href="plans.html">Plans</a> · <a href="contact.html">Contact &amp; help</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p></div>
+  </div>
+</footer>
+
+<script src="supabase-2.120.0.js"></script>
+<script src="auth.js?v=20261228a"></script>
+<script src="ielts-topics.js?v=20261231a"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sb = window.supabase ? window.supabase.createClient("https://yqzcvngbpsqzplowzvvk.supabase.co", "sb_publishable_Ri0LwPGxN_uP8N3WB4W8FQ_IYOCxUbY") : null;
+  const IKEY = "nella.ielts.v1", BANDS = ["5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0+"];
+  const CRIT = [["fluency", "Fluency & Coherence", "الطلاقة والترابط"], ["lexical", "Lexical Resource", "المفردات"], ["grammar", "Grammar Range & Accuracy", "القواعد"], ["pronunciation", "Pronunciation", "النطق"]];
+  const fmtDate = d => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const num = b => b == null ? null : parseFloat(String(b));
+  const fb = b => b == null || b === "" || isNaN(parseFloat(b)) ? "–" : parseFloat(b).toFixed(1);
+  let user = null;
+
+  // ---------- views (#practice, #mock, #topics, #progress) ----------
+  const VIEWS = ["practice", "mock", "topics", "progress"];
+  function show() {
+    const h = location.hash.replace("#", ""), v = VIEWS.includes(h) ? h : "practice";
+    VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
+    document.querySelectorAll(".hb").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "true" : "false"));
+    if (v === "progress") loadProgress();
+  }
+  addEventListener("hashchange", () => { show(); $("v-" + (location.hash.replace("#", "") || "practice")).scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+  // ---------- profile: target band, current level, module (this browser, and the account when signed in) ----------
+  let prof = {}; try { prof = JSON.parse(localStorage.getItem(IKEY) || "{}") || {}; } catch {}
+  function fillProf() {
+    $("target").value = prof.target || ""; $("current").value = prof.current || "";
+    document.querySelectorAll("input[name=module]").forEach(r => { r.checked = r.value === (prof.module || "academic"); });
+  }
+  async function saveProf() {
+    prof = { target: $("target").value, current: $("current").value, module: (document.querySelector("input[name=module]:checked") || {}).value || "academic" };
+    try { localStorage.setItem(IKEY, JSON.stringify(prof)); } catch {}
+    let msg = "Saved in this browser. · تم الحفظ.";
+    if (user && sb) { const { error } = await sb.rpc("set_ielts_profile", { p: prof }); msg = error ? "Saved in this browser (not in your account: " + error.message + ")" : "Saved to your account. · تم الحفظ في حسابك."; }
+    $("saved").textContent = msg;
+  }
+  $("prof").addEventListener("change", saveProf);
+  fillProf();
+
+  // ---------- Topic Trainer ----------
+  const T = window.IELTS_TOPICS || [];
+  function renderTopics() {
+    const g = $("tg"); g.innerHTML = "";
+    T.forEach(t => {
+      const b = el("button", "tb"); b.type = "button"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "td");
+      b.append(el("span", "i", t.icon)); const d = el("span"); d.append(el("b", null, t.en), el("small", null, t.ar)); b.append(d);
+      b.onclick = () => { g.querySelectorAll(".tb").forEach(x => x.setAttribute("aria-expanded", x === b ? "true" : "false")); topic(t); };
+      g.append(b);
+    });
+  }
+  function box(title, ar) { const b = el("div", "bx"); const h = el("h4", null, title + " "); h.append(el("span", "ar", ar)); b.append(h); return b; }
+  function topic(t) {
+    const d = $("td"); d.innerHTML = ""; const w = el("div", "td"); w.tabIndex = -1;
+    const h = el("h3", null, t.icon + " " + t.en + " "); h.append(el("span", "ar", t.ar)); w.append(h);
+    const cols = el("div", "cols");
+    const b1 = box("Part 1 questions", "أسئلة الجزء ١"), u1 = el("ul"); t.p1.forEach(q => u1.append(el("li", null, q))); b1.append(u1);
+    const b2 = box("Part 2 cue cards", "بطاقات الجزء ٢"); t.cards.forEach(c => { const k = el("div", "card2"); k.append(el("b", null, c.task)); const u = el("ul"); u.append(el("li", null, "You should say:")); c.pts.forEach(p => u.append(el("li", null, p))); k.append(u); b2.append(k); });
+    const b3 = box("Part 3 discussion", "نقاش الجزء ٣"), u3 = el("ul"); t.p3.forEach(q => u3.append(el("li", null, q))); b3.append(u3);
+    const b4 = box("Useful vocabulary", "مفردات مفيدة"), vt = el("table", "vt"); t.vocab.forEach(([en, ar]) => { const tr = el("tr"); tr.append(el("td", null, en), el("td", "ar", ar)); vt.append(tr); }); b4.append(vt);
+    const b5 = box("Natural collocations", "تراكيب شائعة"), ch = el("div", "chips"); t.coll.forEach(c => ch.append(el("span", null, c))); b5.append(ch);
+    const b6 = box("Sentence frames", "قوالب جمل"), u6 = el("ul"); t.frames.forEach(f => u6.append(el("li", null, f))); b6.append(u6);
+    const b7 = box("Ideas to develop your answer", "أفكار لتطوير إجابتك"), u7 = el("ul"); t.ideas.forEach(f => u7.append(el("li", null, f))); b7.append(u7);
+    cols.append(b1, b2, b3, b4, b5, b6, b7); w.append(cols);
+    const tip = el("p", "tip-ar ar", "💡 " + t.tip_ar); tip.dir = "rtl"; w.append(tip);
+    const go = el("div", "go");
+    [["p1", "Practise Part 1 on this topic"], ["p2", "Practise Part 2"], ["p3", "Practise Part 3"]].forEach(([p, txt]) => { const a = el("a", "btn " + (p === "p1" ? "btn-primary" : "btn-ghost"), txt); a.href = "index.html?mode=ielts&ielts=" + p + "&topic=" + t.id; go.append(a); });
+    w.append(go, el("p", "note", "Use these words and frames to build your own answers. Nella will notice when you use them well."));
+    d.append(w); w.focus({ preventScroll: true }); w.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  renderTopics();
+
+  // ---------- My IELTS Progress (real saved sessions only) ----------
+  let loaded = false;
+  async function loadProgress() {
+    if (loaded || !sb) return; loaded = true;
+    const pg = $("pg"), s = (await sb.auth.getSession()).data.session;
+    if (!s || s.user.is_anonymous) { pg.innerHTML = ""; pg.append(el("div", "empty", "Sign in (above, free) to save and see your IELTS progress. Guest calls are not saved. · سجّل الدخول لحفظ تقدّمك.")); return; }
+    const [ses, mk, voc, pf] = await Promise.all([
+      sb.from("learner_sessions").select("created_at,ielts,duration_sec,corrections,new_vocabulary").eq("mode", "ielts").order("created_at", { ascending: false }).limit(200),
+      sb.from("learner_mistakes").select("pattern,example_wrong,example_right,times_made,status").neq("status", "mastered").order("times_made", { ascending: false }).limit(6),
+      sb.from("learner_vocab").select("word,meaning,first_seen").eq("kind", "learned").order("first_seen", { ascending: false }).limit(12),
+      sb.from("learner_profiles").select("ielts_profile").maybeSingle()]);
+    if (ses.error) { pg.innerHTML = ""; pg.append(el("div", "empty", "Could not load your progress: " + ses.error.message)); return; }
+    if (pf.data && pf.data.ielts_profile && !prof.target) { prof = Object.assign({}, pf.data.ielts_profile); try { localStorage.setItem(IKEY, JSON.stringify(prof)); } catch {} fillProf(); }
+    renderProgress((ses.data || []).filter(r => r.ielts && r.ielts.overall), mk.data || [], voc.data || []);
+  }
+  function renderProgress(S, mistakes, vocab) {
+    const pg = $("pg"); pg.innerHTML = "";
+    if (!S.length) { const e = el("div", "empty", "No saved IELTS sessions yet. Practise a part or take a mock test while signed in, and your bands will appear here. · لا توجد جلسات محفوظة بعد."); const a = el("a", null, " Start now →"); a.href = "#practice"; e.append(a); pg.append(e); return; }
+    const mocks = S.filter(r => r.ielts.session === "mock" || (!r.ielts.session && !r.ielts.part)), last = S[0], lastMock = mocks[0];
+    const kp = el("div", "kp");
+    const k = (t, ar, v, s2) => { const d = el("div", "k1"), kk = el("div", "k", t); kk.append(el("span", "ar", ar)); d.append(kk); const vv = el("div", "v"); vv.append(v); d.append(vv); if (s2) d.append(el("div", "s", s2)); return d; };
+    kp.append(k("Latest mock band", "آخر اختبار كامل", lastMock ? fb(lastMock.ielts.overall) : "–", lastMock ? fmtDate(lastMock.created_at) : "No mock test yet"),
+      k("Target band", "المستهدفة", prof.target || "–", prof.target && lastMock ? gapText(num(lastMock.ielts.overall), num(prof.target)) : "Set it above"),
+      k("Mock tests", "اختبارات كاملة", String(mocks.length), ""), k("Practice sessions", "جلسات تدريب", String(S.length - mocks.length), ""));
+    pg.append(kp);
+    // overall band over time (oldest → newest), target as a reference line
+    const h1 = el("h3", null, "Estimated overall band over time "); h1.append(el("span", "ar", "الدرجة عبر الوقت")); h1.style.margin = "18px 0 6px"; pg.append(h1);
+    const rows = S.slice(0, 12).reverse().map(r => ({ x: fmtDate(r.created_at), v: num(r.ielts.overall), mock: r.ielts.session !== "practice", tip: fmtDate(r.created_at) + " · " + (r.ielts.session === "practice" ? "Practice " + partName(r.ielts.part) : "Mock test") + ": " + fb(r.ielts.overall) }));
+    const cb = el("div"); pg.append(cb); chart(cb, rows, num(prof.target));
+    // criteria: latest vs first
+    const h2 = el("h3", null, "By criterion (latest session) "); h2.append(el("span", "ar", "حسب المعيار")); h2.style.margin = "18px 0 6px"; pg.append(h2);
+    const first = S[S.length - 1], cr = el("div", "crit");
+    CRIT.forEach(([key, en, ar]) => {
+      const d = el("div", "cr"), kk = el("div", "k", en); kk.append(el("span", "ar", ar)); d.append(kk, el("b", null, fb(last.ielts[key])));
+      if (S.length > 1 && last.ielts[key] && first.ielts[key]) { const df = num(last.ielts[key]) - num(first.ielts[key]); d.append(el("span", "chg " + (df > 0 ? "up" : df < 0 ? "down" : "same"), (df > 0 ? "+" : "") + df.toFixed(1) + " since first")); }
+      const imp = last.ielts.improves && last.ielts.improves[key]; if (imp) d.append(el("p", null, "→ " + imp));
+      if (key === "pronunciation") d.append(el("p", "note", "Impression from listening, not measured."));
+      cr.append(d);
+    });
+    pg.append(cr);
+    // areas to improve + mistakes + words
+    const g = el("div", "g2"); g.style.marginTop = "18px";
+    const a1 = el("div"); const ah = el("h3", null, "Areas to improve "); ah.append(el("span", "ar", "ما تحتاج تحسينه")); a1.append(ah);
+    const ul = el("ul"); const imps = last.ielts.improves ? Object.values(last.ielts.improves) : []; (imps.length ? imps : [last.ielts.tip].filter(Boolean)).forEach(x => ul.append(el("li", null, x)));
+    (last.ielts.plan || []).forEach(x => ul.append(el("li", null, "Plan: " + x))); a1.append(ul.childNodes.length ? ul : el("div", "empty", "Nothing saved yet."));
+    const a2 = el("div"); const mh = el("h3", null, "Common grammar mistakes "); mh.append(el("span", "ar", "أخطاء متكررة")); a2.append(mh, el("p", "note", "From all your calls with Nella."));
+    if (mistakes.length) { const u = el("ul"); mistakes.forEach(m => { const li = el("li"); li.append(el("b", null, m.pattern)); if (m.example_wrong && m.example_right) { li.append(" · "); li.append(el("s", null, m.example_wrong), " → " + m.example_right); } li.append(el("small", null, " (" + m.times_made + "×)")); u.append(li); }); a2.append(u); } else a2.append(el("div", "empty", "No open mistakes saved."));
+    g.append(a1, a2); pg.append(g);
+    if (vocab.length) { const vh = el("h3", null, "Vocabulary learned "); vh.append(el("span", "ar", "مفردات تعلّمتها")); vh.style.margin = "18px 0 6px"; const ch = el("div", "chips"); vocab.forEach(v => ch.append(el("span", null, v.word))); pg.append(vh, ch); }
+    // history
+    const hh = el("h3", null, "History "); hh.append(el("span", "ar", "السجلّ")); hh.style.margin = "18px 0 6px"; pg.append(hh);
+    const hs = el("div", "hist"); S.slice(0, 30).forEach(r => hs.append(histRow(r))); pg.append(hs);
+    pg.append(el("p", "disc", "AI Estimated IELTS Speaking Band — Not an Official IELTS Score."));
+  }
+  const partName = p => ({ p1: "Part 1", p2: "Part 2", p3: "Part 3", full: "full test" })[p] || "";
+  function gapText(b, t) { if (b == null || t == null) return ""; const d = t - b; return d <= 0 ? "You have reached it in a mock test" : d.toFixed(1) + " to go"; }
+  function histRow(r) {
+    const i = r.ielts, w = el("div", "hs"), b = el("button"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+    const dt = el("span", "dt", fmtDate(r.created_at)), ti = el("span", "ti"); ti.append(el("b", null, i.session === "practice" ? "Practice · " + partName(i.part) : "Mock test"), el("small", null, CRIT.map(([k, en]) => en.split(" ")[0] + " " + fb(i[k])).join(" · ")));
+    b.append(dt, ti, el("span", "ov", fb(i.overall))); w.append(b);
+    const bd = el("div", "bd"); bd.hidden = true;
+    const sec = (t, items, fmt) => { if (!items || !items.length) return; const d = el("div"); d.append(el("h4", null, t)); const u = el("ul"); items.slice(0, 6).forEach(x => u.append(fmt(x))); d.append(u); bd.append(d); };
+    sec("Strengths", i.strengths ? Object.values(i.strengths) : [], x => el("li", null, x));
+    sec("To improve", i.improves ? Object.values(i.improves) : [], x => el("li", null, x));
+    sec("Corrections", i.corrections, x => { const li = el("li"); li.append(el("s", null, x.said || ""), " → " + (x.better || "")); return li; });
+    sec("Better words", i.vocab, x => el("li", null, (x.said || "") + " → " + (x.better || "")));
+    sec("Study plan", i.plan, x => el("li", null, x));
+    if (i.tip) sec("Next band tip", [i.tip], x => el("li", null, x));
+    if (!bd.childNodes.length) bd.append(el("p", "note", "Only the bands were saved for this session."));
+    w.append(bd); b.onclick = () => { bd.hidden = !bd.hidden; b.setAttribute("aria-expanded", String(!bd.hidden)); };
+    return w;
+  }
+  // one-series bar chart (bands 0–9), mock tests darker, target as a dashed line; hover tooltip and table view
+  function chart(boxEl, rows, target) {
+    const W = 560, H = 200, L = 30, B = 24, Tp = 14, n = rows.length, top = 9, y = v => Tp + (H - Tp - B) * (1 - v / top), bw = Math.min(28, (W - L) / n - 8);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Estimated overall band per session">`;
+    for (let t = 0; t <= 9; t += 3) svg += `<line class="grid" x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+    rows.forEach((r, i) => {
+      const cx = L + (W - L) / n * (i + .5), x = cx - bw / 2, y0 = y(0), y1 = y(r.v || 0), rad = Math.min(4, y0 - y1);
+      svg += `<rect class="hit" x="${cx - (W - L) / n / 2}" y="${Tp}" width="${(W - L) / n}" height="${H - Tp - B}" data-i="${i}"/>`;
+      svg += `<path class="bar${r.mock ? " mock" : ""}" data-i="${i}" d="M${x},${y0} V${y1 + rad} Q${x},${y1} ${x + rad},${y1} H${x + bw - rad} Q${x + bw},${y1} ${x + bw},${y1 + rad} V${y0} Z"/>`;
+      if (n <= 8 || i % 2 === n % 2 || i === n - 1) svg += `<text class="axis" x="${cx}" y="${H - 6}" text-anchor="middle">${r.x}</text>`;
+    });
+    const lr = rows[n - 1]; svg += `<text class="lbl" x="${L + (W - L) / n * (n - .5)}" y="${y(lr.v) - 5}" text-anchor="middle">${fb(lr.v)}</text>`;
+    if (target) svg += `<line class="tgt" x1="${L}" x2="${W}" y1="${y(target)}" y2="${y(target)}"/><text class="tgtl" x="${W}" y="${y(target) - 5}" text-anchor="end">Target ${target}</text>`;
+    svg += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#cfd5e2"/></svg>`;
+    const c = el("div", "chart"); c.innerHTML = svg; const tip = el("div", "ctip"); tip.hidden = true; c.append(tip); boxEl.append(c);
+    c.querySelectorAll(".hit").forEach(hh => { const i = +hh.dataset.i, bar = c.querySelector(`.bar[data-i="${i}"]`);
+      const on = () => { tip.textContent = rows[i].tip; const hb = hh.getBoundingClientRect(), cbb = c.getBoundingClientRect(), bb = bar.getBoundingClientRect(); tip.style.left = (hb.left - cbb.left + hb.width / 2) + "px"; tip.style.top = (bb.top - cbb.top) + "px"; tip.hidden = false; bar.classList.add("on"); };
+      const off = () => { tip.hidden = true; bar.classList.remove("on"); };
+      hh.addEventListener("mouseenter", on); hh.addEventListener("mouseleave", off); hh.addEventListener("click", on); });
+    const lg = el("p", "lg"); const l1 = el("span"); l1.innerHTML = '<i style="background:#0b7c6d"></i>Mock test'; const l2 = el("span"); l2.innerHTML = '<i style="background:#1a9e8c"></i>Practice (one part)'; lg.append(l1, l2); if (target) { const l3 = el("span"); l3.innerHTML = '<i style="background:none;border-top:2px dashed #c9461a;border-radius:0;height:0"></i>Your target'; lg.append(l3); } boxEl.append(lg);
+    const d = el("details", "tv"); d.append(el("summary", null, "Show as table")); const t = el("table"); rows.forEach(r => { const tr = el("tr"); tr.append(el("td", null, r.x), el("td", null, r.mock ? "Mock test" : "Practice"), el("td", null, fb(r.v))); t.append(tr); }); d.append(t); boxEl.append(d);
+  }
+
+  if (sb && window.NellaAuth) { let first = true; NellaAuth.mount($("authbox"), sb, { onUser(u) { user = u && !u.is_anonymous ? u : null; if (first) { first = false; return; } loaded = false; if (location.hash === "#progress") loadProgress(); } }); }
+  if (sb) sb.auth.getSession().then(r => { const u = r.data.session && r.data.session.user; user = u && !u.is_anonymous ? u : null; });
+  show();
+}
+</script>
+</body>
+</html>
