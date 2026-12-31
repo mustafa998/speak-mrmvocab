@@ -291,7 +291,7 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20261231b"></script>
+<script type="module" src="nella-gemini.js?v=20261231c"></script>
 <script src="ielts-bank.js?v=20261230a" defer></script>
 <script src="ielts-topics.js?v=20261231a" defer></script>
 <script src="ielts-flow.js?v=20261231a" defer></script>
@@ -697,7 +697,7 @@
   function cueText(c) { return c.task + " You should say: " + c.pts.join("; ") }
   function ieltsPlan() {
     const P = [], i = ielts, mock = i.part === "full";
-    if (i.p1.length) P.push("PART 1. " + (mock ? "Topics and questions (adapt follow-ups to the learner's answers):" : "Topic ideas (starting points only: follow what the learner says):") + "\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
+    if (i.p1.length) P.push("PART 1. " + (mock ? "Question menu (follow the learner's details first; use these only when a thread is finished):" : "Topic ideas (starting points only: follow what the learner says):") + "\n" + i.p1.map(x => "- " + x.t + ": " + x.q.join(" | ")).join("\n"));
     if (mock || i.part === "p2") P.push("PART 2. Cue card: " + cueText(i.card) + (mock ? "\nRounding-off question after the talk: one short question on the same topic." : ""));
     if (mock || i.part === "p3") P.push("PART 3. Discussion ideas (adapt them to the learner's Part 2 story and opinions), related to the topic \"" + i.card.theme + "\":\n" + (i.card.p3 && i.card.p3.length ? i.card.p3.map(q => "- " + q).join("\n") : "(no questions given: ask 3–4 deeper, more general questions on this topic yourself)"));
     P.push("These questions are ideas, not a script: build each next question on the learner's last answer. Ask them naturally: fix any grammar slip in a written question, and if it offers two versions (with /), ask only one.");
