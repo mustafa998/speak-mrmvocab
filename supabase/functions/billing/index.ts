@@ -8,6 +8,10 @@
 //   POST { "action": "refund", "reason" } signed in -> full refund of the latest payment and immediate
 //        cancellation, within 10 days of that payment, once per learner (10-day money-back guarantee).
 //        The API key also needs: adjustments write, subscriptions write.
+//   POST { "action": "sync_payments", "after" } owner only -> reads all completed payments again from Paddle
+//        into billing_payments { saved, skipped, next }; call again with "after": next until next is null.
+//   Webhook events transaction.completed and adjustment.* save that payment too (what the owner really gets,
+//        after tax, fee and refunds). Turn these events on in the Paddle notification destination.
 //
 // Secrets (Supabase -> Edge Functions -> Secrets), never in the page or the repository:
 //   PADDLE_WEBHOOK_SECRET  the notification destination's secret key
@@ -59,6 +63,50 @@ type PaddleSub = {
   items?: { price?: { billing_cycle?: { interval?: string } } }[];
 };
 
+// ---------- payments ledger (billing_payments, see supabase/profit-report.sql) ----------
+type Totals = { subtotal?: string; tax?: string; total?: string; grand_total?: string; fee?: string | null; earnings?: string | null; currency_code?: string } | null;
+type PaddleTxn = {
+  id: string; status: string; subscription_id?: string | null; billed_at?: string | null; created_at?: string;
+  custom_data?: { user_id?: string } | null; billing_period?: { starts_at?: string; ends_at?: string } | null;
+  details?: { totals?: Totals; adjusted_totals?: Totals; payout_totals?: Totals; adjusted_payout_totals?: Totals };
+};
+const ZERO_DECIMAL = ["JPY", "KRW", "VND", "CLP"];
+// "saved" | "skipped" (not a finished payment of this site); throws when the database refuses
+// deno-lint-ignore no-explicit-any
+async function savePayment(admin: any, t: PaddleTxn) {
+  const paid = t.details?.payout_totals, now = t.details?.adjusted_payout_totals || paid;
+  if (t.status !== "completed" || !t.subscription_id || !paid || !now || paid.earnings == null || now.earnings == null) return "skipped";
+  const { data: known } = await admin.from("voice_plans").select("user_id").eq("provider", "paddle").eq("provider_subscription_id", t.subscription_id).maybeSingle();
+  let uid: string | null = known?.user_id || null;
+  const claimed = t.custom_data?.user_id || "";
+  if (!uid) {
+    if (!/^[0-9a-f-]{36}$/.test(claimed)) return "skipped";            // another product of the same Paddle account
+    const { data: au } = await admin.auth.admin.getUserById(claimed);
+    uid = au?.user?.id || null;                                        // null: the learner deleted their account
+  }
+  const cur = paid.currency_code || "USD", unit = ZERO_DECIMAL.includes(cur) ? 1 : 100;
+  const amount = (v: string | null | undefined) => Number(v || 0) / unit;
+  const left = t.details?.adjusted_totals;                             // what the learner has still paid, after refunds
+  const { error } = await admin.from("billing_payments").upsert({
+    transaction_id: t.id, user_id: uid, subscription_id: t.subscription_id,
+    env: Deno.env.get("PADDLE_ENV") === "sandbox" ? "sandbox" : "live",
+    billed_at: t.billed_at || t.created_at, period_start: t.billing_period?.starts_at || null, period_end: t.billing_period?.ends_at || null,
+    currency: cur, gross: amount(paid.total), tax: amount(paid.tax), fee: amount(paid.fee), net: amount(now.earnings),
+    refunded: !!left && Number(left.total || 0) <= 0 && Number(t.details?.totals?.total || 0) > 0,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "transaction_id" });
+  if (error) throw new Error("payment: " + error.message);
+  return "saved";
+}
+async function fetchPayment(id: string) {
+  const key = Deno.env.get("PADDLE_API_KEY");
+  if (!key) throw new Error("PADDLE_API_KEY is not set");
+  const r = await fetch(`${API()}/transactions/${encodeURIComponent(id)}`, { headers: { "Authorization": "Bearer " + key } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j?.data?.id) throw new Error("transaction " + r.status);
+  return j.data as PaddleTxn;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
@@ -80,6 +128,16 @@ Deno.serve(async (req) => {
     // apply each event once
     const { error: dup } = await admin.from("billing_events").insert({ event_id: ev.event_id, event_type: type, payload: ev });
     if (dup) return json({ ok: true, duplicate: true }, 200, origin);
+    // a payment, a refund or a chargeback: read that payment from Paddle as it is now, and save it
+    const txnId = type === "transaction.completed" ? ev.data?.id : type.startsWith("adjustment.") ? (ev.data as { transaction_id?: string } | undefined)?.transaction_id : null;
+    if (txnId) {
+      try { return json({ ok: true, payment: await savePayment(admin, await fetchPayment(txnId)) }, 200, origin); }
+      catch (e) {                                                     // let Paddle's retry apply it
+        console.warn("billing:", type, String((e as Error)?.message || e));
+        await admin.from("billing_events").delete().eq("event_id", ev.event_id);
+        return json({ error: "payment_not_saved" }, 500, origin);
+      }
+    }
     if (!type.startsWith("subscription.") || !ev.data?.id) return json({ ok: true, ignored: type }, 200, origin);
 
     const s = ev.data;
@@ -131,8 +189,29 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u } = await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!).auth.getUser(jwt);
   if (!u?.user) return json({ error: "Please sign in first." }, 401, origin);
-  let body: { action?: string; reason?: string } = {};
+  let body: { action?: string; reason?: string; after?: string } = {};
   try { body = await req.json(); } catch { /* empty */ }
+
+  if (body.action === "sync_payments") {
+    const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: "Bearer " + jwt } } });
+    const { data: owner } = await asUser.rpc("is_owner");
+    if (owner !== true) return json({ error: "forbidden" }, 403, origin);
+    const key = Deno.env.get("PADDLE_API_KEY");
+    if (!key) return json({ error: "PADDLE_API_KEY is not set" }, 503, origin);
+    let after = /^txn_[a-z0-9]+$/.test(body.after || "") ? body.after! : "", saved = 0, skipped = 0;
+    try {
+      for (let page = 0; page < 5; page++) {                           // 150 payments a call; the page asks again for more
+        const q = new URLSearchParams({ status: "completed", order_by: "id[ASC]", per_page: "30", ...(after ? { after } : {}) });
+        const r = await fetch(`${API()}/transactions?${q}`, { headers: { "Authorization": "Bearer " + key } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !Array.isArray(j?.data)) throw new Error("Paddle answered " + r.status);
+        for (const t of j.data as PaddleTxn[]) (await savePayment(admin, t)) === "saved" ? saved++ : skipped++;
+        if (!j.meta?.pagination?.has_more || !j.data.length) return json({ saved, skipped, next: null }, 200, origin);
+        after = j.data[j.data.length - 1].id;
+      }
+      return json({ saved, skipped, next: after }, 200, origin);
+    } catch (e) { return json({ error: String((e as Error)?.message || e).slice(0, 200), saved }, 502, origin); }
+  }
 
   if (body.action === "portal") {
     const key = Deno.env.get("PADDLE_API_KEY");

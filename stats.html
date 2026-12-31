@@ -45,6 +45,10 @@
   table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
   table.t th,table.t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
   table.t th:first-child,table.t td:first-child{text-align:left}
+  .scroll{overflow-x:auto}
+  table.pt{min-width:820px}table.pt td{vertical-align:top}table.pt small{display:block;color:var(--muted);font-size:11.5px}
+  table.pt tr.lose td{background:var(--coralbg)}table.pt .left{font-weight:700;color:var(--ink)}
+  .btn2{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 14px;font:600 13px var(--body);color:var(--text);cursor:pointer}.btn2:disabled{opacity:.6}
   @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.money{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -60,7 +64,7 @@
   <div class="w">
     <span class="eyebrow">🔒 Owner only</span>
     <h1>Nella stats<span class="ar">إحصائيات نيلا</span></h1>
-    <p>Totals from the database, without names or emails. Your own accounts are left out of learner numbers. Days follow Saudi time. · أرقام إجمالية فقط، بدون حساباتك.</p>
+    <p>Totals from the database. The subscriber table shows shortened emails. Your own accounts are left out of learner numbers. Days follow Saudi time. · بدون حساباتك، والإيميلات مختصرة في جدول المشتركين.</p>
   </div>
 </section>
 
@@ -85,6 +89,16 @@
       <div class="sh">Money (estimate) <span class="ar">المال (تقديري)</span></div>
       <div class="money" id="k2"></div>
       <p class="note" id="mnote"></p>
+    </div>
+
+    <div class="card pad" id="profit">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="sh">Profit per subscriber <span class="ar">ربحية كل مشترك</span></div>
+        <button class="btn2" id="sync">Update from Paddle · تحديث من Paddle</button>
+      </div>
+      <div class="kpis" id="k4" style="margin-top:10px"></div>
+      <div class="scroll" id="ptable"></div>
+      <p class="note" id="pnote" role="status"></p>
     </div>
 
     <div class="card pad">
@@ -181,7 +195,56 @@
     bars($("c2"), $("t2"), S.daily, "signups", "accounts");
   }
 
-  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && S) { P = b.dataset.p; render(); } });
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && S) { P = b.dataset.p; render(); loadProfit(); } });
+
+  // ---- profit per subscriber: measured Gemini tokens and Paddle's own amounts (supabase/profit-report.sql) ----
+  let ask = 0;
+  async function loadProfit() {
+    const mine = ++ask, days = { today: 1, d7: 7, d30: 30, all: null }[P];
+    const { data: R, error } = await sb.rpc("owner_profit_report", { days });
+    if (mine !== ask) return;                                    // another period was chosen meanwhile
+    if (error) { $("k4").innerHTML = ""; $("ptable").innerHTML = ""; $("pnote").textContent = "Could not load the profit report: " + error.message; return; }
+    const label = { today: "last 24 hours", d7: "last 7 days", d30: "last 30 days", all: "all time" }[P], t = R.totals, cv = R.coverage;
+    const k = $("k4"); k.innerHTML = "";
+    kpi(k, "Left after Gemini", "المتبقي بعد Gemini", usd(t.left), label + " · " + usd(t.earned) + " income − " + usd(t.cost) + " Gemini", t.left < 0);
+    kpi(k, "Losing money", "مشتركون بخسارة", num(t.losing), "of " + num(t.people) + " subscribers", t.losing > 0);
+    kpi(k, "Free users and you", "المجانيون وأنت", usd(R.others.cost), "Gemini cost · " + num(R.others.minutes) + " min");
+    const pc = cv.minutes > 0 ? Math.round(100 * cv.measured / cv.minutes) : 0;
+    kpi(k, "Measured minutes", "الدقائق المقيسة", cv.minutes > 0 ? pc + "%" : "–", cv.measured > 0 ? "real cost $" + (cv.measured_cost / cv.measured).toFixed(4) + " a minute" : "the rest is estimated", cv.minutes > 0 && pc < 90);
+    const box = $("ptable"); box.innerHTML = "";
+    if (R.subscribers.length) {
+      const tb = document.createElement("table"); tb.className = "t pt";
+      const cell = (row, tag, text, small, cls) => { const c = document.createElement(tag); c.textContent = text; if (cls) c.className = cls; if (small) { const s = document.createElement("small"); s.textContent = small; c.append(s); } row.append(c); };
+      const h = document.createElement("tr");
+      for (const [en, ar] of [["Subscriber", "المشترك"], ["Plan", "الخطة"], ["Minutes", "الدقائق"], ["Gemini cost", "تكلفة Gemini"], ["Income", "الإيراد الصافي"], ["Left", "المتبقي"], ["Paid, all time", "المدفوع كله"]]) cell(h, "th", en, ar);
+      tb.append(h);
+      for (const r of R.subscribers) {
+        const row = document.createElement("tr"); if (r.left < 0 && !r.owner) row.className = "lose";
+        cell(row, "td", (r.email || "–") + (r.owner ? " (you)" : ""), r.subscription);
+        cell(row, "td", { month: "Monthly", year: "Yearly" }[r.interval] || r.interval || "–", (r.refunded ? "refunded" : r.status || "") + (r.cancelling ? ", cancelling" : ""));
+        cell(row, "td", num(r.minutes), r.minutes > 0 && r.measured_minutes < r.minutes ? num(r.measured_minutes) + " measured" : "");
+        cell(row, "td", usd(r.cost)); cell(row, "td", usd(r.earned), r.other_currency ? "not US dollars!" : "");
+        cell(row, "td", usd(r.left), "", "left"); cell(row, "td", usd(r.paid_total), usd(r.net_total) + " to you · " + num(r.payments) + " payments");
+        tb.append(row);
+      }
+      box.append(tb);
+    } else box.innerHTML = '<p class="note">No subscribers yet. · لا يوجد مشتركون بعد.</p>';
+    $("pnote").textContent = (R.missing_payments ? R.missing_payments + " subscriber(s) have no saved payment: press \"Update from Paddle\". " : "")
+      + (+R.deleted_accounts_earned ? "Income of deleted accounts, not in the table: " + usd(R.deleted_accounts_earned) + ". " : "")
+      + "Income is what Paddle pays you after tax, fees and refunds; a payment is spread evenly over the time it covers. Minutes without measured tokens use an estimated price. Your own accounts are not in the totals. · الإيراد هو ما يصلك من Paddle بعد الضريبة والرسوم والاسترداد، موزعاً على مدة الاشتراك.";
+  }
+  $("sync").addEventListener("click", async () => {
+    const b = $("sync"), text = b.textContent; b.disabled = true; b.textContent = "Updating… · جارٍ التحديث…"; let saved = 0, after = null, bad = null;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      do {
+        const r = await fetch("https://yqzcvngbpsqzplowzvvk.supabase.co/functions/v1/billing", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ action: "sync_payments", after }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); saved += j.saved; after = j.next;
+      } while (after);
+    } catch (e) { bad = e.message || e; }
+    await loadProfit(); b.disabled = false; b.textContent = text;
+    $("pnote").textContent = (bad ? "Paddle update failed: " + bad + ". " : saved + " payments updated from Paddle. ") + $("pnote").textContent;
+  });
 
   (async () => {
     const { data: { session } } = await sb.auth.getSession();
@@ -190,7 +253,7 @@
     }
     const { data, error } = await sb.rpc("owner_stats");
     if (error) { $("gate").innerHTML = /forbidden/.test(error.message) ? "<h2>Owner only</h2><p>This page is only for the site owner. · هذه الصفحة لصاحب الموقع فقط.</p>" : "<h2>Could not load</h2><p>" + error.message.replace(/</g, "&lt;") + "</p>"; return; }
-    S = data; $("gate").hidden = true; $("dash").hidden = false; render();
+    S = data; $("gate").hidden = true; $("dash").hidden = false; render(); loadProfit();
   })();
 }
 </script>
