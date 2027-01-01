@@ -537,6 +537,8 @@
   if (!KIDTOPICS[sel.kid]) sel.kid = "animals";
   if (!IELTS_PARTS[sel.ielts]) sel.ielts = "full";
   { const qm = new URLSearchParams(location.search).get("mode"); if (qm && MODES[qm] && qm !== "kids") { sel.mode = qm; try { localStorage.setItem(MKEY, JSON.stringify(sel)); } catch {} } }
+  // IELTS calls are started from ielts.html (a link with mode=ielts); on the plain home page the tile opens that page
+  if (sel.mode === "ielts" && new URLSearchParams(location.search).get("mode") !== "ielts") sel.mode = "free";
   // from the IELTS Coach page (ielts.html): ?mode=ielts&ielts=full|p1|p2|p3&topic=<topic id>
   const QS = new URLSearchParams(location.search);
   if (sel.mode === "ielts" && IELTS_PARTS[QS.get("ielts")]) { sel.ielts = QS.get("ielts"); try { localStorage.setItem(MKEY, JSON.stringify(sel)); } catch {} }
@@ -577,12 +579,16 @@
       const on = sub.querySelector("[aria-checked=true]"); if (on && sub.scrollWidth > sub.clientWidth) sub.scrollLeft = Math.max(0, on.offsetLeft - sub.offsetLeft - 24);
     }
   }
-  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => { if (convo) return; sel.mode = b.dataset.mode; saveSel(); renderModes(); }));
+  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => {
+    if (convo) return;
+    if (b.dataset.mode === "ielts") { location.href = "ielts.html"; return; }   // IELTS has its own page (Coach, mock test, topics, progress)
+    sel.mode = b.dataset.mode; saveSel(); renderModes();
+  }));
   // arrow keys move between options inside a radio group
   document.addEventListener("keydown", e => {
     const g = e.target.closest && e.target.closest("[role=radiogroup]"); if (!g || !/Arrow(Left|Right|Up|Down)/.test(e.key)) return;
     const bs = [...g.querySelectorAll("[role=radio]")]; const i = bs.indexOf(e.target); if (i < 0) return;
-    e.preventDefault(); const n = bs[(i + (/Right|Down/.test(e.key) ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
+    e.preventDefault(); const n = bs[(i + (/Right|Down/.test(e.key) ? 1 : bs.length - 1)) % bs.length]; n.focus(); if (n.dataset.mode !== "ielts") n.click();   // arrows never leave the page
     const again = [...g.querySelectorAll("[role=radio]")][bs.indexOf(n)]; again && again.focus();
   });
   renderModes();
