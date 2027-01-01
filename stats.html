@@ -78,6 +78,10 @@
         </div>
         <span class="note" id="gen" style="margin:0"></span>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <span class="note" id="since" style="margin:0"></span>
+        <button class="btn2" id="resetStats">Start counting from zero · تصفير العدادات</button>
+      </div>
     </div>
 
     <div class="card pad">
@@ -173,6 +177,9 @@
     const p = S.periods[P], label = { today: "today", d7: "last 7 days", d30: "last 30 days", all: "all time" }[P];
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === P));
     $("gen").textContent = "Updated " + new Date(S.generated_at).toLocaleString();
+    $("since").textContent = S.counting_since
+      ? "Counting since " + new Date(S.counting_since).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ": calls, minutes, costs, income, sign-ups and free tests before then are left out. · العدّ يبدأ من هذا الوقت."
+      : "Counting all data since the site started. · العدّ من بداية الموقع.";
     const k1 = $("k1"); k1.innerHTML = "";
     kpi(k1, "New accounts", "حسابات جديدة", num(p.signups), label + " · " + num(S.registered_total) + " email accounts in total");
     kpi(k1, "Talked with Nella", "تحدّثوا مع نيلا", num(p.active_learners), "people with a call, " + label);
@@ -281,6 +288,15 @@
     } else box.innerHTML = '<p class="note">Nobody has taken the free mock test in this period yet. · لم يأخذ أحد الاختبار المجاني في هذه الفترة بعد.</p>';
     $("tnote").textContent = "Finished means Dr. Sarah's report was saved at the end. Paid after means a live Paddle payment on or after their first free-test call. Your own accounts are left out. Emails are shortened. · أكمل = حُفظ التقرير في النهاية. دفع بعده = دفعة حقيقية بعد أول مكالمة للاختبار المجاني.";
   }
+  // ---- start counting from zero: nothing is deleted; the owner's numbers only count from now (supabase/stats-reset.sql) ----
+  $("resetStats").addEventListener("click", async () => {
+    if (!confirm("Start all counters from zero now?\n\nNothing is deleted. Learners keep their minutes, free tests and history. Only these owner numbers will count from now on.\n\nتصفير كل العدادات من الآن؟ لن يُحذف شيء.")) return;
+    const b = $("resetStats"); b.disabled = true;
+    const { error } = await sb.rpc("owner_reset_stats");
+    if (error) { b.disabled = false; alert("Could not reset: " + error.message); return; }
+    const r = await sb.rpc("owner_stats"); b.disabled = false;
+    if (!r.error) { S = r.data; render(); loadProfit(); loadTrial(); }
+  });
   $("sync").addEventListener("click", async () => {
     const b = $("sync"), text = b.textContent; b.disabled = true; b.textContent = "Updating… · جارٍ التحديث…"; let saved = 0, after = null, bad = null;
     try {
