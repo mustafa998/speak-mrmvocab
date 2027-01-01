@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20270101a">
+<link rel="stylesheet" href="styles.css?v=20270101b">
 </head>
 <body>
 <header class="nav">
@@ -88,7 +88,6 @@
         <div class="pose p-talk"><img src="buddy/talk.webp" alt=""><i class="lid" style="left:29.33%;top:39.40%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:39.14%;width:15.55%;height:14.71%"></i></div>
         <div class="pose p-listen"><img src="buddy/listen.webp" alt=""><i class="lid" style="left:33.60%;top:45.11%;width:14.91%;height:14.71%"></i><i class="lid" style="left:59.71%;top:42.52%;width:14.26%;height:14.71%"></i></div>
         </div></div>
-        <div id="sarahAv"><span class="dr">Dr.</span><span class="ini">S</span><span class="cap" aria-hidden="true">🎓</span></div>
       </div>
       <span class="lbl" id="orbLbl">Tap to talk<small>اضغط للتحدث</small></span>
     </button>
@@ -111,7 +110,7 @@
       <div class="float f3" aria-hidden="true"><small>Arabic hint</small>Delicious <span class="ar">يعني لذيذ</span></div>
       <section class="callcard" aria-label="Call Nella">
         <div class="studio-head">
-          <img src="icon-192.png" alt="" width="42" height="42" id="coachImg"><span id="coachIni" hidden aria-hidden="true">S</span>
+          <img src="icon-192.png" alt="" width="42" height="42" id="coachImg">
           <div><b id="coachName">Nella</b><span id="coachRole">Your English speaking coach</span></div>
           <span class="online"><span class="live" aria-hidden="true"></span>Ready to talk</span>
         </div>
@@ -597,7 +596,18 @@
   if (isSarah()) {
     document.body.classList.add("sarah");
     $("coachName").textContent = "Dr. Sarah"; $("coachRole").textContent = "Your IELTS Speaking teacher & examiner";
-    $("coachImg").hidden = true; $("coachIni").hidden = false;
+    $("coachImg").src = "buddy/ielts-idle-128.webp";
+    // her character: the same poses and movements as Nella's, with her own pictures, and a blink picture
+    const [pIdle, pTalk, pListen] = ["idle", "talk", "listen"].map(k => document.querySelector("#buddy .p-" + k + " img"));
+    pIdle.src = "buddy/ielts-idle.webp"; pTalk.src = "buddy/ielts-talk.webp"; pListen.src = "buddy/ielts-listen.webp";
+    new Image().src = "buddy/ielts-blink.webp";
+    (function blink() {
+      setTimeout(() => {
+        if (orb.dataset.state === "idle" || orb.dataset.state === "connecting") {
+          pIdle.src = "buddy/ielts-blink.webp"; setTimeout(() => { pIdle.src = "buddy/ielts-idle.webp"; blink(); }, 160);
+        } else blink();
+      }, 3000 + Math.random() * 2000);
+    })();
     orb.setAttribute("aria-label", "Start talking with Dr. Sarah");
     $("soundBtn").innerHTML = "🔊 Tap to hear Dr. Sarah<small>اضغط لتسمع صوت د. سارة</small>";
   }
