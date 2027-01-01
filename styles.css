@@ -887,3 +887,10 @@ form#send button{min-height:44px;padding:0 18px;font-size:14px}
 /* ---------- Dr. Sarah, the IELTS teacher (IELTS calls only): her own pictures in Nella's poses ---------- */
 body.sarah #buddy .lid{display:none}
 body.sarah .nella-center #buddy::before{background:radial-gradient(closest-side,rgba(33,184,163,.30),rgba(199,220,60,.10) 70%,transparent)}
+
+/* ---------- the IELTS call inside ielts.html's call window (index.html?mode=ielts&embed=1) ---------- */
+html.embed .nav,html.embed .hero-copy,html.embed .float,html.embed #modes,html.embed #why,html.embed #ideas,html.embed #features,html.embed .closer,html.embed footer.site,html.embed #session .sec-head,html.embed .ielink,html.embed #mydata{display:none!important}
+html.embed .hero .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;max-width:1040px;margin:0 auto;padding:18px 20px 26px!important;gap:24px!important}
+@media (max-width:760px){html.embed .hero .hero-grid{grid-template-columns:minmax(0,1fr)!important;padding:10px 14px 20px!important;gap:16px!important}}
+html.embed #session{padding-top:0!important}
+@media (max-width:760px){html.embed .hero .nella-center{order:-2!important}html.embed .hero .studio-wrap{order:-1!important}}

@@ -148,7 +148,7 @@ PAGES = [
     "desc": "تدرّب على اختبار IELTS Speaking بأجزائه الثلاثة مع ممتحنة ذكاء اصطناعي صوتية: بطاقة الجزء الثاني مع مؤقّت التحضير، ثم تقدير لدرجتك في المعايير الأربعة.",
     "h1": "تدرّب على محادثة الآيلتس كأنك في الاختبار",
     "lead": "في وضع <b>IELTS Speaking</b> تلعب نيلا دور الممتحِنة: تسألك أسئلة الأجزاء الثلاثة بالإنجليزية، تعطيك بطاقة الموضوع مع مؤقّت التحضير والكلام، ثم تعطيك في النهاية تقديراً لدرجتك في المعايير الأربعة مع نصيحة للوصول إلى الدرجة التالية.",
-    "cta": ("ابدأ اختبار آيلتس تجريبياً", "../index.html?mode=ielts"),
+    "cta": ("ابدأ اختبار آيلتس تجريبياً", "../ielts.html?start=full"),
     "sections": [
       ("كيف يجري الاختبار التجريبي؟", [
         "<b>الجزء الأول (٤–٥ دقائق):</b> أسئلة عن نفسك، مثل عملك أو دراستك أو مدينتك، ثم موضوع أو موضوعان عامّان مثل النوم أو السفر أو تطبيقات الجوال.",
@@ -232,7 +232,7 @@ def page(p, all_pages):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=20270101b">
+<link rel="stylesheet" href="../styles.css?v=20270101c">
 <style>
   body{{font-family:var(--arab);direction:rtl}}
   .nav nav{{display:flex;margin-left:0;margin-right:auto}}

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20270101b">
+<link rel="stylesheet" href="styles.css?v=20270101c">
 <style>
   .nav nav{display:flex;margin-left:auto}
   .nav .btn{margin-left:0}
@@ -386,7 +386,7 @@
     const T = S.filter(s => s.ielts && s.ielts.overall != null);
     if (!T.length) {
       const e = el("div", "empty"); e.append("No IELTS practice tests yet. ");
-      const a = el("a", null, "Take a practice test"); a.href = "index.html?mode=ielts"; e.append(a, " · لم تُجرِ اختبار آيلتس تجريبياً بعد."); box.append(e); return;
+      const a = el("a", null, "Take a practice test"); a.href = "ielts.html?start=full"; e.append(a, " · لم تُجرِ اختبار آيلتس تجريبياً بعد."); box.append(e); return;
     }
     const last = T[0].ielts, prev = T[1] && T[1].ielts;
     const top = el("div", "ieTop");

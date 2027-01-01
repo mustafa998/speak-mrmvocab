@@ -24,7 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20270101b">
+<link rel="stylesheet" href="styles.css?v=20270101c">
+<script>
+// IELTS calls live on ielts.html: there this page is loaded inside its call window ("embed").
+// Opened directly (an old link or bookmark), an IELTS call moves to the IELTS page instead of the home page.
+(function () { var q = new URLSearchParams(location.search); if (q.get("mode") !== "ielts") return;
+  if (q.get("embed") !== "1" && window.top === window) { var t = q.get("topic"); location.replace("ielts.html?start=" + encodeURIComponent(q.get("ielts") || "full") + (t ? "&topic=" + encodeURIComponent(t) : "")); return; }
+  document.documentElement.classList.add("embed"); })();
+</script>
 </head>
 <body>
 <header class="nav">
@@ -1028,7 +1035,13 @@
       a.append(btn("Sign in to save your progress", showSignin), el("small", "سجّل الدخول لحفظ تقدّمك"));
     }
   }
+  const EMBED = document.documentElement.classList.contains("embed");
+  if (EMBED) document.addEventListener("click", e => {   // inside the IELTS page's call window: other pages open in the whole tab
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.getAttribute("href").startsWith("#")) return;
+    e.preventDefault(); window.top.location.href = a.href;
+  }, true);
   function showSignin() {
+    if (EMBED && window.parent !== window && window.parent.ieltsSignin) { window.parent.ieltsSignin(); return; }   // the IELTS page signs in with its own box
     const a = $("acct"); a.innerHTML = "";
     const f = el("form"); f.id = "signin";
     const i = el("input"); i.type = "email"; i.required = true; i.autocomplete = "email"; i.placeholder = "Your email"; i.setAttribute("aria-label", "Your email");
@@ -1193,7 +1206,7 @@
     b.append(el("b", msg[0]), el("p", msg[1]), el("p", msg[2], "ar"));
     const row = el("div", null, "mb-row");
     if (info && info.ielts_trial && info.ielts_trial.state === "available") {
-      const t = el("a", "🎓 Take your free IELTS mock test (not counted in your minutes) · اختبار الآيلتس التجريبي المجاني", "btn btn-primary"); t.href = "index.html?mode=ielts&ielts=full"; row.append(t);
+      const t = el("a", "🎓 Take your free IELTS mock test (not counted in your minutes) · اختبار الآيلتس التجريبي المجاني", "btn btn-primary"); t.href = "ielts.html?start=full"; row.append(t);
     }
     if (r === "guest_used") { const si = el("button", "Sign up free · سجّل مجاناً", "btn btn-primary"); si.type = "button"; si.onclick = () => { showSignin(); syncMe(); }; row.append(si); }
     if (r !== "sub_used") { const a = el("a", "⭐ Premium: 20 min a day, coming soon · الاشتراك قريباً", "mb-soon"); a.href = "plans.html"; row.append(a); }

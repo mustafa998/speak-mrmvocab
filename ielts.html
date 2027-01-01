@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20270101b">
+<link rel="stylesheet" href="styles.css?v=20270101c">
 <style>
   .nav nav{display:flex;margin-left:auto}
   .nav .btn{margin-left:0}
@@ -115,6 +115,17 @@
   [hidden]{display:none!important}
   @media (max-width:980px){.home,.kp,.crit{grid-template-columns:repeat(2,1fr)}.parts{grid-template-columns:1fr}.mock{grid-template-columns:1fr}}
   @media (max-width:640px){.td .cols,.g2,.hs .bd{grid-template-columns:1fr}.pad{padding:14px}.ih{padding:26px 0 76px}.home{grid-template-columns:1fr 1fr}.hb{min-height:118px}}
+  /* the call window: Dr. Sarah's call opens here, on this page */
+  #callwrap{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--night)}
+  #callwrap[hidden]{display:none}
+  #callwrap .cbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(10,18,34,.97);border-bottom:1px solid rgba(255,255,255,.1);color:#fff}
+  #callwrap .cbar img{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92)}
+  #callwrap .cbar b{font:700 15px var(--head);flex:1;line-height:1.2}
+  #callwrap .cbar b small{display:block;font:500 12px var(--body,inherit);color:rgba(255,255,255,.7)}
+  #callClose{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+  #callClose:hover{background:rgba(255,255,255,.2)}
+  #callframe{flex:1;width:100%;border:0;background:var(--night)}
+  body.calling{overflow:hidden}
 </style>
 </head>
 <body>
@@ -124,7 +135,7 @@
     <nav aria-label="Sections">
       <a href="index.html">Practise</a><a href="ielts.html" aria-current="page">IELTS</a><a href="programs.html">Programs</a><a href="dashboard.html">Progress</a><a href="plans.html">Plans</a><a href="contact.html">Help</a>
     </nav>
-    <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=full">Start a mock test</a>
+    <a class="btn btn-primary" href="ielts.html?start=full">Start a mock test</a>
   </div>
 </header>
 
@@ -164,13 +175,13 @@
     <div class="parts">
       <div class="pc"><h3>Part 1 · Interview<span class="ar">أسئلة عامة</span></h3><p>Familiar questions about you, with natural follow-ups.</p>
         <ul><li>Work, studies, hometown, family</li><li>Hobbies, food, travel, technology, daily routine</li><li>Learn to add a reason and an example</li></ul>
-        <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=p1">Practise Part 1</a></div>
+        <a class="btn btn-primary" href="ielts.html?start=p1">Practise Part 1</a></div>
       <div class="pc"><h3>Part 2 · Long turn<span class="ar">بطاقة الموضوع</span></h3><p>A cue card, exactly one minute to prepare with notes, then up to two minutes to talk.</p>
         <ul><li>Dr. Sarah never interrupts your talk</li><li>A gentle on-screen warning near the end</li><li>Feedback on your talk afterwards</li></ul>
-        <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=p2">Practise Part 2</a></div>
+        <a class="btn btn-primary" href="ielts.html?start=p2">Practise Part 2</a></div>
       <div class="pc"><h3>Part 3 · Discussion<span class="ar">نقاش</span></h3><p>Deeper questions: explain, compare, analyse, speculate and give examples.</p>
         <ul><li>Follow-ups adapted to your opinions</li><li>Push for longer, deeper answers</li><li>Useful phrases for giving views</li></ul>
-        <a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=p3">Practise Part 3</a></div>
+        <a class="btn btn-primary" href="ielts.html?start=p3">Practise Part 3</a></div>
     </div>
     <p class="note" style="margin-top:12px">Practice uses your normal Nella minutes. In practice Dr. Sarah can give you short Arabic help. Want a topic? Open the Topic Trainer and press "Practise".</p>
   </section>
@@ -189,7 +200,7 @@
         <ul class="rules"><li>The app keeps the time and moves you between parts.</li><li>Different questions and cue cards each attempt.</li><li>If the call drops, you can continue from the part you were in.</li><li>Speak as you would in the real test: full answers, reasons, examples.</li></ul>
         <div class="freebox"><b>🎓 Your first full mock test is free.</b> Sign up free with your email, and your first complete mock test with the band report doesn't use your daily minutes. · أول اختبار تجريبي كامل مجاني لكل حساب، مع تقرير الدرجة، ولا يستهلك دقائقك اليومية.</div>
         <div class="warnbox">After that, a full mock test takes about 14 minutes of your Nella minutes. If you have fewer minutes left today, practise one part instead. · بعد ذلك يحتاج الاختبار الكامل حوالي ١٤ دقيقة من دقائقك.</div>
-        <p style="margin:14px 0 0"><a class="btn btn-primary" href="index.html?mode=ielts&amp;ielts=full">Start the mock test</a></p>
+        <p style="margin:14px 0 0"><a class="btn btn-primary" href="ielts.html?start=full">Start the mock test</a></p>
       </div>
     </div>
   </section>
@@ -217,6 +228,10 @@
   </div>
 </footer>
 
+<div id="callwrap" role="dialog" aria-modal="true" aria-label="IELTS call with Dr. Sarah" hidden>
+  <div class="cbar"><img src="buddy/ielts-idle-128.webp" alt="" width="34" height="34"><b id="callTitle">Dr. Sarah · IELTS<small>د. سارة · الآيلتس</small></b><button type="button" id="callClose">✕ Close · إغلاق</button></div>
+  <iframe id="callframe" title="IELTS call with Dr. Sarah" allow="microphone; autoplay"></iframe>
+</div>
 <script src="supabase-2.120.0.js"></script>
 <script src="auth.js?v=20261228a"></script>
 <script src="ielts-topics.js?v=20261231a"></script>
@@ -284,7 +299,7 @@
     cols.append(b1, b2, b3, b4, b5, b6, b7); w.append(cols);
     const tip = el("p", "tip-ar ar", "💡 " + t.tip_ar); tip.dir = "rtl"; w.append(tip);
     const go = el("div", "go");
-    [["p1", "Practise Part 1 on this topic"], ["p2", "Practise Part 2"], ["p3", "Practise Part 3"]].forEach(([p, txt]) => { const a = el("a", "btn " + (p === "p1" ? "btn-primary" : "btn-ghost"), txt); a.href = "index.html?mode=ielts&ielts=" + p + "&topic=" + t.id; go.append(a); });
+    [["p1", "Practise Part 1 on this topic"], ["p2", "Practise Part 2"], ["p3", "Practise Part 3"]].forEach(([p, txt]) => { const a = el("a", "btn " + (p === "p1" ? "btn-primary" : "btn-ghost"), txt); a.href = "ielts.html?start=" + p + "&topic=" + t.id; go.append(a); });
     w.append(go, el("p", "note", "Use these words and frames to build your own answers. Dr. Sarah will notice when you use them well."));
     d.append(w); w.focus({ preventScroll: true }); w.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -388,6 +403,44 @@
   if (sb && window.NellaAuth) { let first = true; NellaAuth.mount($("authbox"), sb, { onUser(u) { user = u && !u.is_anonymous ? u : null; if (first) { first = false; return; } loaded = false; if (location.hash === "#progress") loadProgress(); } }); }
   if (sb) sb.auth.getSession().then(r => { const u = r.data.session && r.data.session.user; user = u && !u.is_anonymous ? u : null; });
   show();
+
+  // ---------- the call with Dr. Sarah, in a window on this page (the learner never leaves the IELTS page) ----------
+  const PARTS = { full: "Mock test", p1: "Part 1 practice", p2: "Part 2 practice", p3: "Part 3 practice" };
+  const cw = $("callwrap"), cf = $("callframe");
+  function callActive() { try { const o = cf.contentDocument && cf.contentDocument.getElementById("orb"); return !!o && o.dataset.state !== "idle"; } catch { return false; } }
+  function openCall(part, topicId) {
+    part = PARTS[part] ? part : "full";
+    const tp = /^[a-z]{2,20}$/.test(topicId || "") ? topicId : "";
+    cf.src = "index.html?mode=ielts&embed=1&ielts=" + part + (tp ? "&topic=" + tp : "");
+    $("callTitle").firstChild.textContent = "Dr. Sarah · " + PARTS[part] + " ";
+    cw.hidden = false; document.body.classList.add("calling");
+    if (!history.state || !history.state.ieltsCall) history.pushState({ ieltsCall: 1 }, "");
+    setTimeout(() => $("callClose").focus(), 50);
+  }
+  function shut() {
+    cw.hidden = true; document.body.classList.remove("calling"); cf.src = "about:blank";
+    loaded = false; if (location.hash === "#progress") loadProgress();   // new bands show at once
+  }
+  function closeCall() {
+    if (cw.hidden) return;
+    if (callActive() && !confirm("End the call with Dr. Sarah and close? · إنهاء المكالمة والإغلاق؟")) return;
+    if (history.state && history.state.ieltsCall) history.back(); else shut();
+  }
+  addEventListener("popstate", () => {   // the phone's back button closes the call window
+    if (cw.hidden) return;
+    if (callActive() && !confirm("End the call with Dr. Sarah and close? · إنهاء المكالمة والإغلاق؟")) { history.pushState({ ieltsCall: 1 }, ""); return; }
+    shut();
+  });
+  $("callClose").addEventListener("click", closeCall);
+  cw.addEventListener("keydown", e => { if (e.key === "Escape") closeCall(); });
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('a[href^="ielts.html?start="]'); if (!a) return;
+    e.preventDefault(); const q = new URLSearchParams(a.getAttribute("href").split("?")[1]); openCall(q.get("start"), q.get("topic"));
+  });
+  // sign-in asked for inside the call: close it and use this page's sign-in box
+  window.ieltsSignin = () => { if (history.state && history.state.ieltsCall) history.back(); else shut(); location.hash = "#progress"; setTimeout(() => $("authbox").scrollIntoView({ behavior: "smooth", block: "center" }), 150); };
+  // ielts.html?start=full|p1|p2|p3[&topic=..]: open the call window at once (links from other pages)
+  { const q = new URLSearchParams(location.search); if (q.get("start")) { history.replaceState(null, "", location.pathname + location.hash); openCall(q.get("start"), q.get("topic")); } }
 }
 </script>
 <script src="menu.js?v=20270101b" defer></script>

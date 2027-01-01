@@ -49,7 +49,7 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
   // ---------- 1. full mock test ----------
   for (const width of [1280, 390]) {
     const tag = width < 500 ? "phone" : "desktop";
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { width });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { width });
     await call(p);
     ok(await p.evaluate(() => __opts.promptMode) === "ielts_mock", tag + " mock: examiner prompt (ielts_mock) is used");
     const plan = await p.evaluate(() => (__sent.find(x => /IELTS MOCK TEST/.test(x[1])) || [])[1] || "");
@@ -109,7 +109,7 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
     const session = { at: now - 60e3, flow: { kind: "mock", stage: "talk", elapsed: 50, done: [1], at: now - 60e3 },
       plan: { part: "full", p1: [{ t: "Work", q: ["Do you work?"] }], card: { theme: "skills", task: "Describe a skill you learned.", pts: ["a", "b", "c", "and explain why."], p3: ["Why?"] }, topic: "", target: "6.5",
         talk: ["Nella: Your one minute starts now.", "Learner: I learned to drive when I was eighteen."] } };
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { session, dialogs });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { session, dialogs });
     await call(p);
     ok(dialogs.some(d => /Continue your mock test from Part 2/.test(d)), "recovery: offers to continue the mock test from Part 2");
     ok(/continue the mock test from Part 2. Are you ready for your topic/.test(await p.evaluate(() => __opts.overrides && __opts.overrides.agent.firstMessage)), "recovery: Nella's first line continues, it does not restart");
@@ -125,7 +125,7 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
   // ---------- 3. minutes: a mock test with too few minutes left asks first ----------
   {
     const dialogs = [];
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 300, plan: "free" }, dialogs });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { minutes: { remaining_sec: 300, plan: "free" }, dialogs });
     p.removeAllListeners("dialog"); p.on("dialog", d => { dialogs.push(d.message()); d.dismiss().catch(() => {}); });
     await call(p);
     ok(dialogs.some(d => /5 minutes left today/.test(d) && /about 14 minutes/.test(d)), "wallet: warns that a mock test needs about 14 minutes");
@@ -135,7 +135,7 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
   // ---------- 3b. the free mock test for free accounts ----------
   {
     const dialogs = [];
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "available", remaining_sec: 1020 } }, dialogs });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "available", remaining_sec: 1020 } }, dialogs });
     await call(p);
     ok(dialogs.some(d => /free IELTS mock test/.test(d) && /does not use your daily minutes/.test(d)), "free mock test: offered to a free account with no minutes left");
     ok(await p.evaluate(() => __started) === 1 && await p.evaluate(() => __opts.trial) === "ielts_mock", "free mock test: the call starts on the trial, not the daily minutes");
@@ -146,41 +146,41 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
   }
   {
     const dialogs = [];
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "active", remaining_sec: 400 } }, dialogs });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "active", remaining_sec: 400 } }, dialogs });
     await call(p);
     ok(!dialogs.some(d => /free IELTS mock test/.test(d)) && await p.evaluate(() => __opts.trial) === "ielts_mock", "free mock test: a dropped free test goes on without asking again");
     await p.context().close();
   }
   {
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "used" } } });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "used" } } });
     await call(p);
     ok(await p.evaluate(() => __started) === 0 && await p.locator("#minsBox").isVisible(), "free mock test used: no call, the 'no minutes' box shows");
-    ok(await p.locator('#minsBox a[href*="ielts=full"]').count() === 0, "free mock test used: no free-test button");
+    ok(await p.locator('#minsBox a[href*="start=full"]').count() === 0, "free mock test used: no free-test button");
     await p.context().close();
   }
   {
     const p = await page(b, "/index.html?mode=free", { minutes: { remaining_sec: 0, plan: "free", reason: "daily_used", ielts_trial: { state: "available", remaining_sec: 1020 } } });
     await call(p);
-    ok(await p.evaluate(() => __started) === 0 && await p.locator('#minsBox a[href*="ielts=full"]').count() === 1, "no minutes left: the box offers the free IELTS mock test");
+    ok(await p.evaluate(() => __started) === 0 && await p.locator('#minsBox a[href*="start=full"]').count() === 1, "no minutes left: the box offers the free IELTS mock test");
     await p.context().close();
   }
   {
     const dialogs = [];
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 300, plan: "guest", ielts_trial: { state: "none" } }, dialogs });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { minutes: { remaining_sec: 300, plan: "guest", ielts_trial: { state: "none" } }, dialogs });
     await call(p);
     ok(dialogs.some(d => /Sign up free/.test(d) && /first full mock test/.test(d)) && await p.evaluate(() => __started) === 0, "guest: a mock test offers free sign-up for the free test, and starts no call");
     await p.context().close();
   }
   {
     const dialogs = [];
-    const p = await page(b, "/index.html?mode=ielts&ielts=full", { minutes: { remaining_sec: 3600, plan: "subscriber", ielts_trial: { state: "none" } }, dialogs });
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=full", { minutes: { remaining_sec: 3600, plan: "subscriber", ielts_trial: { state: "none" } }, dialogs });
     await call(p);
     ok(await p.evaluate(() => __opts.trial) === undefined && !dialogs.length, "subscriber: normal mock test, no trial and no questions");
     await p.context().close();
   }
   // ---------- 4. Topic Trainer practice ----------
   {
-    const p = await page(b, "/index.html?mode=ielts&ielts=p2&topic=health");
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=p2&topic=health");
     await call(p);
     ok(await p.evaluate(() => __opts.promptMode) === "ielts", "topic practice: coach prompt (ielts)");
     const plan = await p.evaluate(() => (__sent.find(x => /IELTS PRACTICE/.test(x[1])) || [])[1] || "");
@@ -191,7 +191,7 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
   }
   // ---------- 4b. Part 1 and Part 3 practice (no cue card in Part 1) ----------
   for (const part of ["p1", "p3"]) {
-    const p = await page(b, "/index.html?mode=ielts&ielts=" + part);
+    const p = await page(b, "/index.html?mode=ielts&embed=1&ielts=" + part);
     await call(p);
     const plan = await p.evaluate(() => (__sent.find(x => /IELTS PRACTICE/.test(x[1])) || [])[1] || "");
     ok(plan.includes(part === "p1" ? "PART 1." : "PART 3.") && /Single-part practice/.test(plan), part + " practice: Nella gets the plan for this part only");
@@ -221,7 +221,16 @@ const stage = p => p.locator("#ieltsCue .iStage").textContent();
     await p.selectOption("#target", "6.5"); await p.clock.runFor(300);
     ok(await p.evaluate(() => JSON.parse(localStorage.getItem("nella.ielts.v1")).target) === "6.5", tag + " coach page: target band is saved");
     await p.goto(BASE + "/ielts.html#mock"); await p.clock.runFor(500);
-    ok(await p.locator("#v-mock").isVisible() && await p.locator('#v-mock a[href*="ielts=full"]').count() === 1, tag + " coach page: mock test section starts a full test");
+    ok(await p.locator("#v-mock").isVisible() && await p.locator('#v-mock a[href*="start=full"]').count() === 1, tag + " coach page: mock test section starts a full test");
+    await p.locator('#v-mock a[href*="start=full"]').click(); await p.clock.runFor(1500);
+    ok(await p.locator("#callwrap").isVisible() && /\/ielts\.html/.test(p.url()) && /mode=ielts&embed=1&ielts=full/.test(await p.locator("#callframe").getAttribute("src")), tag + " coach page: the mock test opens in a call window on this page");
+    const fr = p.frameLocator("#callframe");
+    await fr.locator("#orb").waitFor({ timeout: 8000 });
+    ok(!(await fr.locator("header.nav").isVisible()) && !(await fr.locator("#modes").isVisible()) && await fr.locator("#orb").isVisible() && /Dr\. Sarah/.test(await fr.locator("#coachName").textContent()), tag + " coach page: the window shows only Dr. Sarah's call, no home page parts");
+    await p.locator("#callClose").click(); await p.clock.runFor(500);
+    ok(!(await p.locator("#callwrap").isVisible()) && /\/ielts\.html#mock$/.test(p.url()), tag + " coach page: Close returns to the IELTS page");
+    await p.goto(BASE + "/index.html?mode=ielts&ielts=p2&topic=health"); await p.clock.runFor(1500);
+    ok(/\/ielts\.html/.test(p.url()) && await p.locator("#callwrap").isVisible() && /ielts=p2&topic=health/.test(await p.locator("#callframe").getAttribute("src")), tag + " coach page: an old home-page IELTS link opens the call on the IELTS page");
     await p.goto(BASE + "/ielts.html#progress"); await p.clock.runFor(1500);
     ok(/Sign in/.test(await p.locator("#pg").textContent()), tag + " coach page: progress asks guests to sign in (no made-up data)");
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tag + " coach page: no sideways scrolling");
