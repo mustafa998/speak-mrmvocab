@@ -198,6 +198,9 @@ PAGES = [
 ]
 
 
+UDEMY_CARD = '<section class="udemy" aria-labelledby="udemyH"><div class="ub" aria-hidden="true">📘</div><div><p class="uk">كورس فيديو على Udemy</p><h2 id="udemyH">الكورس الشامل للمبتدئين في اللغة الإنجليزية</h2><p>إتقان الإنجليزية بسهولة: القواعد، والمفردات، والجمل الجاهزة للاستخدام، بشرح عربي من صانع نيلا. يبدأ معك من الأساسيات، ويناسب من يريد منهجاً واضحاً بالفيديو إلى جانب التدريب على الكلام مع نيلا.</p><ul><li>🎬 ٤١ درساً · ١٠ ساعات</li><li>📅 ٦ أسابيع</li><li>📎 ٧٨ ملفاً للتحميل</li><li>🏅 شهادة إتمام</li></ul><a class="ubtn" href="https://www.udemy.com/course/mrmforenglish/" target="_blank" rel="noopener">شاهد الكورس على Udemy ↗</a><p class="un">يفتح موقع Udemy في نافذة جديدة. الكورس يُشترى من Udemy، وهو منفصل عن اشتراك نيلا.</p></div></section>'
+UDEMY_PAGES = ("index.html", "english-for-beginners.html")
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -216,6 +219,7 @@ def page(p, all_pages):
     faq = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in p["faq"])
     others = "".join(f"<li><a href=\"{o['file'] if o['file'] != 'index.html' else './'}\">{esc(o['h1'])}</a></li>" for o in all_pages if o is not p)
     cta_t, cta_u = p["cta"]
+    udemy = UDEMY_CARD if p["file"] in UDEMY_PAGES else ""
     hreflang = (f'<link rel="alternate" hreflang="ar" href="{SITE}/ar/">\n<link rel="alternate" hreflang="en" href="{SITE}/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/">\n'
                 if p["file"] == "index.html" else "")
     return f"""<!DOCTYPE html>
@@ -270,6 +274,18 @@ def page(p, all_pages):
   .ar-cta .btn{{min-height:50px;font:700 17px var(--arab);padding:0 26px}}
   .ar-cta p{{margin:10px 0 0;color:var(--muted);font-size:14.5px}}
   footer.site p{{font-family:var(--arab)}}
+.udemy{{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:8px 0 34px;padding:24px;border-radius:24px;background:linear-gradient(135deg,#1c1d1f,#2d2f31);color:#fff}}
+.udemy .ub{{width:74px;height:74px;border-radius:20px;display:grid;place-items:center;font-size:38px;background:#a435f0}}
+.udemy h2{{color:#fff;margin:0 0 4px;font-size:22px;line-height:1.35}}
+.udemy .uk{{font:700 12px var(--arab);letter-spacing:.06em;text-transform:uppercase;color:#c0a3ff;margin:0 0 6px}}
+.udemy p{{margin:0 0 10px;color:rgba(255,255,255,.82);line-height:1.6}}
+.udemy ul{{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}}
+.udemy li{{color:#fff;border:0;margin:0;font:600 13px var(--arab);background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px}}
+.udemy a.ubtn{{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;background:#a435f0;color:#fff;text-decoration:none;font:800 15px var(--arab)}}
+.udemy a.ubtn:hover{{background:#8710d8}}
+.udemy a.ubtn:focus-visible{{outline:3px solid #fff;outline-offset:3px}}
+.udemy .un{{font-size:12.5px;color:rgba(255,255,255,.55);margin:10px 0 0}}
+@media (max-width:560px){{.udemy{{grid-template-columns:1fr;padding:20px}}.udemy .ub{{width:58px;height:58px;font-size:30px}}}}
 </style>
 <script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>
@@ -297,6 +313,7 @@ def page(p, all_pages):
 <section class="lst"><h2>{p['bullets_title']}</h2><ul>{bullets}</ul></section>
 {after}
 <section class="faq"><h2>أسئلة شائعة</h2>{faq}</section>
+{udemy}
 <section class="ar-cta"><a class="btn btn-primary" href="{cta_u}">{cta_t}</a><p>بدون تطبيق، من المتصفح مباشرة. وللتدريب أكثر: <a href="../plans.html">اشتراك بريميوم</a> بـ ٢٠ دقيقة يومياً.</p></section>
 <section class="more"><h2>صفحات أخرى قد تهمك</h2><ul>{others}</ul></section>
 </main>
@@ -307,7 +324,7 @@ def page(p, all_pages):
     <p class="legal">عند بدء مكالمة، يُعالَج صوتك والمحادثة بواسطة Google (Gemini) لتشغيل الخدمة.</p>
   </div>
 </footer>
-<script src="../menu.js?v=20270101d" defer></script>
+<script src="../menu.js?v=20270102a" defer></script>
 </body>
 </html>
 """

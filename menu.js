@@ -11,7 +11,8 @@
     ["challenges.html", "🏆", "Challenges", "التحديات"],
     ["dashboard.html", "📈", "My progress", "تقدّمي"],
     ["plans.html", "⭐", "Plans & payment", "الخطط والاشتراك"],
-    ["contact.html", "💬", "Help & contact", "المساعدة والتواصل"]
+    ["contact.html", "💬", "Help & contact", "المساعدة والتواصل"],
+    ["https://www.udemy.com/course/mrmforenglish/", "📘", "My Udemy course", "كورسي على Udemy"]
   ];
   if (ar) items.push(["ar/", "🌐", "Arabic pages", "الصفحات العربية"]);
   var here = location.pathname.split("/").pop() || "index.html";
@@ -42,7 +43,9 @@
   menu.id = "navMenu"; menu.hidden = true; menu.setAttribute("role", "navigation"); menu.setAttribute("aria-label", ar ? "كل الصفحات" : "All pages");
   if (ar) menu.dir = "rtl";
   items.forEach(function (it) {
-    var a = document.createElement("a"); a.href = up + it[0];
+    var ext = /^https:/.test(it[0]);
+    var a = document.createElement("a"); a.href = ext ? it[0] : up + it[0];
+    if (ext) { a.target = "_blank"; a.rel = "noopener"; }
     if (ar ? (it[0] === "ar/" && (here === "" || here === "index.html")) : it[0] === here) a.setAttribute("aria-current", "page");
     var ic = document.createElement("span"); ic.className = "ic"; ic.setAttribute("aria-hidden", "true"); ic.textContent = it[1];
     var t = document.createElement("span");

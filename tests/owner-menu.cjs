@@ -31,7 +31,7 @@ const SES = uid => JSON.stringify({ access_token: "t-" + uid, refresh_token: "r"
     ok(await p.locator("#navMenu .own").evaluate(e => e.hidden), "programs " + tag + ": no owner section");
     await p.context().close();
     const q = await page("/index.html", tier, { phone: true }); await q.click("#navMenuBtn");
-    ok(await q.locator("#navMenu a").filter({ visible: true }).count() === 7 && !(await q.locator("#navMenu .own").isVisible()), "phone " + tag + ": 7 normal links, no owner links");
+    ok(await q.locator("#navMenu a").filter({ visible: true }).count() === 8 && !(await q.locator("#navMenu .own").isVisible()), "phone " + tag + ": 8 normal links (incl. Udemy course), no owner links");
     await q.context().close();
   }
   { const p = await page("/index.html", "owner", { phone: true }); await p.click("#navMenuBtn"); await p.waitForTimeout(300);

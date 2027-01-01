@@ -32,6 +32,20 @@
   if (q.get("embed") !== "1" && window.top === window) { var t = q.get("topic"); location.replace("ielts.html?start=" + encodeURIComponent(q.get("ielts") || "full") + (t ? "&topic=" + encodeURIComponent(t) : "")); return; }
   document.documentElement.classList.add("embed"); })();
 </script>
+<style>
+.udemy{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:8px 0 34px;padding:24px;border-radius:24px;background:linear-gradient(135deg,#1c1d1f,#2d2f31);color:#fff}
+.udemy .ub{width:74px;height:74px;border-radius:20px;display:grid;place-items:center;font-size:38px;background:#a435f0}
+.udemy h2{color:#fff;margin:0 0 4px;font-size:22px;line-height:1.35}
+.udemy .uk{font:700 12px var(--body,system-ui);letter-spacing:.06em;text-transform:uppercase;color:#c0a3ff;margin:0 0 6px}
+.udemy p{margin:0 0 10px;color:rgba(255,255,255,.82);line-height:1.6}
+.udemy ul{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.udemy li{color:#fff;border:0;margin:0;font:600 13px var(--body,system-ui);background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px}
+.udemy a.ubtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;background:#a435f0;color:#fff;text-decoration:none;font:800 15px var(--body,system-ui)}
+.udemy a.ubtn:hover{background:#8710d8}
+.udemy a.ubtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.udemy .un{font-size:12.5px;color:rgba(255,255,255,.55);margin:10px 0 0}
+@media (max-width:560px){.udemy{grid-template-columns:1fr;padding:20px}.udemy .ub{width:58px;height:58px;font-size:30px}}
+</style>
 </head>
 <body>
 <header class="nav">
@@ -279,6 +293,18 @@
     </div>
   </section>
 
+  <section class="udemy" aria-labelledby="udemyH">
+    <div class="ub" aria-hidden="true">📘</div>
+    <div>
+      <p class="uk">Video course on Udemy · كورس فيديو</p>
+      <h2 id="udemyH" lang="ar" dir="rtl">الكورس الشامل للمبتدئين في اللغة الإنجليزية</h2>
+      <p>Learn the grammar, vocabulary and ready-to-use sentences step by step, explained in Arabic by Nella's creator. <span lang="ar" dir="rtl" style="display:block">القواعد والمفردات والجمل الجاهزة للاستخدام، بشرح عربي.</span></p>
+      <ul><li>🎬 41 lessons · 10 hours</li><li>📅 6 weeks</li><li>📎 78 downloadable files</li><li>🏅 Certificate</li></ul>
+      <a class="ubtn" href="https://www.udemy.com/course/mrmforenglish/" target="_blank" rel="noopener">Open the course on Udemy ↗</a>
+      <p class="un">Opens Udemy in a new tab. The course is sold on Udemy, separately from Nella Premium.</p>
+    </div>
+  </section>
+
   <section class="closer" aria-labelledby="closeH">
     <img src="buddy/idle.webp" alt="Nella, the fuzzy green speaking buddy" width="110" height="110" loading="lazy">
     <h2 id="closeH">Ready for your first conversation?</h2>
@@ -290,7 +316,7 @@
 <footer class="site">
   <div class="w">
     <div><p><b>Nella · Speak English</b></p><p>Talk about anything, get kind corrections, and short Arabic hints when you are stuck. For all levels, A1 to C1.</p></div>
-    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="plans.html">Plans</a> · <a href="contact.html">Contact &amp; help</a> · <a href="ar/" lang="ar" hreflang="ar">بالعربي</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
+    <div><p>Use Chrome, Edge or Safari, and headphones if you can.</p><p><a href="programs.html">Learning programs</a> · <a href="https://www.udemy.com/course/mrmforenglish/" target="_blank" rel="noopener">Udemy course</a> · <a href="challenges.html">Challenges</a> · <a href="dashboard.html">My progress</a> · <a href="plans.html">Plans</a> · <a href="contact.html">Contact &amp; help</a> · <a href="ar/" lang="ar" hreflang="ar">بالعربي</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html" class="ar">سياسة الخصوصية</a></p></div>
     <p class="legal">By starting a call you agree that your voice and the conversation are processed by Google (Gemini) to run this service.</p>
   </div>
 </footer>
@@ -1563,6 +1589,6 @@
   });
 }
 </script>
-<script src="menu.js?v=20270101d" defer></script>
+<script src="menu.js?v=20270102a" defer></script>
 </body>
 </html>
