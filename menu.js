@@ -9,7 +9,6 @@
     ["programs.html", "📚", "Programs", "البرامج"],
     ["ielts.html", "🎓", "IELTS Speaking", "محادثة الآيلتس"],
     ["challenges.html", "🏆", "Challenges", "التحديات"],
-    ["pronunciation.html", "🔊", "Pronunciation", "النطق"],
     ["dashboard.html", "📈", "My progress", "تقدّمي"],
     ["plans.html", "⭐", "Plans & payment", "الخطط والاشتراك"],
     ["contact.html", "💬", "Help & contact", "المساعدة والتواصل"]

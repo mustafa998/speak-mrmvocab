@@ -454,15 +454,16 @@
     fromLevel(card("Comprehension", "الفهم"), "comprehension");
     // pronunciation: only judged scores from real speech analysis (Azure); listening quiz shown apart
     const PA = D.pron || [], judged = PA.filter(x => x.kind === "speak" && x.judged && x.accuracy != null), heard = PA.filter(x => x.kind === "listen");
-    const pr = card("Pronunciation", "النطق", !judged.length);
-    if (judged.length) {
+    // the Pronunciation page was removed: the card shows only for learners who practised there before
+    const pr = PA.length ? card("Pronunciation", "النطق", !judged.length) : null;
+    if (pr && judged.length) {
       const avg = a => a.reduce((x, y) => x + Number(y.accuracy), 0) / a.length;
       const m = el("div", "meas"); const a1 = el("div"); a1.append(el("b", null, String(Math.round(avg(judged.slice(0, 10))))), el("span", null, "sound accuracy (out of 100)")); m.append(a1); pr.append(m);
       if (judged.length >= 10) { const ch = change(avg(judged.slice(0, 5)), avg(judged.slice(5, 10)), "accuracy"); if (ch) { const p = el("p", "note"); p.append(ch, " last 5 vs 5 before"); pr.append(p); } }
       else pr.append(el("p", "note", "A trend needs 10 judged recordings (you have " + judged.length + ")."));
       pr.append(el("div", "src", "Source: Azure pronunciation assessment of your " + judged.length + " clear recordings (unclear ones are not scored)."));
-    } else pr.append(el("p", "note", "No pronunciation score yet. Scores come only from real speech analysis of clear recordings in Pronunciation practice. · لا توجد درجة نطق بعد."));
-    if (heard.length) pr.append(el("p", "note", "Listening quiz (hearing the difference, not pronunciation): " + heard.filter(x => x.correct).length + " of " + heard.length + " right."));
+    } else if (pr) pr.append(el("p", "note", "No pronunciation score from your earlier practice. · لا توجد درجة نطق من تدريبك السابق."));
+    if (pr && heard.length) pr.append(el("p", "note", "Listening quiz (hearing the difference, not pronunciation): " + heard.filter(x => x.correct).length + " of " + heard.length + " right."));
   }
 
   // ---------- mistakes ----------
@@ -605,6 +606,6 @@
   { let first = true; NellaAuth.mount($("authbox"), sb, { onUser() { if (first) { first = false; return; } location.reload(); } }); }
 }
 </script>
-<script src="menu.js?v=20270101a" defer></script>
+<script src="menu.js?v=20270101b" defer></script>
 </body>
 </html>

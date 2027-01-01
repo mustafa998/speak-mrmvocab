@@ -1,4 +1,4 @@
-// Shared sign-in box for Nella pages (pronunciation, programs, dashboard).
+// Shared sign-in box for Nella pages (programs, dashboard).
 // One Supabase session is stored in this browser for the whole site, so signing in on any page
 // signs you in on every page, and signing out anywhere signs you out everywhere.
 //   NellaAuth.mount(element, supabaseClient, { onUser(user) })
