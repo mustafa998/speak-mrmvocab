@@ -294,6 +294,7 @@ def page(p, all_pages):
     <p class="legal">عند بدء مكالمة، يُعالَج صوتك والمحادثة بواسطة Google (Gemini) لتشغيل الخدمة.</p>
   </div>
 </footer>
+<script src="../menu.js?v=20270101a" defer></script>
 </body>
 </html>
 """
