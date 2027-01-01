@@ -1,6 +1,5 @@
 // Nella unit tests: no network, no browser.  Run:  node tests/unit.cjs
-// Covers: the 5 learning programs' content, points/streaks/challenges (game.js),
-// and the pronunciation judge (pron-assess) refusing to score unclear audio.
+// Covers: the 5 learning programs' content, points/streaks/challenges (game.js).
 const fs = require("fs"), path = require("path");
 const KEYS = {};
 for (const m of require("fs").readFileSync(require("path").join(__dirname, "../supabase/exercise-keys.sql"), "utf8").matchAll(/\('([a-z0-9-]+)','([a-z0-9-]+)','\{([0-9,]+)\}','\{([0-9,]+)\}'\)/g))
@@ -73,22 +72,5 @@ D.sessions.push({ created_at: at(0, 18), kind: "practice", mode: "challenge", le
 ok(G.newMilestones("u", G.compute(D, now)).length === 1, "milestones: a new 30-day day is celebrated once");
 const E = G.compute({ sessions: [], levels: [], progress: [], game: {}, words: 0 }, now);
 ok(E.points === 0 && E.streak.cur === 0, "new learner: 0 points, no streak (nothing invented)");
-
-// ---------- pronunciation judge (pron-assess) ----------
-let src = fs.readFileSync(path.join(ROOT, "supabase/functions/pron-assess/index.ts"), "utf8");
-let code = src.slice(src.indexOf("const SOUND_OF"), src.indexOf("function cors")) + src.slice(src.indexOf("// Azure returns scores"), src.indexOf("function wavSeconds"));
-code = code.replace(/export /g, "").replace(/: Record<string, string>/g, "").replace(/\((\w+): any\)/g, "($1)").replace(/(\w+): (string|number|any)([,)])/g, "$1$3").replace(/: any\[\]/g, "").replace(/ as any/g, "");
-const judge = new Function(code + "; return judge;")();
-const ph = (p, a, nb) => ({ Phoneme: p, PronunciationAssessment: { AccuracyScore: a, NBestPhonemes: nb ? [{ Phoneme: nb, Score: 90 }, { Phoneme: p, Score: 40 }] : [{ Phoneme: p, Score: 95 }] } });
-const word = (w, a, err, phs) => ({ Word: w, PronunciationAssessment: { AccuracyScore: a, ErrorType: err }, Phonemes: phs });
-const res = (words, comp = 100) => ({ RecognitionStatus: "Success", NBest: [{ Confidence: 0.9, Display: "x", PronunciationAssessment: { AccuracyScore: 80, FluencyScore: 90, CompletenessScore: comp, PronScore: 82 }, Words: words }] });
-const clear = judge("ship", res([word("ship", 95, "None", [ph("ʃ", 97), ph("ɪ", 93), ph("p", 96)])]), 0.8);
-ok(clear.judged && !(clear.problems || []).length, "pronunciation: clear word is scored with no problems");
-const weak = judge("ship", res([word("ship", 52, "Mispronunciation", [ph("ʃ", 97), ph("ɪ", 31, "i"), ph("p", 96)])]), 0.8);
-ok(weak.problems && weak.problems.length === 1 && weak.problems[0].phoneme === "ɪ", "pronunciation: only the weak sound (ɪ, heard as i) is reported");
-ok(judge("ship", { RecognitionStatus: "InitialSilenceTimeout" }, 2).judged === false, "pronunciation: silence is not scored");
-ok(judge("ship", res([]), 0.1).judged === false, "pronunciation: too-short audio is not scored");
-ok(judge("Nice to meet you.", res([word("nice", 90, "None", []), word("to", 0, "Omission", []), word("meet", 88, "None", []), word("you", 90, "None", [])], 75), 1.5).judged === false,
-  "pronunciation: unclear/incomplete sentence is not given a score");
 
 console.log(`\nunit: ${pass} passed, ${fail} failed`); if (fail) { console.log("Failed:\n- " + failed.join("\n- ")); process.exit(1); }

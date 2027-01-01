@@ -505,7 +505,7 @@ end $$;
 revoke all on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(), public.delete_my_learning_data() from public, anon;
 grant execute on function public.save_level_report(jsonb), public.record_session(jsonb), public.get_learner_context(), public.delete_my_learning_data() to authenticated;
 -- ---------- Pronunciation practice ----------
--- speak rows are written only by the pron-assess server function (real Azure pronunciation assessment);
+-- speak rows were written only by the pron-assess server function (real Azure pronunciation assessment; retired with the Pronunciation page);
 -- listen / stress rows are the learner's own quiz answers, saved through save_pron_practice.
 create table if not exists public.learner_pron_attempts (
   id bigserial primary key,
