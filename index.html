@@ -298,7 +298,7 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20270101a"></script>
+<script type="module" src="nella-gemini.js?v=20270101z"></script>
 <script src="ielts-bank.js?v=20261230a" defer></script>
 <script src="ielts-topics.js?v=20261231a" defer></script>
 <script src="ielts-flow.js?v=20261231a" defer></script>
@@ -685,14 +685,18 @@
     const p = (window.PROGRAMS || []).find(x => x.id === pid); const l = p && p.lessons.find(x => x.id === lid);
     if (!p || !l) return null;
     const n = p.lessons.indexOf(l) + 1, total = p.lessons.length - 1;
-    const plan = ["Program: " + p.title + " (level " + p.level + ").",
+    const zero = p.id === "zero";   // English from Zero: Nella teaches Arabic-first (see ZERO_TEACHING in the engine)
+    const plan = [...(zero ? ["Teaching style: ZERO_BEGINNER (the learner may know no English; lesson " + n + " of " + total + ")"] : []),
+      "Program: " + p.title + " (level " + p.level + ").",
       l.final ? "FINAL ASSESSMENT of the program." : "Lesson " + n + " of " + total + ": " + l.t + ".",
       "Aim: " + l.aim, (l.final ? "Covers: " : "Language focus: ") + l.focus];
     if (l.final) plan.push("Program objectives to check:\n" + p.objectives.map(o => "- " + o).join("\n"));
     if (l.vocab.length) plan.push("Vocabulary (word – Arabic meaning): " + l.vocab.map(([e, a]) => e + " – " + a).join("; "));
     plan.push((l.final ? "Assessment tasks:\n" : "Speaking activities:\n") + l.speak.map((x, i) => (i + 1) + ". " + x).join("\n"));
     return { p, l, n, total, key: p.id + "." + l.id, plan: plan.join("\n"),
-      opener: l.final ? "Hi! I'm Nella. This is your final assessment for " + p.title + ". I'll give you a few speaking tasks, and you just answer naturally. Are you ready?"
+      opener: zero ? (l.final ? "أهلاً! أنا نيلا. هذا هو التقييم النهائي لبرنامج الإنجليزية من الصفر. سأعطيك مهام قصيرة، وأنت تجيب بما تعرف، ولا بأس بالإجابات القصيرة. هل أنت جاهز؟"
+                                : "أهلاً! أنا نيلا، معلّمتك. درس اليوم: " + l.ar + ". سنتعلّم كلمات قليلة خطوة بخطوة، وأنت فقط تكرّر بعدي. هل أنت جاهز؟")
+            : l.final ? "Hi! I'm Nella. This is your final assessment for " + p.title + ". I'll give you a few speaking tasks, and you just answer naturally. Are you ready?"
                       : "Hi! I'm Nella, your teacher today. Our lesson is: " + l.t + ". " + l.aim + " Are you ready to start?" };
   })();
   if (LESSON) {

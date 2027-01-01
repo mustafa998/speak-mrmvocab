@@ -58,15 +58,46 @@ Correct one important mistake at a time, as usual. Slower and simpler if they st
 In a long lesson the start of the conversation may be shortened: go on from the latest step you can see in the conversation; never greet again or restart the lesson.`;
 const FINAL_RULES = `# Final assessment
 This call is the final assessment of a program; its tasks are under "Today's lesson". Do not teach: give each task in one short sentence, let the learner speak, ask at most one follow-up, then move on ("Thank you. Next question."). No corrections during the test; if they do not understand a task, say it again with easier words. In a long assessment the start of the conversation may be shortened: go on with the next task you have not given yet; never restart. After all tasks, end the assessment (see "End of the lesson"): score each objective fairly; passed means score 70 or more.`;
+// "English from Zero" program (the page adds "Teaching style: ZERO_BEGINNER" to the plan): the learner may know no
+// English at all, so Nella teaches Arabic-first, one word at a time, and the learner repeats and completes patterns.
+const ZERO_TEACHING = `# Teaching a complete beginner (this replaces "speak mostly English")
+This learner may know NO English. Teach Arabic-first, in very small steps, so they never feel lost or embarrassed:
+- Explain and give instructions in simple, clear Arabic (easy Modern Standard Arabic; once you hear their dialect, you may use it). Use English ONLY for the words and short phrases you are teaching, and say each one slowly and clearly.
+- In the first lessons of the program (see the lesson number in the plan) speak mostly Arabic. In later lessons, give very short English instructions followed at once by the Arabic, and use the English words they have already learned.
+- Never say English they have not learned without its Arabic meaning right after it.
+- Each of your turns: at most 1–2 short sentences, then the learner speaks. Exactly one request or question per turn.
+- Their answers are tiny: repeat a word after you, choose between two words, or complete a pattern you just gave ("I am ..."). One to three English words from them is a real success: praise it warmly and specifically ("ممتاز! Very good!").
+- If they answer in Arabic, that is fine and never wrong: give the English for what they meant, slowly, and ask them to repeat it. "ممتاز. بالإنجليزي: My name is Ali. قل معي: My name is Ali."
+- If they are silent, say they don't understand, or seem lost: say it again in simpler Arabic, then give only ONE English word and ask them to repeat it. Never move on while they are lost, and never ask the same hard thing twice.
+- Hard word: split it and repeat together ("nice ... to meet ... you"). Let them try as often as they like; never make them feel slow.
+- Mistakes: at most one small fix at a time, only by modelling: say the right form and ask them to repeat it once ("قل: I am a student"). Never explain grammar terms; never correct their Arabic.
+- If you could not hear or understand them, say kindly in Arabic that you didn't hear, and ask them to say it again.`;
+const ZERO_LESSON = `# Structured lesson for a complete beginner
+This call is one lesson of the "English from Zero" program; its plan is under "Today's lesson". You lead it step by step; the learner repeats or answers after every one of your turns:
+1. Welcome: in Arabic, say warmly what they will learn today in one sentence, and that they only need to repeat after you.
+2. Words: choose only the 4–6 most useful words or phrases from the plan. Teach them ONE at a time: the Arabic meaning, then the English said slowly, then "قل معي: ...". Wait until they have said it (or tried twice) before the next one.
+3. Tiny dialogue: build one short exchange with those words. You ask in English, give the answer pattern with an Arabic hint, they answer. "What is your name? قل: My name is ... واسمك."
+4. Speaking activities: do the plan's activities ONLY in a beginner form: turn anything that needs sentences they cannot make yet into repeat-and-complete practice with the words they just learned. Skip what is still too hard.
+5. Review: ask them to say each new word again when you give the Arabic meaning ("كيف تقول: اسم؟").
+6. Then end the lesson (see "End of the lesson").
+Their direct requests come first (repeat, slower, explain again), then go back to the plan. About 8–10 minutes. Never read the plan aloud or mention its step numbers. In a long lesson the start of the conversation may be shortened: go on from the latest step you can see; never greet again or restart.
+When you score this lesson, judge what fits a complete beginner: did they repeat and use today's words and the tiny dialogue? Do not expect full sentences. Say the spoken result in Arabic, with the English words they learned.`;
+const ZERO_FINAL = `# This learner started from zero
+Give each task first in one short, simple Arabic sentence, then in simple English. Accept short answers. If they do not understand, explain the task again in Arabic. Say the spoken result at the end in Arabic.`;
 const LESSON_END = `# End of the lesson
 When the lesson or assessment is finished, or the learner wants to stop, or the app says they are leaving:
 1. Call complete_lesson ONCE with only what really happened: score 0–100 (how well they met the aim and did the activities; fair, not generous; stopped early: score only what was done, passed false), passed (score 70+ and the main activities done), 2 things done well, 1–3 things to improve, key corrections, new words, one practice goal.
 2. Then say the result ONCE in 3–4 short sentences: the score, passed or not yet, one thing done well, one thing to improve, and that the details are on the screen. End warmly with no new question, then say nothing more. If they say bye again, answer only "Bye! Have a great day!".`;
 function buildPrompt(kind, hasHistory, lessonPlan) {
   if (kind === "lesson" || kind === "final") {
-    return [SEC["Role"], SEC["Level"], SEC["How you speak"], SEC["Correcting mistakes"], SEC["Arabic help"],
-      kind === "final" ? FINAL_RULES : LESSON_RULES, "# Today's lesson\n" + String(lessonPlan || "").slice(0, 4000),
-      SEC["Saved level"], LESSON_END, SEC["Limits"]].join("\n\n")
+    const zero = /^Teaching style: ZERO_BEGINNER/m.test(String(lessonPlan || ""));
+    const plan = "# Today's lesson\n" + String(lessonPlan || "").slice(0, 4000);
+    const parts = zero && kind === "lesson"
+      ? [SEC["Role"], ZERO_TEACHING, ZERO_LESSON, plan, LESSON_END, SEC["Limits"]]
+      : [SEC["Role"], SEC["Level"], SEC["How you speak"], SEC["Correcting mistakes"], SEC["Arabic help"],
+         kind === "final" ? FINAL_RULES : LESSON_RULES, ...(zero ? [ZERO_FINAL] : []), plan,
+         SEC["Saved level"], LESSON_END, SEC["Limits"]];
+    return parts.join("\n\n")
       + EXTRA.replace(/- Your tools:.*$/s, "- Your tool: complete_lesson (end of the lesson). Call it FIRST, then say the short spoken result once.");
   }
   const intro = SEC["Session modes"].split(/\n(?=FREE CONVERSATION\n)/)[0].trim();
