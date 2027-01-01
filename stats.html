@@ -101,6 +101,14 @@
       <p class="note" id="pnote" role="status"></p>
     </div>
 
+    <div class="card pad" id="trial">
+      <div class="sh">Free IELTS mock test <span class="ar">اختبار الآيلتس التجريبي المجاني</span></div>
+      <div class="kpis" id="k5"></div>
+      <p class="note" id="tcmp"></p>
+      <div class="scroll" id="ttable"></div>
+      <p class="note" id="tnote" role="status"></p>
+    </div>
+
     <div class="card pad">
       <div class="sh">Subscriptions and emails <span class="ar">الاشتراكات والإيميلات</span></div>
       <div class="kpis" id="k3"></div>
@@ -195,7 +203,7 @@
     bars($("c2"), $("t2"), S.daily, "signups", "accounts");
   }
 
-  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && S) { P = b.dataset.p; render(); loadProfit(); } });
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && S) { P = b.dataset.p; render(); loadProfit(); loadTrial(); } });
 
   // ---- profit per subscriber: measured Gemini tokens and Paddle's own amounts (supabase/profit-report.sql) ----
   let ask = 0;
@@ -233,6 +241,46 @@
       + (+R.deleted_accounts_earned ? "Income of deleted accounts, not in the table: " + usd(R.deleted_accounts_earned) + ". " : "")
       + "Income is what Paddle pays you after tax, fees and refunds; a payment is spread evenly over the time it covers. Minutes without measured tokens use an estimated price. Your own accounts are not in the totals. · الإيراد هو ما يصلك من Paddle بعد الضريبة والرسوم والاسترداد، موزعاً على مدة الاشتراك.";
   }
+  // ---- the free IELTS mock test: who took it, finished it and paid after it (supabase/trial-funnel.sql) ----
+  let askT = 0;
+  const pct = (a, b) => b > 0 ? Math.round(100 * a / b) + "%" : "–";
+  async function loadTrial() {
+    const mine = ++askT, days = { today: 1, d7: 7, d30: 30, all: null }[P];
+    const { data: T, error } = await sb.rpc("owner_trial_funnel", { days });
+    if (mine !== askT) return;
+    const k = $("k5"); k.innerHTML = ""; $("ttable").innerHTML = ""; $("tcmp").textContent = "";
+    if (error) { $("tnote").textContent = "Could not load the free test report: " + error.message; return; }
+    const label = { today: "last 24 hours", d7: "last 7 days", d30: "last 30 days", all: "all time" }[P];
+    kpi(k, "Started", "بدأوا الاختبار", num(T.started), label + " · " + num(T.talked) + " talked 1 min or more");
+    kpi(k, "Finished", "أكملوا وأخذوا التقرير", num(T.finished), pct(T.finished, T.started) + " of those who started");
+    kpi(k, "Paid after it", "دفعوا بعده", num(T.paid), pct(T.paid, T.started) + " of those who started · " + num(T.active_now) + " subscribed now" + (T.refunded ? " · " + num(T.refunded) + " refunded" : ""));
+    kpi(k, "Average time", "متوسط المدة", T.avg_minutes == null ? "–" : T.avg_minutes + " min", "a full test is about 11–14 min");
+    kpi(k, "Can still take it", "يحق لهم الاختبار", num(T.available_now), "confirmed free accounts that have not used it");
+    const c = T.compare;
+    if (c.accounts_trial + c.accounts_no_trial > 0)
+      $("tcmp").textContent = "New confirmed accounts in this period: of those who took the free test, " + num(c.paid_trial) + " of " + num(c.accounts_trial) + " paid (" + pct(c.paid_trial, c.accounts_trial) + "); of those who did not, "
+        + num(c.paid_no_trial) + " of " + num(c.accounts_no_trial) + " paid (" + pct(c.paid_no_trial, c.accounts_no_trial) + ")." + (c.accounts_trial < 20 ? " Too few people yet to tell if the free test makes the difference." : "")
+        + " · من أخذ الاختبار المجاني ودفع، مقارنة بمن لم يأخذه.";
+    const box = $("ttable");
+    if (T.recent.length) {
+      const tb = document.createElement("table"); tb.className = "t";
+      const cell = (row, tag, text, small) => { const x = document.createElement(tag); x.textContent = text; if (small) { const sm = document.createElement("small"); sm.textContent = small; x.append(document.createElement("br"), sm); } row.append(x); };
+      const h = document.createElement("tr");
+      for (const [en, ar] of [["Learner", "المتعلّم"], ["Started", "البداية"], ["Minutes", "الدقائق"], ["Finished", "أكمل"], ["Paid after", "دفع بعده"]]) cell(h, "th", en, ar);
+      tb.append(h);
+      for (const r of T.recent) {
+        const row = document.createElement("tr");
+        cell(row, "td", r.email || "–");
+        cell(row, "td", new Date(r.first_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), r.calls > 1 ? r.calls + " calls (reconnected)" : "");
+        cell(row, "td", String(r.minutes));
+        cell(row, "td", r.finished ? "Yes" : "No", r.finished && r.overall ? "band " + r.overall + " (AI estimate)" : "");
+        cell(row, "td", r.paid ? "Yes" : "No", r.paid ? (r.refunded ? "refunded" : r.active_now ? "subscribed now" : "not active now") : "");
+        tb.append(row);
+      }
+      box.append(tb);
+    } else box.innerHTML = '<p class="note">Nobody has taken the free mock test in this period yet. · لم يأخذ أحد الاختبار المجاني في هذه الفترة بعد.</p>';
+    $("tnote").textContent = "Finished means Dr. Sarah's report was saved at the end. Paid after means a live Paddle payment on or after their first free-test call. Your own accounts are left out. Emails are shortened. · أكمل = حُفظ التقرير في النهاية. دفع بعده = دفعة حقيقية بعد أول مكالمة للاختبار المجاني.";
+  }
   $("sync").addEventListener("click", async () => {
     const b = $("sync"), text = b.textContent; b.disabled = true; b.textContent = "Updating… · جارٍ التحديث…"; let saved = 0, after = null, bad = null;
     try {
@@ -253,10 +301,10 @@
     }
     const { data, error } = await sb.rpc("owner_stats");
     if (error) { $("gate").innerHTML = /forbidden/.test(error.message) ? "<h2>Owner only</h2><p>This page is only for the site owner. · هذه الصفحة لصاحب الموقع فقط.</p>" : "<h2>Could not load</h2><p>" + error.message.replace(/</g, "&lt;") + "</p>"; return; }
-    S = data; $("gate").hidden = true; $("dash").hidden = false; render(); loadProfit();
+    S = data; $("gate").hidden = true; $("dash").hidden = false; render(); loadProfit(); loadTrial();
   })();
 }
 </script>
-<script src="menu.js?v=20270101c" defer></script>
+<script src="menu.js?v=20270101d" defer></script>
 </body>
 </html>

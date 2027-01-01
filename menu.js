@@ -55,6 +55,7 @@
   var oh = document.createElement("div"); oh.className = "oh"; oh.textContent = ar ? "🔒 للمالك فقط" : "🔒 Owner only · للمالك"; own.appendChild(oh);
   [["stats.html", "📊", "Owner stats", "إحصائيات الموقع"],
    ["stats.html#profit", "💰", "Profit per subscriber", "ربحية كل مشترك"],
+   ["stats.html#trial", "🎓", "Free mock test results", "نتائج الاختبار المجاني"],
    ["contact.html#inboxBox", "📥", "Messages inbox", "صندوق الرسائل"]].forEach(function (it) {
     var a = document.createElement("a"); a.href = up + it[0];
     var ic = document.createElement("span"); ic.className = "ic"; ic.setAttribute("aria-hidden", "true"); ic.textContent = it[1];
