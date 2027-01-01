@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261231a">
+<link rel="stylesheet" href="styles.css?v=20270101a">
 </head>
 <body>
 <header class="nav">
@@ -88,6 +88,7 @@
         <div class="pose p-talk"><img src="buddy/talk.webp" alt=""><i class="lid" style="left:29.33%;top:39.40%;width:15.55%;height:14.71%"></i><i class="lid" style="left:54.33%;top:39.14%;width:15.55%;height:14.71%"></i></div>
         <div class="pose p-listen"><img src="buddy/listen.webp" alt=""><i class="lid" style="left:33.60%;top:45.11%;width:14.91%;height:14.71%"></i><i class="lid" style="left:59.71%;top:42.52%;width:14.26%;height:14.71%"></i></div>
         </div></div>
+        <div id="sarahAv"><span class="dr">Dr.</span><span class="ini">S</span><span class="cap" aria-hidden="true">🎓</span></div>
       </div>
       <span class="lbl" id="orbLbl">Tap to talk<small>اضغط للتحدث</small></span>
     </button>
@@ -110,8 +111,8 @@
       <div class="float f3" aria-hidden="true"><small>Arabic hint</small>Delicious <span class="ar">يعني لذيذ</span></div>
       <section class="callcard" aria-label="Call Nella">
         <div class="studio-head">
-          <img src="icon-192.png" alt="" width="42" height="42">
-          <div><b>Nella</b><span>Your English speaking coach</span></div>
+          <img src="icon-192.png" alt="" width="42" height="42" id="coachImg"><span id="coachIni" hidden aria-hidden="true">S</span>
+          <div><b id="coachName">Nella</b><span id="coachRole">Your English speaking coach</span></div>
           <span class="online"><span class="live" aria-hidden="true"></span>Ready to talk</span>
         </div>
     <div class="stage">
@@ -291,7 +292,7 @@
 <script src="supabase-2.120.0.js"></script>
 <script src="programs.js?v=20261229a"></script>
 <script src="game.js?v=20261228a"></script>
-<script type="module" src="nella-gemini.js?v=20261231u"></script>
+<script type="module" src="nella-gemini.js?v=20270101a"></script>
 <script src="ielts-bank.js?v=20261230a" defer></script>
 <script src="ielts-topics.js?v=20261231a" defer></script>
 <script src="ielts-flow.js?v=20261231a" defer></script>
@@ -359,7 +360,7 @@
     // backup: no speaking signal from the call, but Nella's reply text arrived
     if (!modeSeen) {
       const talking = now < textTalkUntil;
-      if (talking && orb.dataset.state !== "speaking") { orb.dataset.state = "speaking"; setLbl("Nella is talking", "نيلا تتكلّم"); }
+      if (talking && orb.dataset.state !== "speaking") { orb.dataset.state = "speaking"; setLbl(who().en + " is talking", who().ar + " تتكلّم"); }
       if (!talking && orb.dataset.state === "speaking") { orb.dataset.state = "listening"; setLbl("Listening…", "أستمع إليك…"); }
     }
     const st = orb.dataset.state, t = now / 1000;
@@ -592,6 +593,14 @@
     const again = [...g.querySelectorAll("[role=radio]")][bs.indexOf(n)]; again && again.focus();
   });
   renderModes();
+  // Dr. Sarah's look on IELTS calls (links from the IELTS page open the home page with mode=ielts)
+  if (isSarah()) {
+    document.body.classList.add("sarah");
+    $("coachName").textContent = "Dr. Sarah"; $("coachRole").textContent = "Your IELTS Speaking teacher & examiner";
+    $("coachImg").hidden = true; $("coachIni").hidden = false;
+    orb.setAttribute("aria-label", "Start talking with Dr. Sarah");
+    $("soundBtn").innerHTML = "🔊 Tap to hear Dr. Sarah<small>اضغط لتسمع صوت د. سارة</small>";
+  }
   function easyLevel() { const l = (history && history.level) || (saved && saved.level) || ""; return !l || /^A/i.test(l); }
   // Fix the mode for this call: choose the scene / challenge and Nella's first line.
   function prepareMode() {
@@ -623,6 +632,9 @@
     }
     if (CH) { pmode = "challenge"; scene = kid = ielts = null; chal = { key: CH.kind, en: CH.kind === "daily" ? "Daily challenge" : "30-day challenge", goal: true, task: CH.task + " Try to speak for at least one minute." }; }
   }
+  // IELTS calls are run by Dr. Sarah (her own voice and role); everything else by Nella
+  function isSarah() { return sel.mode === "ielts"; }
+  function who() { return isSarah() ? { en: "Dr. Sarah", ar: "د. سارة" } : { en: "Nella", ar: "نيلا" }; }
   function modeOpener() {
     if (pmode === "teacher") return "Hello! I'm Nella. Today I'm your teacher, so we'll focus on correct grammar, good words and clear sentences. What do you want to talk about?";
     if (pmode === "roleplay") return "Let's do a role play " + scene.at + "! I'm " + scene.me + ", and you're " + scene.you + ". " + scene.line;
@@ -632,10 +644,10 @@
     if (pmode === "ielts") {
       const c = ielts.card, r = ielts.resume;
       if (r) return "Welcome back! Let's continue the mock test from Part " + r + ". " + (r === 1 ? "Are you ready for a few more questions about you?" : r === 2 ? "Are you ready for your topic?" : "Are you ready to go on with the discussion?");
-      if (ielts.part === "full") return "Hello! My name is Nella, and I'll be your examiner for this practice IELTS Speaking mock test. It has three parts and takes about 11 to 14 minutes. First, what should I call you?";
-      if (ielts.part === "p2") return "Hello! I'm Nella, your IELTS Speaking coach, and this is Part 2 practice. I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. " + cueText(c) + " You have one minute to prepare. The timer on your screen starts now, and you can make notes.";
-      if (ielts.part === "p3") return "Hello! I'm Nella, your IELTS Speaking coach, and this is Part 3 practice. We're going to discuss some questions about " + c.theme + ". Let's begin. " + c.p3[0];
-      return "Hello! I'm Nella, your IELTS Speaking coach. Let's practise Part 1: I'll ask about you and help you make your answers stronger. First, what should I call you?";
+      if (ielts.part === "full") return "Hello! My name is Dr. Sarah, and I'll be your examiner for this practice IELTS Speaking mock test. It has three parts and takes about 11 to 14 minutes. First, what should I call you?";
+      if (ielts.part === "p2") return "Hello! I'm Dr. Sarah, your IELTS Speaking coach, and this is Part 2 practice. I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. " + cueText(c) + " You have one minute to prepare. The timer on your screen starts now, and you can make notes.";
+      if (ielts.part === "p3") return "Hello! I'm Dr. Sarah, your IELTS Speaking coach, and this is Part 3 practice. We're going to discuss some questions about " + c.theme + ". Let's begin. " + c.p3[0];
+      return "Hello! I'm Dr. Sarah, your IELTS Speaking coach. Let's practise Part 1: I'll ask about you and help you make your answers stronger. First, what should I call you?";
     }
     return null;
   }
@@ -942,7 +954,7 @@
       if (x.improve) { const p = el("p", null, "ibi"); p.append(el("b", "→ "), x.improve); d.append(p); }
       if (!x.strength && !x.improve && x.reason) d.append(el("p", x.reason));
       if (x.example) d.append(el("q", x.example, "ibq"));
-      if (k === "pronunciation") d.append(el("small", "Nella's impression from listening to your voice, not a measured score. · انطباع من الاستماع، وليس قياساً دقيقاً.", "ibnote"));
+      if (k === "pronunciation") d.append(el("small", "Dr. Sarah's impression from listening to your voice, not a measured score. · انطباع من الاستماع، وليس قياساً دقيقاً.", "ibnote"));
       g.append(d);
     });
     ib.append(g);
@@ -958,7 +970,7 @@
     list("Your study plan", "خطة الدراسة", f.study_plan, x => el("li", String(x)));
     list("Topics to practise next", "مواضيع للتدريب", f.practice_topics, x => el("li", String(x)));
     if (f.next_band_tip) { const t = el("p", null, "ibt"); t.append(el("b", "Next band tip: "), f.next_band_tip); ib.append(t); }
-    { const d = el("p", "AI Estimated IELTS Speaking Band — Not an Official IELTS Score. Nella is not an IELTS examiner, and this estimate does not guarantee a result in the real test.", "ibd"), a = el("span", "هذا تقدير من نيلا بالذكاء الاصطناعي، وليس درجة رسمية ولا يضمن نتيجة الاختبار الحقيقي."); a.dir = "rtl"; d.append(a); ib.append(d); }
+    { const d = el("p", "AI Estimated IELTS Speaking Band — Not an Official IELTS Score. Dr. Sarah is an AI teacher, not an IELTS examiner, and this estimate does not guarantee a result in the real test.", "ibd"), a = el("span", "هذا تقدير من نيلا بالذكاء الاصطناعي، وليس درجة رسمية ولا يضمن نتيجة الاختبار الحقيقي."); a.dir = "rtl"; d.append(a); ib.append(d); }
     { const a = el("a", "See all your IELTS progress → · تقدّمك في الآيلتس", "iblink"); a.href = "ielts.html#progress"; ib.append(a); }
   }
   function noteSummary(savedOk) {
@@ -1114,7 +1126,7 @@
     enAn = null; enPeak = 0.05; energy = 0; buddy.style.setProperty("--e", 0); buddy.style.setProperty("--tilt", 0);
     convo = null; live = false; modeSeen = false; textTalkUntil = 0; cancelAnimationFrame(raf);
     orb.dataset.state = "idle"; orb.style.setProperty("--in", 0);
-    orb.setAttribute("aria-label", "Start talking with Nella");
+    orb.setAttribute("aria-label", "Start talking with " + who().en);
     setLbl("Tap to talk", "اضغط للتحدث");
     $("end").hidden = $("mute").hidden = $("send").hidden = $("hearTip").hidden = $("soundBtn").hidden = true;
     $("assess").hidden = false; mode = "chat"; asked = greeted = ctxSent = false; pendingIdea = null;
@@ -1265,14 +1277,14 @@
           if (orb.dataset.state === "idle") return;
           modeSeen = true;
           orb.dataset.state = mode === "speaking" ? "speaking" : "listening";
-          mode === "speaking" ? setLbl("Nella is talking", "نيلا تتكلّم") : setLbl("Listening…", "أستمع إليك…");
+          mode === "speaking" ? setLbl(who().en + " is talking", who().ar + " تتكلّم") : setLbl("Listening…", "أستمع إليك…");
         },
         onMessage: ({ role, source, message }) => {
           if (!message) return;
           const who = (role || (source === "ai" ? "agent" : "user")) === "agent" ? "agent" : "user";
           add(who, message);
           // level check: once Nella has greeted, ask for the assessment
-          if (iflow) { iTalk.push((who === "agent" ? "Nella: " : "Learner: ") + message.slice(0, 300)); if (iTalk.length > 12) iTalk.shift(); }
+          if (iflow) { iTalk.push((who === "agent" ? "Examiner: " : "Learner: ") + message.slice(0, 300)); if (iTalk.length > 12) iTalk.shift(); }
           if (who === "agent") { greeted = true; ready(); if (iflow) renderIelts(iflow.nellaSaid(message)); }
           // about 2.6 words per second for slow, simple English
           if (who === "agent") textTalkUntil = performance.now() + 800 + message.split(/\s+/).length * 380;
@@ -1333,7 +1345,7 @@
     if (!convo) return;
     if (ending || mode !== "chat" || gotSummary || userTurns < 2) { convo.endSession(); return; }
     ending = true;
-    setLbl("Ending…", "جارٍ الإنهاء…"); say("Nella is preparing your summary…", "نيلا تجهّز ملخّصك…");
+    setLbl("Ending…", "جارٍ الإنهاء…"); say(who().en + " is preparing your " + (isSarah() ? "report" : "summary") + "…", isSarah() ? "د. سارة تجهّز تقريرك…" : "نيلا تجهّز ملخّصك…");
     convo.sendUserMessage("I need to go now. Bye!"); add("user", "I need to go now. Bye!");
     const t0 = Date.now(); let nudged = false;
     const iv = setInterval(() => {
@@ -1386,7 +1398,7 @@
     endArmed = Date.now();
     say("Tap Nella again to end the call", "اضغط على نيلا مرة ثانية لإنهاء المكالمة");
     clearTimeout(endTimer);
-    endTimer = setTimeout(() => { endArmed = 0; if (convo && !ending) say("Keep talking, Nella is listening", "كمّل كلامك، نيلا تسمعك"); }, 3000);
+    endTimer = setTimeout(() => { endArmed = 0; if (convo && !ending) say("Keep talking, " + who().en + " is listening", "كمّل كلامك، " + who().ar + " تسمعك"); }, 3000);
   });
   $("assess").addEventListener("click", () => {
     if (convo || orb.dataset.state !== "idle") return;
